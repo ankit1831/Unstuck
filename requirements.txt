@@ -1,0 +1,14 @@
+# Phase 0 Runtime
+openai
+pydantic
+python-dotenv
+httpx
+arize-phoenix-otel
+openinference-instrumentation-openai
+
+# Notebooks & Dev
+ipykernel
+pandas
+matplotlib
+pytest
+ruff
