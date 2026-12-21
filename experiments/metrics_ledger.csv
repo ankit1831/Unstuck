@@ -1,0 +1,2 @@
+timestamp,phase,config_id,bug_catch_rate,mutation_kill_rate,false_rejection_rate,ocr_field_acc,spoiler_leak_rate,false_positive_rate,p50_latency_ms,p95_latency_ms,cache_hit_rate,cloud_calls_per_session,notes
+2026-12-21T12:37:39+00:00,phase0,v0_baseline_gemini-3.5-flash-lite,1.0000,,0.0000,,,,6151.8,7272.2,0.0,1.0,"n=10 (buggy=6, correct=4); parse_errors=0; call_errors=0; model=gemini/gemini-3.5-flash-lite; safety=PassThrough"

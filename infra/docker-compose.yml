@@ -1,0 +1,28 @@
+services:
+  bifrost:
+    image: maximhq/bifrost:latest
+    container_name: unstuck-bifrost
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file:
+      - ../.env
+    volumes:
+      - bifrost_data:/app/data
+    restart: unless-stopped
+
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    container_name: unstuck-phoenix
+    ports:
+      - "127.0.0.1:6006:6006"
+      - "127.0.0.1:4317:4317"
+    environment:
+      - PHOENIX_WORKING_DIR=/data
+      - PHOENIX_ENABLE_AUTH=false
+    volumes:
+      - phoenix_data:/data
+    restart: unless-stopped
+
+volumes:
+  bifrost_data:
+  phoenix_data:

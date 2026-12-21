@@ -1,0 +1,92 @@
+[
+  {
+    "id": "bs_overflow_01",
+    "label": "buggy",
+    "bug_type": "integer_overflow",
+    "predicted": "buggy",
+    "reason": "Integer multiplication `m * m` can overflow for values of `m` approaching 2e9.",
+    "latency_ms": 6112.0,
+    "error": null
+  },
+  {
+    "id": "bs_offbyone_02",
+    "label": "buggy",
+    "bug_type": "off_by_one",
+    "predicted": "buggy",
+    "reason": "The loop condition `l < r` misses the case when `l == r` and the target is at that single remaining element.",
+    "latency_ms": 7288.8,
+    "error": null
+  },
+  {
+    "id": "vec_underflow_03",
+    "label": "buggy",
+    "bug_type": "unsigned_underflow_oob",
+    "predicted": "buggy",
+    "reason": "Unsigned underflow in `a.size() - 1` when the vector is empty.",
+    "latency_ms": 7251.9,
+    "error": null
+  },
+  {
+    "id": "sum_overflow_04",
+    "label": "buggy",
+    "bug_type": "integer_overflow",
+    "predicted": "buggy",
+    "reason": "The accumulator variable 's' is an 'int', which will overflow when summing up to 1e5 elements of value 1e9.",
+    "latency_ms": 6342.5,
+    "error": null
+  },
+  {
+    "id": "twosum_same_idx_05",
+    "label": "buggy",
+    "bug_type": "self_pair_reuse",
+    "predicted": "buggy",
+    "reason": "The code can return the same index (i == j) if a[i] * 2 == target and mp[need] points to i.",
+    "latency_ms": 1970.5,
+    "error": null
+  },
+  {
+    "id": "kadane_all_neg_06",
+    "label": "buggy",
+    "bug_type": "wrong_initialization",
+    "predicted": "buggy",
+    "reason": "Initializing best to 0 fails if all elements in the array are negative.",
+    "latency_ms": 6536.6,
+    "error": null
+  },
+  {
+    "id": "correct_bs_01",
+    "label": "correct",
+    "bug_type": "none",
+    "predicted": "correct",
+    "reason": "Standard binary search correctly handles all sorted arrays and edge cases.",
+    "latency_ms": 6191.6,
+    "error": null
+  },
+  {
+    "id": "correct_inc_02",
+    "label": "correct",
+    "bug_type": "none",
+    "predicted": "correct",
+    "reason": "The code correctly checks if each element is strictly greater than the previous one.",
+    "latency_ms": 561.1,
+    "error": null
+  },
+  {
+    "id": "correct_kadane_03",
+    "label": "correct",
+    "bug_type": "none",
+    "predicted": "correct",
+    "reason": "The implementation correctly uses Kadane's algorithm for finding the maximum non-empty subarray sum with proper type casting to avoid overflow.",
+    "latency_ms": 3202.9,
+    "error": null
+  },
+  {
+    "id": "correct_twosum_04",
+    "label": "correct",
+    "bug_type": "none",
+    "predicted": "correct",
+    "reason": "The function correctly uses a hash map to find two distinct indices whose elements sum up to the target in O(n) time.",
+    "latency_ms": 929.6,
+    "error": null
+  }
+]
