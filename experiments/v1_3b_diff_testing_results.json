@@ -1,0 +1,758 @@
+[
+  {
+    "id": "cpp_mod_neg_01",
+    "language": "cpp",
+    "label": "buggy",
+    "bug_type": "negative_modulo",
+    "triggered": true,
+    "failure_kind": "wrong_answer",
+    "generated_count": 3,
+    "valid_runs": 1,
+    "sandbox_calls": 2,
+    "schema_fallback_used": false,
+    "input_model": "gemini-3.5-flash-lite",
+    "input_failed_models": [],
+    "winning": {
+      "attempt": 1,
+      "target_bug": "Negative modulo in C++ where % operator returns negative numbers instead of mathematical non-negative remainder.",
+      "stdin": "-1 10",
+      "expected": "9",
+      "actual": "-1",
+      "exit_code": 0,
+      "error": "",
+      "time_s": "0.0239",
+      "kind": "wrong_answer"
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "Negative modulo in C++ where % operator returns negative numbers instead of mathematical non-negative remainder.",
+        "stdin": "-1 10",
+        "expected": "9",
+        "actual": "-1",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0239",
+        "kind": "wrong_answer"
+      }
+    ],
+    "input_llm_ms": 3849.7,
+    "sandbox_ms": 2893.0,
+    "total_ms": 6742.7
+  },
+  {
+    "id": "cpp_shift_ub_02",
+    "language": "cpp",
+    "label": "buggy",
+    "bug_type": "shift_overflow_ub",
+    "triggered": true,
+    "failure_kind": "wrong_answer",
+    "generated_count": 3,
+    "valid_runs": 1,
+    "sandbox_calls": 2,
+    "schema_fallback_used": false,
+    "input_model": "gemini-3.5-flash-lite",
+    "input_failed_models": [],
+    "winning": {
+      "attempt": 1,
+      "target_bug": "Signed 32-bit integer overflow with 1 << 31 (shift operator on signed int by 31 is undefined behavior and typically overflows into negative numbers)",
+      "stdin": "31",
+      "expected": "2147483648",
+      "actual": "-2147483648",
+      "exit_code": 0,
+      "error": "",
+      "time_s": "0.0287",
+      "kind": "wrong_answer"
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "Signed 32-bit integer overflow with 1 << 31 (shift operator on signed int by 31 is undefined behavior and typically overflows into negative numbers)",
+        "stdin": "31",
+        "expected": "2147483648",
+        "actual": "-2147483648",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0287",
+        "kind": "wrong_answer"
+      }
+    ],
+    "input_llm_ms": 968.5,
+    "sandbox_ms": 4258.2,
+    "total_ms": 5226.7
+  },
+  {
+    "id": "cpp_map_trunc_03",
+    "language": "cpp",
+    "label": "buggy",
+    "bug_type": "map_key_truncation",
+    "triggered": false,
+    "failure_kind": "passed",
+    "generated_count": 3,
+    "valid_runs": 2,
+    "sandbox_calls": 5,
+    "schema_fallback_used": false,
+    "input_model": "gemini-3.5-flash-lite",
+    "input_failed_models": [],
+    "winning": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "Integer overflow and map key truncation from long long cur to int key in unordered_map<int, long long>",
+        "stdin": "5 10\n2000000000 -2000000000 2000000000 -2000000000 10",
+        "kind": "invalid_stdin",
+        "oracle_err": "INVALID_STDIN"
+      },
+      {
+        "attempt": 2,
+        "target_bug": "Handling multiple zeros and cumulative sum collisions with target = 0",
+        "stdin": "3 0\n0 0 0",
+        "expected": "6",
+        "actual": "6",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0189",
+        "kind": "passed"
+      },
+      {
+        "attempt": 3,
+        "target_bug": "Minimum constraints with large negative values and single element array",
+        "stdin": "1 -1000000000\n-1000000000",
+        "expected": "1",
+        "actual": "1",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0253",
+        "kind": "passed"
+      }
+    ],
+    "input_llm_ms": 1164.6,
+    "sandbox_ms": 7080.9,
+    "total_ms": 8245.6
+  },
+  {
+    "id": "cpp_sort_cmp_04",
+    "language": "cpp",
+    "label": "buggy",
+    "bug_type": "strict_weak_ordering",
+    "triggered": true,
+    "failure_kind": "wrong_answer",
+    "generated_count": 3,
+    "valid_runs": 1,
+    "sandbox_calls": 2,
+    "schema_fallback_used": false,
+    "input_model": "gemini-3.5-flash-lite",
+    "input_failed_models": [],
+    "winning": {
+      "attempt": 1,
+      "target_bug": "Flawed custom comparator that incorrectly compares second elements when first elements are equal using OR instead of proper tie-breaking",
+      "stdin": "3\n1 5\n1 2\n2 1",
+      "expected": "1 2\n1 5\n2 1",
+      "actual": "2 1\n1 2\n1 5",
+      "exit_code": 0,
+      "error": "",
+      "time_s": "0.0213",
+      "kind": "wrong_answer"
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "Flawed custom comparator that incorrectly compares second elements when first elements are equal using OR instead of proper tie-breaking",
+        "stdin": "3\n1 5\n1 2\n2 1",
+        "expected": "1 2\n1 5\n2 1",
+        "actual": "2 1\n1 2\n1 5",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0213",
+        "kind": "wrong_answer"
+      }
+    ],
+    "input_llm_ms": 1413.7,
+    "sandbox_ms": 3074.4,
+    "total_ms": 4488.1
+  },
+  {
+    "id": "cpp_acc_int_05",
+    "language": "cpp",
+    "label": "buggy",
+    "bug_type": "accumulate_init_overflow",
+    "triggered": true,
+    "failure_kind": "wrong_answer",
+    "generated_count": 3,
+    "valid_runs": 2,
+    "sandbox_calls": 4,
+    "schema_fallback_used": false,
+    "input_model": "gemini-3.5-flash-lite",
+    "input_failed_models": [],
+    "winning": {
+      "attempt": 2,
+      "target_bug": "Integer overflow due to accumulate initial value being '0' (int) instead of '0LL'",
+      "stdin": "3\n1000000000 1000000000 1000000000\n",
+      "expected": "3000000000",
+      "actual": "-1294967296",
+      "exit_code": 0,
+      "error": "",
+      "time_s": "0.0171",
+      "kind": "wrong_answer"
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "Zero elements edge case",
+        "stdin": "0\n",
+        "expected": "0",
+        "actual": "0",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0214",
+        "kind": "passed"
+      },
+      {
+        "attempt": 2,
+        "target_bug": "Integer overflow due to accumulate initial value being '0' (int) instead of '0LL'",
+        "stdin": "3\n1000000000 1000000000 1000000000\n",
+        "expected": "3000000000",
+        "actual": "-1294967296",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0171",
+        "kind": "wrong_answer"
+      }
+    ],
+    "input_llm_ms": 3248.8,
+    "sandbox_ms": 5647.1,
+    "total_ms": 8895.9
+  },
+  {
+    "id": "cpp_correct_lb_06",
+    "language": "cpp",
+    "label": "correct",
+    "bug_type": "none",
+    "triggered": false,
+    "failure_kind": "passed",
+    "generated_count": 3,
+    "valid_runs": 2,
+    "sandbox_calls": 5,
+    "schema_fallback_used": false,
+    "input_model": "gemini-3.5-flash-lite",
+    "input_failed_models": [],
+    "winning": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "Zero elements array (n = 0) boundary case",
+        "stdin": "0 5",
+        "expected": "0",
+        "actual": "0",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0185",
+        "kind": "passed"
+      },
+      {
+        "attempt": 2,
+        "target_bug": "Target strictly greater than all elements in array, should return n",
+        "stdin": "3 10\n-5 0 5",
+        "expected": "3",
+        "actual": "3",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0286",
+        "kind": "passed"
+      },
+      {
+        "attempt": 3,
+        "target_bug": "Target strictly smaller than all elements, returning index 0",
+        "stdin": "1 -1000000000000",
+        "kind": "invalid_stdin",
+        "oracle_err": "INVALID_STDIN"
+      }
+    ],
+    "input_llm_ms": 3370.8,
+    "sandbox_ms": 7447.7,
+    "total_ms": 10818.5
+  },
+  {
+    "id": "cpp_correct_mod_07",
+    "language": "cpp",
+    "label": "correct",
+    "bug_type": "none",
+    "triggered": false,
+    "failure_kind": "passed",
+    "generated_count": 3,
+    "valid_runs": 3,
+    "sandbox_calls": 6,
+    "schema_fallback_used": false,
+    "input_model": "gemini-3.6-flash",
+    "input_failed_models": [
+      "gemini-3.5-flash-lite",
+      "openai/gpt-oss-20b"
+    ],
+    "winning": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "Negative a equal to -m at extreme magnitude boundary",
+        "stdin": "-1000000000000000 1000000000000000\n",
+        "expected": "0",
+        "actual": "0",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0274",
+        "kind": "passed"
+      },
+      {
+        "attempt": 2,
+        "target_bug": "Negative a not divisible by m near extreme magnitude bounds",
+        "stdin": "-1000000000000000 999999999999999\n",
+        "expected": "999999999999998",
+        "actual": "999999999999998",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0208",
+        "kind": "passed"
+      },
+      {
+        "attempt": 3,
+        "target_bug": "Zero dividend with minimum valid modulus m = 1",
+        "stdin": "0 1\n",
+        "expected": "0",
+        "actual": "0",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0195",
+        "kind": "passed"
+      }
+    ],
+    "input_llm_ms": 31774.2,
+    "sandbox_ms": 10990.0,
+    "total_ms": 42764.2
+  },
+  {
+    "id": "cpp_correct_acc_08",
+    "language": "cpp",
+    "label": "correct",
+    "bug_type": "none",
+    "triggered": false,
+    "failure_kind": "passed",
+    "generated_count": 3,
+    "valid_runs": 3,
+    "sandbox_calls": 6,
+    "schema_fallback_used": false,
+    "input_model": "gemini-3.5-flash-lite",
+    "input_failed_models": [],
+    "winning": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "Zero elements (n = 0) boundary case",
+        "stdin": "0\n",
+        "expected": "0",
+        "actual": "0",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0197",
+        "kind": "passed"
+      },
+      {
+        "attempt": 2,
+        "target_bug": "Large sum exceeding 32-bit signed integer capacity",
+        "stdin": "5\n1000000000 1000000000 1000000000 1000000000 1000000000\n",
+        "expected": "5000000000",
+        "actual": "5000000000",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0261",
+        "kind": "passed"
+      },
+      {
+        "attempt": 3,
+        "target_bug": "Large negative sum involving negative 32-bit integers",
+        "stdin": "3\n-1000000000 -1000000000 -1000000000\n",
+        "expected": "-3000000000",
+        "actual": "-3000000000",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0186",
+        "kind": "passed"
+      }
+    ],
+    "input_llm_ms": 1209.6,
+    "sandbox_ms": 8632.3,
+    "total_ms": 9841.9
+  },
+  {
+    "id": "py_mut_default_09",
+    "language": "python",
+    "label": "buggy",
+    "bug_type": "mutable_default_arg",
+    "triggered": true,
+    "failure_kind": "wrong_answer",
+    "generated_count": 3,
+    "valid_runs": 1,
+    "sandbox_calls": 2,
+    "schema_fallback_used": false,
+    "input_model": "gemini-3.5-flash-lite",
+    "input_failed_models": [],
+    "winning": {
+      "attempt": 1,
+      "target_bug": "mutable default argument in collect accumulates state across multiple test cases q>1",
+      "stdin": "2\n1 2 3\n-1 2 2 3",
+      "expected": "3\n2",
+      "actual": "3\n3",
+      "exit_code": 0,
+      "error": "",
+      "time_s": "0.0451",
+      "kind": "wrong_answer"
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "mutable default argument in collect accumulates state across multiple test cases q>1",
+        "stdin": "2\n1 2 3\n-1 2 2 3",
+        "expected": "3\n2",
+        "actual": "3\n3",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0451",
+        "kind": "wrong_answer"
+      }
+    ],
+    "input_llm_ms": 1309.9,
+    "sandbox_ms": 2647.1,
+    "total_ms": 3957.0
+  },
+  {
+    "id": "py_shallow_grid_10",
+    "language": "python",
+    "label": "buggy",
+    "bug_type": "shallow_list_alias",
+    "triggered": true,
+    "failure_kind": "wrong_answer",
+    "generated_count": 3,
+    "valid_runs": 1,
+    "sandbox_calls": 2,
+    "schema_fallback_used": false,
+    "input_model": "openai/gpt-oss-20b",
+    "input_failed_models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "winning": {
+      "attempt": 1,
+      "target_bug": "shallow copy of inner list causes all rows to share same cell, producing sum = r instead of 1",
+      "stdin": "2 3 0 2\n",
+      "expected": "1",
+      "actual": "2",
+      "exit_code": 0,
+      "error": "",
+      "time_s": "0.0504",
+      "kind": "wrong_answer"
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "shallow copy of inner list causes all rows to share same cell, producing sum = r instead of 1",
+        "stdin": "2 3 0 2\n",
+        "expected": "1",
+        "actual": "2",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0504",
+        "kind": "wrong_answer"
+      }
+    ],
+    "input_llm_ms": 1954.9,
+    "sandbox_ms": 2720.5,
+    "total_ms": 4675.4
+  },
+  {
+    "id": "py_float_div_11",
+    "language": "python",
+    "label": "buggy",
+    "bug_type": "float_precision_loss",
+    "triggered": false,
+    "failure_kind": "passed",
+    "generated_count": 3,
+    "valid_runs": 2,
+    "sandbox_calls": 5,
+    "schema_fallback_used": false,
+    "input_model": "gemini-3.5-flash-lite",
+    "input_failed_models": [],
+    "winning": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "Float precision loss with 64-bit integer near max limits (sys.maxsize) due to float division conversion.",
+        "stdin": "9223372036854775807",
+        "kind": "invalid_stdin",
+        "oracle_err": "INVALID_STDIN"
+      },
+      {
+        "attempt": 2,
+        "target_bug": "IEEE 754 double precision float exact integer limit (2^53 + 1), where division by 2 loses precision.",
+        "stdin": "9007199254740993",
+        "expected": "4503599627370496",
+        "actual": "4503599627370496",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0490",
+        "kind": "passed"
+      },
+      {
+        "attempt": 3,
+        "target_bug": "Exact power of 10 limit with 18 digits, testing large float conversion.",
+        "stdin": "1000000000000000000",
+        "expected": "500000000000000000",
+        "actual": "500000000000000000",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0379",
+        "kind": "passed"
+      }
+    ],
+    "input_llm_ms": 4996.2,
+    "sandbox_ms": 7791.5,
+    "total_ms": 12787.7
+  },
+  {
+    "id": "py_mut_iter_12",
+    "language": "python",
+    "label": "buggy",
+    "bug_type": "mutate_during_iteration",
+    "triggered": true,
+    "failure_kind": "wrong_answer",
+    "generated_count": 3,
+    "valid_runs": 1,
+    "sandbox_calls": 2,
+    "schema_fallback_used": false,
+    "input_model": "gemini-3.5-flash-lite",
+    "input_failed_models": [],
+    "winning": {
+      "attempt": 1,
+      "target_bug": "Iterating over a list while mutating it using remove skips elements due to index shifting.",
+      "stdin": "2 2 3",
+      "expected": "3",
+      "actual": "2 3",
+      "exit_code": 0,
+      "error": "",
+      "time_s": "0.0696",
+      "kind": "wrong_answer"
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "Iterating over a list while mutating it using remove skips elements due to index shifting.",
+        "stdin": "2 2 3",
+        "expected": "3",
+        "actual": "2 3",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0696",
+        "kind": "wrong_answer"
+      }
+    ],
+    "input_llm_ms": 6815.6,
+    "sandbox_ms": 4294.1,
+    "total_ms": 11109.7
+  },
+  {
+    "id": "py_rstrip_trap_13",
+    "language": "python",
+    "label": "buggy",
+    "bug_type": "rstrip_charset_confusion",
+    "triggered": true,
+    "failure_kind": "wrong_answer",
+    "generated_count": 3,
+    "valid_runs": 1,
+    "sandbox_calls": 2,
+    "schema_fallback_used": false,
+    "input_model": "gemini-3.5-flash-lite",
+    "input_failed_models": [],
+    "winning": {
+      "attempt": 1,
+      "target_bug": "rstrip strips any characters in the set ['.', 'p', 'y'], removing all trailing py extensions instead of just one suffix.",
+      "stdin": "app.py.py",
+      "expected": "app.py",
+      "actual": "a",
+      "exit_code": 0,
+      "error": "",
+      "time_s": "0.0559",
+      "kind": "wrong_answer"
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "rstrip strips any characters in the set ['.', 'p', 'y'], removing all trailing py extensions instead of just one suffix.",
+        "stdin": "app.py.py",
+        "expected": "app.py",
+        "actual": "a",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0559",
+        "kind": "wrong_answer"
+      }
+    ],
+    "input_llm_ms": 7053.0,
+    "sandbox_ms": 3395.9,
+    "total_ms": 10448.9
+  },
+  {
+    "id": "py_correct_suffix_14",
+    "language": "python",
+    "label": "correct",
+    "bug_type": "none",
+    "triggered": false,
+    "failure_kind": "passed",
+    "generated_count": 3,
+    "valid_runs": 3,
+    "sandbox_calls": 6,
+    "schema_fallback_used": false,
+    "input_model": "gemini-3.5-flash-lite",
+    "input_failed_models": [],
+    "winning": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "Filename is exactly the suffix itself",
+        "stdin": ".py",
+        "expected": "",
+        "actual": "",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0663",
+        "kind": "passed"
+      },
+      {
+        "attempt": 2,
+        "target_bug": "Multiple suffixes should only have one removed once",
+        "stdin": "foo.py.py",
+        "expected": "foo.py",
+        "actual": "foo.py",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0854",
+        "kind": "passed"
+      },
+      {
+        "attempt": 3,
+        "target_bug": "Filename ends with py but lacks the dot prefix",
+        "stdin": "py",
+        "expected": "py",
+        "actual": "py",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0448",
+        "kind": "passed"
+      }
+    ],
+    "input_llm_ms": 4609.9,
+    "sandbox_ms": 7691.8,
+    "total_ms": 12301.6
+  },
+  {
+    "id": "py_correct_grid_15",
+    "language": "python",
+    "label": "correct",
+    "bug_type": "none",
+    "triggered": false,
+    "failure_kind": "passed",
+    "generated_count": 3,
+    "valid_runs": 3,
+    "sandbox_calls": 6,
+    "schema_fallback_used": false,
+    "input_model": "gemini-3.5-flash-lite",
+    "input_failed_models": [],
+    "winning": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "Single cell grid of size 1x1 with x=0, y=0.",
+        "stdin": "1 1 0 0",
+        "expected": "1",
+        "actual": "1",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0846",
+        "kind": "passed"
+      },
+      {
+        "attempt": 2,
+        "target_bug": "Top-left corner of maximum grid size 10x10.",
+        "stdin": "10 10 0 0",
+        "expected": "1",
+        "actual": "1",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0744",
+        "kind": "passed"
+      },
+      {
+        "attempt": 3,
+        "target_bug": "Bottom-right corner of maximum grid size 10x10.",
+        "stdin": "10 10 9 9",
+        "expected": "1",
+        "actual": "1",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0608",
+        "kind": "passed"
+      }
+    ],
+    "input_llm_ms": 8227.4,
+    "sandbox_ms": 8492.6,
+    "total_ms": 16720.0
+  },
+  {
+    "id": "py_correct_div_16",
+    "language": "python",
+    "label": "correct",
+    "bug_type": "none",
+    "triggered": false,
+    "failure_kind": "passed",
+    "generated_count": 3,
+    "valid_runs": 3,
+    "sandbox_calls": 6,
+    "schema_fallback_used": false,
+    "input_model": "gemini-3.5-flash-lite",
+    "input_failed_models": [],
+    "winning": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "target_bug": "Minimum boundary value n=1 testing odd integer division floor(1/2) = 0",
+        "stdin": "1",
+        "expected": "0",
+        "actual": "0",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0876",
+        "kind": "passed"
+      },
+      {
+        "attempt": 2,
+        "target_bug": "Maximum constraint value 10^18 testing 64-bit integer handling and large even values",
+        "stdin": "1000000000000000000",
+        "expected": "500000000000000000",
+        "actual": "500000000000000000",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.1564",
+        "kind": "passed"
+      },
+      {
+        "attempt": 3,
+        "target_bug": "Maximum constraint value minus one (odd large number) testing large odd integer division floor( (10^18 - 1) / 2 )",
+        "stdin": "999999999999999999",
+        "expected": "499999999999999999",
+        "actual": "499999999999999999",
+        "exit_code": 0,
+        "error": "",
+        "time_s": "0.0804",
+        "kind": "passed"
+      }
+    ],
+    "input_llm_ms": 1631.1,
+    "sandbox_ms": 9653.5,
+    "total_ms": 11284.6
+  }
+]

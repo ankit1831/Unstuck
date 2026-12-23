@@ -1,0 +1,94 @@
+[
+  {
+    "problem": "min_coins",
+    "statement": "Read target amount S (1 <= S <= 1000) and n (1 <= n <= 10), then n distinct positive integer coin denominations (each <= 1000) sorted strictly ascending. You have unlimited coins of each type. Print the minimum number of coins needed to sum to S, or -1 if impossible.",
+    "python_code": "import math\n\ndef validate(raw: str) -> bool:\n    \"\"\"Validate the raw input according to the problem statement.\n    Returns True if the input is well-formed, False otherwise.\n    \"\"\"\n    try:\n        tokens = raw.strip().split()\n        if len(tokens) < 3:\n            return False\n        # first two tokens: S and n\n        S = int(tokens[0])\n        n = int(tokens[1])\n        # bounds check for S and n\n        if not (1 <= S <= 1000) or not (1 <= n <= 10):\n            return False\n        # check exact number of tokens: 2 + n\n        if len(tokens) != 2 + n:\n            return False\n        # parse coin denominations\n        coins = [int(tok) for tok in tokens[2:]]\n        # all positive, <= 1000, distinct ascending\n        for i, c in enumerate(coins):\n            if not (1 <= c <= 1000):\n                return False\n            if i > 0 and coins[i-1] >= c:\n                return False\n        return True\n    except Exception:\n        return False\n\ndef solve(raw: str) -> str:\n    \"\"\"Compute the minimum number of coins needed to sum to S.\n    Assumes validate(raw) returned True.\n    \"\"\"\n    tokens = raw.strip().split()\n    S = int(tokens[0])\n    n = int(tokens[1])\n    coins = [int(tok) for tok in tokens[2:]]\n\n    INF = math.inf\n    dp = [INF] * (S + 1)\n    dp[0] = 0\n    for coin in coins:\n        for amt in range(coin, S + 1):\n            if dp[amt - coin] + 1 < dp[amt]:\n                dp[amt] = dp[amt - coin] + 1\n    result = dp[S]\n    return str(result if result != INF else -1)",
+    "notes": "Implemented strict validation of input tokens, bounds, and ordering; DP solution for min coins.",
+    "oracle_model": "openai/gpt-oss-20b",
+    "oracle_failed_models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "schema_fallback_used": false,
+    "oracle_llm_ms": 2670.5
+  },
+  {
+    "problem": "merge_intervals_count",
+    "statement": "Read n (1 <= n <= 100), then n closed intervals [l, r] (0 <= l <= r <= 1000). Merge all overlapping or touching intervals (sharing at least one point). Print the number of disjoint intervals remaining after merging.",
+    "python_code": "import sys\n\ndef validate(raw: str) -> bool:\n    \"\"\"Validate input according to the problem statement.\"\"\"\n    if not raw:\n        return False\n    tokens = raw.split()\n    if not tokens:\n        return False\n    try:\n        n = int(tokens[0])\n    except ValueError:\n        return False\n    if n < 1 or n > 100:\n        return False\n    expected_len = 1 + 2 * n\n    if len(tokens) != expected_len:\n        return False\n    idx = 1\n    for _ in range(n):\n        try:\n            l = int(tokens[idx])\n            r = int(tokens[idx + 1])\n        except ValueError:\n            return False\n        idx += 2\n        if l < 0 or l > 1000 or r < 0 or r > 1000:\n            return False\n        if l > r:\n            return False\n    return True\n\ndef solve(raw: str) -> str:\n    \"\"\"Compute the number of disjoint intervals after merging.\"\"\"\n    tokens = raw.split()\n    n = int(tokens[0])\n    intervals = []\n    idx = 1\n    for _ in range(n):\n        l = int(tokens[idx])\n        r = int(tokens[idx + 1])\n        idx += 2\n        intervals.append((l, r))\n    intervals.sort(key=lambda x: x[0])\n    merged_count = 0\n    if intervals:\n        cur_l, cur_r = intervals[0]\n        for l, r in intervals[1:]:\n            if l <= cur_r:  # overlap or touch sharing point\n                if r > cur_r:\n                    cur_r = r\n            else:\n                merged_count += 1\n                cur_l, cur_r = l, r\n        merged_count += 1\n    return str(merged_count)",
+    "notes": "All constraints validated and merged correctly.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "schema_fallback_used": false,
+    "oracle_llm_ms": 8820.3
+  },
+  {
+    "problem": "search_rotated",
+    "statement": "Read n (1 <= n <= 100) and target (-1000 <= target <= 1000), then an array of n integers (-1000 <= a[i] <= 1000) formed by cyclically rotating a non-decreasing array (duplicates allowed, so at most one index i satisfies a[i] > a[(i+1) % n]). Print YES if target appears in a, otherwise NO.",
+    "python_code": "def validate(raw: str) -> bool:\n    lines = raw.strip().split()\n    if len(lines) < 3:\n        return False\n    try:\n        n = int(lines[0])\n        target = int(lines[1])\n        if not (1 <= n <= 100):\n            return False\n        if not (-1000 <= target <= 1000):\n            return False\n        if len(lines) != 2 + n:\n            return False\n        for i in range(2, 2 + n):\n            val = int(lines[i])\n            if not (-1000 <= val <= 1000):\n                return False\n        return True\n    except ValueError:\n        return False\n\ndef solve(raw: str) -> str:\n    lines = raw.strip().split()\n    n = int(lines[0])\n    target = int(lines[1])\n    a = [int(x) for x in lines[2:]]\n    \n    found = False\n    for x in a:\n        if x == target:\n            found = True\n            break\n            \n    return \"YES\" if found else \"NO\"",
+    "notes": "Implemented validate and solve for rotated sorted array search with duplicates.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "schema_fallback_used": false,
+    "oracle_llm_ms": 1320.7
+  },
+  {
+    "problem": "longest_subarray_sum_le_k",
+    "statement": "Read n (1 <= n <= 100) and k (-10000 <= k <= 10000), then n integers a[i] (-1000 <= a[i] <= 1000). Print the maximum length of a contiguous subarray whose sum is <= k, or 0 if no non-empty subarray qualifies.",
+    "python_code": "import sys\n\ndef validate(raw: str) -> bool:\n    try:\n        lines = [line.strip() for line in raw.splitlines() if line.strip() != '']\n        if len(lines) < 2:\n            return False\n        \n        header = lines[0].split()\n        if len(header) != 2:\n            return False\n        \n        n = int(header[0])\n        k = int(header[1])\n        if not (1 <= n <= 100):\n            return False\n        if not (-10000 <= k <= 10000):\n            return False\n            \n        elements = []\n        for line in lines[1:]:\n            elements.extend([int(x) for x in line.split()])\n            \n        if len(elements) != n:\n            return False\n            \n        for x in elements:\n            if not (-1000 <= x <= 1000):\n                return False\n                \n        return True\n    except Exception:\n        return False\n\ndef solve(raw: str) -> str:\n    lines = [line.strip() for line in raw.splitlines() if line.strip() != '']\n    header = lines[0].split()\n    n = int(header[0])\n    k = int(header[1])\n    \n    a = []\n    for line in lines[1:]:\n        a.extend([int(x) for x in line.split()])\n        \n    ans = 0\n    # Since n <= 100, O(n^2) is extremely efficient and simple\n    for i in range(n):\n        current_sum = 0\n        for j in range(i, n):\n            current_sum += a[j]\n            if current_sum <= k:\n                length = j - i + 1\n                if length > ans:\n                    ans = length\n                    \n    return str(ans)",
+    "notes": "Successfully implemented validate and solve for longest_subarray_sum_le_k within standard library constraints.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "schema_fallback_used": false,
+    "oracle_llm_ms": 1765.2
+  },
+  {
+    "problem": "max_non_overlapping",
+    "statement": "Read n (1 <= n <= 100), then n half-open intervals [s, e) (0 <= s < e <= 1000). Print the maximum number of pairwise non-overlapping intervals you can select (touching endpoints e1 == s2 are allowed).",
+    "python_code": "def validate(raw: str) -> bool:\n    try:\n        lines = [line.strip() for line in raw.strip().splitlines() if line.strip()]\n        if not lines:\n            return False\n        \n        n = int(lines[0])\n        if not (1 <= n <= 100):\n            return False\n            \n        if len(lines) != 1 + n:\n            return False\n            \n        for i in range(1, 1 + n):\n            parts = lines[i].split()\n            if len(parts) != 2:\n                return False\n            s, e = int(parts[0]), int(parts[1])\n            if not (0 <= s < e <= 1000):\n                return False\n        return True\n    except Exception:\n        return False\n\ndef solve(raw: str) -> str:\n    lines = [line.strip() for line in raw.strip().splitlines() if line.strip()]\n    n = int(lines[0])\n    intervals = []\n    for i in range(1, 1 + n):\n        s, e = map(int, lines[i].split())\n        intervals.append((s, e))\n        \n    # Sort by end time\n    intervals.sort(key=lambda x: x[1])\n    \n    count = 0\n    last_end = -1\n    for s, e in intervals:\n        if s >= last_end:\n            count += 1\n            last_end = e\n            \n    return str(count)",
+    "notes": "Implemented validate and solve for maximum non-overlapping intervals in Python 3.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "schema_fallback_used": false,
+    "oracle_llm_ms": 4119.1
+  },
+  {
+    "problem": "knapsack_01",
+    "statement": "Read n (1 <= n <= 30) and capacity W (0 <= W <= 200), then n lines each with integer weight w and value v (1 <= w <= 200, 1 <= v <= 1000). Each item can be used at most once. Print the maximum total value achievable with total weight <= W.",
+    "python_code": "def validate(raw: str) -> bool:\n    try:\n        lines = [line.strip() for line in raw.splitlines() if line.strip() != '']\n        if not lines:\n            return False\n        \n        parts = lines[0].split()\n        if len(parts) != 2:\n            return False\n        n, W = int(parts[0]), int(parts[1])\n        if not (1 <= n <= 30):\n            return False\n        if not (0 <= W <= 200):\n            return False\n        \n        if len(lines) != 1 + n:\n            return False\n        \n        for i in range(1, 1 + n):\n            item_parts = lines[i].split()\n            if len(item_parts) != 2:\n                return False\n            w, v = int(item_parts[0]), int(item_parts[1])\n            if not (1 <= w <= 200):\n                return False\n            if not (1 <= v <= 1000):\n                return False\n        return True\n    except Exception:\n        return False\n\ndef solve(raw: str) -> str:\n    lines = [line.strip() for line in raw.splitlines() if line.strip() != '']\n    parts = lines[0].split()\n    n, W = int(parts[0]), int(parts[1])\n    \n    items = []\n    for i in range(1, 1 + n):\n        w, v = map(int, lines[i].split())\n        items.append((w, v))\n        \n    dp = [0] * (W + 1)\n    for w, v in items:\n        for weight in range(W, w - 1, -1):\n            if dp[weight - w] + v > dp[weight]:\n                dp[weight] = dp[weight - w] + v\n                \n    return str(max(dp))",
+    "notes": "Implemented validation and solver for 0/1 knapsack problem.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "schema_fallback_used": false,
+    "oracle_llm_ms": 7108.3
+  },
+  {
+    "problem": "shortest_path",
+    "statement": "Read n (1 <= n <= 50) and m (0 <= m <= 200), then m directed weighted edges u v w (1 <= u, v <= n, 1 <= w <= 1000). Parallel edges and self-loops are allowed. Print the shortest distance from node 1 to node n, or -1 if unreachable.",
+    "python_code": "import heapq\n\ndef validate(raw: str) -> bool:\n    lines = raw.splitlines()\n    if not lines:\n        return False\n    first_tokens = lines[0].split()\n    if len(first_tokens) != 2:\n        return False\n    try:\n        n = int(first_tokens[0])\n        m = int(first_tokens[1])\n    except ValueError:\n        return False\n    if not (1 <= n <= 50) or not (0 <= m <= 200):\n        return False\n    if len(lines) != 1 + m:\n        return False\n    for idx in range(1, 1 + m):\n        tokens = lines[idx].split()\n        if len(tokens) != 3:\n            return False\n        try:\n            u = int(tokens[0])\n            v = int(tokens[1])\n            w = int(tokens[2])\n        except ValueError:\n            return False\n        if not (1 <= u <= n) or not (1 <= v <= n) or not (1 <= w <= 1000):\n            return False\n    return True\n\ndef solve(raw: str) -> str:\n    lines = raw.splitlines()\n    n, m = map(int, lines[0].split())\n    adj = [[] for _ in range(n + 1)]\n    for line in lines[1:]:\n        u, v, w = map(int, line.split())\n        adj[u].append((v, w))\n    INF = 10 ** 15\n    dist = [INF] * (n + 1)\n    dist[1] = 0\n    heap = [(0, 1)]\n    while heap:\n        d, u = heapq.heappop(heap)\n        if d != dist[u]:\n            continue\n        for v, w in adj[u]:\n            nd = d + w\n            if nd < dist[v]:\n                dist[v] = nd\n                heapq.heappush(heap, (nd, v))\n    ans = dist[n] if dist[n] != INF else -1\n    return f\"{ans}\\n\"",
+    "notes": "Provide the exact required tool output inside the final_result tool call.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "schema_fallback_used": false,
+    "oracle_llm_ms": 9154.9
+  },
+  {
+    "problem": "is_anagram",
+    "statement": "Read two lowercase English words s and t on separate lines (each length 1 to 100, characters 'a'-'z'). Print YES if t is an anagram of s, otherwise NO.",
+    "python_code": "def validate(raw: str) -> bool:\n    lines = raw.splitlines()\n    if len(lines) != 2:\n        return False\n    s, t = lines[0], lines[1]\n    if not (1 <= len(s) <= 100) or not (1 <= len(t) <= 100):\n        return False\n    if not all('a' <= c <= 'z' for c in s) or not all('a' <= c <= 'z' for c in t):\n        return False\n    return True\n\ndef solve(raw: str) -> str:\n    lines = raw.splitlines()\n    s, t = lines[0], lines[1]\n    from collections import Counter\n    if Counter(s) == Counter(t):\n        return \"YES\"\n    else:\n        return \"NO\"",
+    "notes": "Wrote valid and solve functions for is_anagram problem.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "schema_fallback_used": false,
+    "oracle_llm_ms": 6233.3
+  },
+  {
+    "problem": "valid_brackets",
+    "statement": "Read a string s of length 1 to 100 containing only characters from '()[]{}'. Print YES if the brackets are properly nested and matched, otherwise NO.",
+    "python_code": "def validate(raw: str) -> bool:\n    lines = raw.splitlines()\n    if len(lines) != 1:\n        return False\n    s = lines[0]\n    if not (1 <= len(s) <= 100):\n        return False\n    for ch in s:\n        if ch not in \"()[]{}\":\n            return False\n    return True\n\ndef solve(raw: str) -> str:\n    s = raw.strip()\n    stack = []\n    mapping = {')': '(', ']': '[', '}': '{'}\n    for char in s:\n        if char in mapping.values():\n            stack.append(char)\n        elif char in mapping.keys():\n            if not stack or stack[-1] != mapping[char]:\n                return \"NO\"\n            stack.pop()\n    return \"YES\" if not stack else \"NO\"",
+    "notes": "Solved valid_brackets with proper bracket matching stack and robust input validation.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "schema_fallback_used": false,
+    "oracle_llm_ms": 5287.5
+  }
+]
