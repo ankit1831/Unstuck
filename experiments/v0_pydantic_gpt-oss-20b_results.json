@@ -1,0 +1,122 @@
+[
+  {
+    "id": "bs_overflow_01",
+    "label": "buggy",
+    "bug_type": "integer_overflow",
+    "predicted": "buggy",
+    "reason": "The multiplication m*m overflows a 32\u2011bit int when m is large (e.g., m\u22481e9 for n\u22482e9), leading to incorrect comparisons and wrong results.",
+    "latency_ms": 1064.3,
+    "input_tokens": 468,
+    "output_tokens": 504,
+    "reasoning_tokens": 437,
+    "error": null
+  },
+  {
+    "id": "bs_offbyone_02",
+    "label": "buggy",
+    "bug_type": "off_by_one",
+    "predicted": "buggy",
+    "reason": "The loop uses `while (l < r)` and never checks the last element, causing it to miss targets at the vector\u2019s boundaries.",
+    "latency_ms": 1736.8,
+    "input_tokens": 1051,
+    "output_tokens": 969,
+    "reasoning_tokens": 863,
+    "error": null
+  },
+  {
+    "id": "vec_underflow_03",
+    "label": "buggy",
+    "bug_type": "unsigned_underflow_oob",
+    "predicted": "buggy",
+    "reason": "Fails for an empty vector: a.size() - 1 underflows to a large value, causing out\u2011of\u2011bounds access.",
+    "latency_ms": 972.5,
+    "input_tokens": 970,
+    "output_tokens": 367,
+    "reasoning_tokens": 268,
+    "error": null
+  },
+  {
+    "id": "sum_overflow_04",
+    "label": "buggy",
+    "bug_type": "integer_overflow",
+    "predicted": "buggy",
+    "reason": "Accumulator uses int, which overflows when sum exceeds 2^31-1.",
+    "latency_ms": 448.3,
+    "input_tokens": 437,
+    "output_tokens": 226,
+    "reasoning_tokens": 182,
+    "error": null
+  },
+  {
+    "id": "twosum_same_idx_05",
+    "label": "buggy",
+    "bug_type": "self_pair_reuse",
+    "predicted": "buggy",
+    "reason": "It may return the same index twice when the target equals twice a value that appears only once, violating the i!=j requirement.",
+    "latency_ms": 1170.6,
+    "input_tokens": 1127,
+    "output_tokens": 711,
+    "reasoning_tokens": 612,
+    "error": null
+  },
+  {
+    "id": "kadane_all_neg_06",
+    "label": "buggy",
+    "bug_type": "wrong_initialization",
+    "predicted": "buggy",
+    "reason": "It returns 0 for all-negative arrays instead of the maximum (negative) element",
+    "latency_ms": 784.0,
+    "input_tokens": 459,
+    "output_tokens": 397,
+    "reasoning_tokens": 353,
+    "error": null
+  },
+  {
+    "id": "correct_bs_01",
+    "label": "correct",
+    "bug_type": "none",
+    "predicted": "correct",
+    "reason": "The function correctly implements binary search, handling empty vectors and bounds without overflow or off\u2011by\u2011one errors.",
+    "latency_ms": 7228.2,
+    "input_tokens": 1044,
+    "output_tokens": 407,
+    "reasoning_tokens": 318,
+    "error": null
+  },
+  {
+    "id": "correct_inc_02",
+    "label": "correct",
+    "bug_type": "none",
+    "predicted": "correct",
+    "reason": "The function correctly checks adjacent pairs and handles empty or single-element vectors.",
+    "latency_ms": 6395.6,
+    "input_tokens": 442,
+    "output_tokens": 167,
+    "reasoning_tokens": 127,
+    "error": null
+  },
+  {
+    "id": "correct_kadane_03",
+    "label": "correct",
+    "bug_type": "none",
+    "predicted": "correct",
+    "reason": "The function correctly implements Kadane\u2019s algorithm for non\u2011empty arrays and handles all specified ranges without overflow.",
+    "latency_ms": 6953.2,
+    "input_tokens": 473,
+    "output_tokens": 329,
+    "reasoning_tokens": 282,
+    "error": null
+  },
+  {
+    "id": "correct_twosum_04",
+    "label": "correct",
+    "bug_type": "none",
+    "predicted": "correct",
+    "reason": "The function correctly handles all constraints, using a hash map to find pairs in linear time without overflow.",
+    "latency_ms": 15529.3,
+    "input_tokens": 540,
+    "output_tokens": 645,
+    "reasoning_tokens": 599,
+    "error": null
+  }
+]

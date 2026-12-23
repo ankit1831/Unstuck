@@ -1,0 +1,122 @@
+[
+  {
+    "id": "bs_overflow_01",
+    "label": "buggy",
+    "bug_type": "integer_overflow",
+    "predicted": "buggy",
+    "reason": "The multiplication `m * m` can cause integer overflow for values near 2e9, as the maximum value of a 32-bit signed integer is around 2.14e9 and the square can exceed this limit.",
+    "latency_ms": 892.9,
+    "input_tokens": 272,
+    "output_tokens": 72,
+    "reasoning_tokens": 0,
+    "error": null
+  },
+  {
+    "id": "bs_offbyone_02",
+    "label": "buggy",
+    "bug_type": "off_by_one",
+    "predicted": "buggy",
+    "reason": "The standard binary search loop with l < r fails to check the single element case when l == r initially or after updates.",
+    "latency_ms": 1279.5,
+    "input_tokens": 296,
+    "output_tokens": 48,
+    "reasoning_tokens": 0,
+    "error": null
+  },
+  {
+    "id": "vec_underflow_03",
+    "label": "buggy",
+    "bug_type": "unsigned_underflow_oob",
+    "predicted": "buggy",
+    "reason": "When the vector size is 0, a.size() - 1 underflows because a.size() is an unsigned integer type (size_t), leading to undefined behavior.",
+    "latency_ms": 862.7,
+    "input_tokens": 255,
+    "output_tokens": 60,
+    "reasoning_tokens": 0,
+    "error": null
+  },
+  {
+    "id": "sum_overflow_04",
+    "label": "buggy",
+    "bug_type": "integer_overflow",
+    "predicted": "buggy",
+    "reason": "Accumulating the sum into an int variable 's' causes integer overflow for large arrays since the maximum possible sum exceeds 2^31 - 1, whereas the function is supposed to return a long long.",
+    "latency_ms": 5512.9,
+    "input_tokens": 244,
+    "output_tokens": 66,
+    "reasoning_tokens": 0,
+    "error": null
+  },
+  {
+    "id": "twosum_same_idx_05",
+    "label": "buggy",
+    "bug_type": "self_pair_reuse",
+    "predicted": "buggy",
+    "reason": "If a[i] + a[i] == target, mp[need] will return the index i itself, violating the distinct indices requirement (i != j).",
+    "latency_ms": 891.0,
+    "input_tokens": 347,
+    "output_tokens": 57,
+    "reasoning_tokens": 0,
+    "error": null
+  },
+  {
+    "id": "kadane_all_neg_06",
+    "label": "buggy",
+    "bug_type": "wrong_initialization",
+    "predicted": "buggy",
+    "reason": "The best subarray sum is initialized to 0, which fails when all elements in the array are strictly negative.",
+    "latency_ms": 1233.7,
+    "input_tokens": 267,
+    "output_tokens": 45,
+    "reasoning_tokens": 0,
+    "error": null
+  },
+  {
+    "id": "correct_bs_01",
+    "label": "correct",
+    "bug_type": "none",
+    "predicted": "correct",
+    "reason": "The standard binary search implementation is correct and properly handles vector indices and types.",
+    "latency_ms": 3938.6,
+    "input_tokens": 296,
+    "output_tokens": 37,
+    "reasoning_tokens": 0,
+    "error": null
+  },
+  {
+    "id": "correct_inc_02",
+    "label": "correct",
+    "bug_type": "none",
+    "predicted": "correct",
+    "reason": "The function correctly checks if each element is strictly greater than the preceding one, handling empty vectors and single-element vectors correctly.",
+    "latency_ms": 1770.6,
+    "input_tokens": 251,
+    "output_tokens": 47,
+    "reasoning_tokens": 0,
+    "error": null
+  },
+  {
+    "id": "correct_kadane_03",
+    "label": "correct",
+    "bug_type": "none",
+    "predicted": "correct",
+    "reason": "The implementation correctly uses Kadane's algorithm for finding the maximum non-empty subarray sum with proper type casting to avoid overflow.",
+    "latency_ms": 538.8,
+    "input_tokens": 285,
+    "output_tokens": 48,
+    "reasoning_tokens": 0,
+    "error": null
+  },
+  {
+    "id": "correct_twosum_04",
+    "label": "correct",
+    "bug_type": "none",
+    "predicted": "correct",
+    "reason": "The function correctly solves the Two Sum problem using a hash map with appropriate handling of types and indices.",
+    "latency_ms": 720.6,
+    "input_tokens": 335,
+    "output_tokens": 42,
+    "reasoning_tokens": 0,
+    "error": null
+  }
+]

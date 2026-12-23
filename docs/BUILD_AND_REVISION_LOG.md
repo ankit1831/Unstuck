@@ -27,3 +27,19 @@
 - **Commands & gotchas:** First run hit (1) a missing trailing newline in `experiments/metrics_ledger.csv` that glued `notes` to the timestamp, and (2) `AttributeError: 'list' object has no attribute 'strip'` on `correct_twosum_04` because `message.content` arrived as a `list`. Fixed with a trailing newline reset and an `extract_text()` helper supporting `None`, `str`, and `list` blocks; reran cleanly (`parse_errors=0`, `call_errors=0`).
 - **Metrics snapshot:** `v0_baseline_gemini-3.5-flash-lite` (`n=10`): `bug_catch_rate=1.0000` (6/6), `false_rejection_rate=0.0000` (0/4), `p50_latency_ms=6151.8`, `p95_latency_ms=7272.2`, `cache_hit_rate=0.0`, `cloud_calls_per_session=1.0`.
 - **Interview soundbite:** Caught both a gateway content-shape mismatch (`list` vs `str`) and a silent denominator flaw (`call_errors=1` treated as non-rejected) during the v0 baseline before trusting any downstream numbers.
+
+
+
+
+## Phase 0.4 — Migrated to Pydantic AI + Logfire
+- **Date:** 2026-12-23 | **Status:** Done
+- **What changed:** Installed `pydantic-ai-slim[google,groq,logfire]` (`2.84.0`) and `logfire` (`6.3.0`) in `.venv`, connected Logfire (`unstuck` US project, `LOGFIRE_TOKEN` write-only key), reran the 10-case benchmark directly against Gemini and Groq using typed `Verdict` output (`output_type=Verdict`), and verified automatic failover with `ModelFallback`.
+- **Why (trade-off):** Removed the need to host always-on Docker containers (Bifrost + Phoenix) on free cloud tiers later; Logfire Personal gives 10M spans/logs/metrics/mo free (30-day retention, no card). Kept `infra/` and Docker volumes untouched as backup for now.
+- **Key terms to remember:**
+  - **Structured output (`output_type=Verdict`):** Pydantic schema validation replaces brittle manual text parsing (`str` vs `list`).
+  - **`ModelFallback` capability:** Automatically routes to backup models on `ModelAPIError`, `ContentFilterError`, or `OutputTokenLimitExceeded`; tracks who answered via `result.response.model_name` and `failed_attempts`.
+  - **RPM / TPM throttling:** Groq free tier caps `openai/gpt-oss-20b` at 10 RPM / 8K TPM; double chat calls (output-tool retries) triggered SDK backoff delays (`~6–15 s`).
+- **Metrics snapshot (`n=10`, all `1.0000` catch / `0.0000` false_rej / `0` errors):**
+  - `v0_baseline_gemini-3.5-flash-lite` (Bifrost): `p50=6151.8 ms`, `p95=7272.2 ms`
+  - `v0_pydantic_gemini-3.5-flash-lite` (Direct): `p50=1063.3 ms`, `p95=4804.5 ms` (~5.8× faster median)
+  - `v0_pydantic_gpt-oss-20b` (Direct): `p50=1453.7 ms`, `p95=11793.8 ms` (15 calls in ~35 s from retries/rate limits)
