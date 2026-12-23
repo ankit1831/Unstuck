@@ -43,3 +43,20 @@
   - `v0_baseline_gemini-3.5-flash-lite` (Bifrost): `p50=6151.8 ms`, `p95=7272.2 ms`
   - `v0_pydantic_gemini-3.5-flash-lite` (Direct): `p50=1063.3 ms`, `p95=4804.5 ms` (~5.8× faster median)
   - `v0_pydantic_gpt-oss-20b` (Direct): `p50=1453.7 ms`, `p95=11793.8 ms` (15 calls in ~35 s from retries/rate limits)
+
+
+  ## Phase 0.4 — Migrated to Pydantic AI + Logfire
+- **Date:** 2026-12-23 | **Status:** Done
+- **What changed:** Installed `pydantic-ai-slim[google,groq,logfire]` (`2.84.0`) and `logfire` (`6.3.0`) in `.venv`, connected Logfire (`unstuck` US project, `LOGFIRE_TOKEN` write-only key), reran `v1.0` (`n=10`) directly against Gemini and Groq using typed `Verdict` output (`output_type=Verdict`), and verified `ModelFallback`.
+- **Metrics snapshot (`n=10`, all `1.0000` catch / `0.0000` false_rej / `0` errors):**
+  - `v0_baseline_gemini-3.5-flash-lite` (Bifrost): `p50=6151.8 ms`, `p95=7272.2 ms`
+  - `v0_pydantic_gemini-3.5-flash-lite` (Direct): `p50=1063.3 ms`, `p95=4804.5 ms` (~5.8× faster median)
+  - `v0_pydantic_gpt-oss-20b` (Direct): `p50=1453.7 ms`, `p95=11793.8 ms`
+
+## Phase 1.0 — Sandbox + 7-Model Fallback + Pydantic Evals + `v1.1` Benchmark
+- **Date:** 2026-12-23 | **Status:** In Progress
+- **What changed:**
+  - Wired OnlineCompiler.io REST runner (`g++-15-cpp20`, `python-3.14`); smoke test caught `bs_overflow_01` via exit code `124` (`5.0164 s` timeout) and ran Python (`144` in `0.0364 s`).
+  - Configured 7-model interleaved `ModelFallback` chain (Google ↔ Groq) and installed `pydantic-evals[logfire]`.
+  - `phase1_v1_0_fallback_chain` (`n=10`): `10/10` (`100.0%`), `avg=2.9 s`, `1.10 req/case` (`gemini-3.5-flash-lite`: 9, `openai/gpt-oss-20b`: 1 live fallback on `vec_underflow_03`).
+  - Created `benchmarks/v1.1/cases.jsonl` (16 harder mixed C++ + Python cases with `stdin` + `expected` for execution-verified evals).
