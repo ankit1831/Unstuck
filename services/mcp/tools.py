@@ -195,7 +195,8 @@ async def verify_submission_tool(
     if not (1 <= fuzz_cap <= MAX_TOOL_FUZZ_TESTS):
         raise ValueError(f"max_fuzz_tests={fuzz_cap} out of range (expected 1..{MAX_TOOL_FUZZ_TESTS})")
 
-    store = oracle_store or OracleStore(oracle_cache_path or _default_oracle_cache_path())
+    cache_path = oracle_cache_path if oracle_cache_path is not None else _default_oracle_cache_path()
+    store = oracle_store if oracle_store is not None else OracleStore(cache_path)    
     o_chain = oracle_chain if oracle_chain is not None else make_oracle_chain(retries=3)
     f_chain = fuzzer_chain if fuzzer_chain is not None else make_fuzzer_chain(retries=3)
 

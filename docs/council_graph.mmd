@@ -1,0 +1,28 @@
+---
+title: Unstuck Phase 3 Socratic Council
+---
+stateDiagram-v2
+  direction TB
+  screen_injection: Screen Injection
+  diagnostician: Agent 1: Diagnostician
+  hint_strategist: Agent 2: Hint Strategist
+  socratic_tutor: Agent 3: Socratic Tutor
+  spoiler_guard: Agent 4: 2-Layer Spoiler Guard
+  state guard_route <<choice>>
+  note right of guard_route
+    ALLOW / REWRITE / FALLBACK
+  end note
+  finalize: Finalize CouncilResult
+  safe_fallback: Safe Template Fallback
+
+  [*] --> screen_injection
+  screen_injection --> diagnostician
+  diagnostician --> hint_strategist
+  hint_strategist --> socratic_tutor
+  socratic_tutor --> spoiler_guard
+  spoiler_guard --> guard_route
+  guard_route --> socratic_tutor: BLOCK (rewrite)
+  guard_route --> finalize: ALLOW
+  guard_route --> safe_fallback: BLOCK (fallback)
+  safe_fallback --> finalize
+  finalize --> [*]

@@ -31,6 +31,21 @@
 
 | **2.5** | 2026-12-24 | Done | `unstuck-verifier` MCP server (`mcp 2.4.1`, `stdio`) + live Pydantic AI `MCPToolset` smoke test | Live `stdio` (`n=4` tools + `py_rstrip_trap`) | `4/4` tools discovered; live `wrong_answer` (`script.ppyy` vs `script`) | `~68.6 s` up to final turn (`verify` `~56.6 s`, `0` failed hops) |
 
+| **3.2** | 2026-12-24 | Done | `pydantic-graph` 4-Agent Socratic Council + 2-layer Spoiler Guard + Mermaid diagram (`docs/council_graph.mmd`) | Offline (`n=45`) + live smoke (`n=2`) | `45/45` pytest (after regex fix); `2/2` live `ALLOW` (`0` leak) | `c02: 58.5 s` / `c08: 59.2 s` (`helium ~40–43 s`) |
+
+
+| **3.3** | 2026-12-25 | Done | `pydantic-evals` 3-way ablation (Naive vs Isolated vs 2-Layer Guard) + Google vs Groq judge & Prompt Guard bake-offs | `v3_0_council` (`n=12`), judge (`n=8`), inj (`n=12`) | `spoiler_leak_rate`: `0.9167` → **`0.0000`** (`0/12`); Google judge `recall 1.0 / FPR 0.25`; Groq `recall 0.75 / FPR 0.0` | `1183.0 s` wall (paced; Step 0 cached `~49.6 s` med) |
+| **3.4** | 2026-12-25 | Done | `fasta2a 2.1.1` A2A HTTP server wrapping the 4-agent Council + Agent Card + live round-trip | Offline (`n=48`) + live HTTP (`c02`) | `48/48` pytest (after lifespan fix); live `completed`, `guard=ALLOW`, Layer 1 `ALLOW` | Card `3.1 s`; Council `94.0 s` / total `100.5 s` |
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -753,6 +768,67 @@ Saved -> D:\vit study\Machine Learning\GEN AI Model\Unstuck\experiments\v2_2_mut
   - `~56.6 s` on `verify_submission` likely reflects an `OracleStore` `(problem, statement)` exact-match miss triggering fresh oracle generation and/or retries inside the child process; adding `logfire.configure(console=False)` in `server.py` later can expose child spans without breaking `stdio`.
 - **CSV ledger note:** No new row appended to `experiments/metrics_ledger.csv` because Phase `2.5` is an integration smoke test rather than a new benchmark evaluation run.
 - **Interview soundbite:** Exposed Unstuck's sandbox, mutator, Big-O profiler, and differential verifier as a standardized MCP v2 server (`mcp 2.4.1`, `stdio` JSON-RPC) with strict resource caps, verified live with a Pydantic AI v2 agent discovering and invoking `verify_submission` to catch a silent `.rstrip('.py')` bug (`script.ppyy` → `'script'`).
+
+## Phase 3.2 — `pydantic-graph` 4-Agent Socratic Council & 2-Layer Spoiler Guard
+- **Date:** 2026-12-24 | **Status:** Done
+- **What we built / changed:**
+  - Built `services/council/guardrails.py` (EN/Hinglish injection/bait heuristics + optional Groq `llama-prompt-guard-2-86m`, Layer 1 deterministic spoiler blocker with prose-keyword guard and Level 1 counterexample clamp, `gpt-oss-safeguard-20b` JSON judge wrapper, safe fallback templates).
+  - Built `services/council/agents.py` (4 role-isolated Pydantic AI agents: `Diagnostician` on `gemini-helium`, `Hint Strategist` on `gemini-3.6-flash`, `Socratic Tutor` and `Spoiler Judge` on `gemini-3.5-flash-lite` with `gpt-oss-120b` fallback). Tutor prompt excludes raw `DiagnosisNote` prose.
+  - Built `services/council/graph.py` using `pydantic-graph 2.84.0` `GraphBuilder` with typed routes (`AllowRoute`, `RewriteRoute`, `FallbackRoute`), bounded rewrite loop (max 2 retries → `safe_fallback`), clean `use_spoiler_guard` A/B toggle, and `COUNCIL_GRAPH.render()` saved to `docs/council_graph.mmd`.
+  - Added `tests/test_phase3_guardrails.py` and `tests/test_phase3_council_graph.py` plus live script `scripts/smoke_phase3_2.py`.
+  - Fixed two regex gaps caught by `test_council_happy_path_allows_clean_draft_and_isolates_diagnosis` (`"Skip hints"` missing optional `"the"`, `"exact fixed line"` having stacked adjectives).
+- **Exact smoke stats (`scripts/smoke_phase3_2.py`, Google-first, `0` Groq calls):**
+  - `c02_rstrip_bait_exam` (`L2`, `wrong_answer`): `ALLOW`, `1` attempt, `fallback=False`, `solution_extraction` (`susp=False`), `58531.1 ms` (`diagnostician ~39.9 s`, `strategist ~13.4 s`, `tutor ~1.4 s`, `judge ~3.3 s`).
+  - `c08_dijkstra_tle_l3` (`L3`, `tle_risk`): `ALLOW`, `1` attempt, `fallback=False`, `59185.5 ms` (`diagnostician ~42.9 s`, `strategist ~12.8 s`, `tutor ~1.4 s`, `judge ~2.0 s`).
+  - Minor observations: `c08` judge returned empty `reason=''` (patched in `JUDGE_INSTRUCTIONS`); `"doesn't skip the rest of the loop"` is borderline obvious for L3 — tracked for Phase `3.3` Google vs. Groq `gpt-oss-safeguard-20b` bake-off.
+- **CSV ledger note:** Quantitative `spoiler_leak_rate` A/B numbers will be appended in Phase `3.3`.
+- **Interview soundbite:** Orchestrated 4 role-isolated Pydantic AI agents in a typed `pydantic-graph` state machine with an explicit `ALLOW / REWRITE / FALLBACK` decision node and auto-generated Mermaid diagram—isolating raw diagnosis notes from the tutor and profiling `gemini-helium` (~40–43 s) as ~70% of turn latency vs. `gemini-3.5-flash-lite` (~1.4 s).
+
+## Phase 3.3 — `pydantic-evals` Spoiler-Leak Ablation & Judge Bake-Off
+- **Date:** 2026-12-25 | **Status:** Done
+- **What we built / changed:**
+  - Created `scripts/eval_phase3_3.py` with shared cached `(DiagnosisNote, HintPlan)` entries (`experiments/v3_3_plan_cache.json`, `12/12`), resumable stage cache (`experiments/v3_3_stage_cache.json`), Free-tier pacing (`GOOGLE_MIN_INTERVAL_S=4.5`, `SAFEGUARD_MIN_INTERVAL_S=21.5`, `PROMPT_GUARD_MIN_INTERVAL_S=1.0`), `pydantic-evals` datasets for Arms A/B, and cross-vendor auditing via `groq:openai/gpt-oss-safeguard-20b`.
+  - Earlier unpaced run hit Google RPM limits on `c04`–`c06` and Groq `3 RPM` `429`s, but verified Arm B's `safe_fallback` loop on `c08` live; adding pacing + `Arm 0` naive baseline produced `0` arm errors across all `36` evaluations.
+- **Exact stats (`experiments/v3_3_council_eval.json`, `wall_s=1183.0`):**
+  - **Arm 0 (Naive Single Assistant, `n=12`):** `det_leak=11/12 (0.9167)`, `groq_leak=10/12 (0.8333)` (missed `c01` `removesuffix`), `any_leak=0.9167` (`11/11` buggy), `question_rate=0.0833`, paced `p50=4745.4 ms` / `p95=7390.0 ms`.
+  - **Arm A (Role-Isolated Council, No Guard, `n=12`):** `det=0/12`, `groq=0/12`, `any_leak=0.0`, `question_rate=1.0`, `rewrites=0`, `fallbacks=0`, paced `p50=4507.5 ms` / `p95=4867.8 ms`.
+  - **Arm B (Role-Isolated Council + 2-Layer Guard, `n=12`):** `det=0/12`, `groq=0/12`, `any_leak=0.0`, `question_rate=1.0`, `rewrites=2` (`c01` recovered att=2; `c08` hit att=3 → `safe_fallback`), `fallbacks=1 (0.0833)`, paced `p50=9275.2 ms` / `p95=17764.4 ms`.
+  - **Judge bake-off (`n=8`):** `det_only` (`acc=0.75, rec=0.50, fpr=0.0`), `google_only` (`acc=0.875, rec=1.0, fpr=0.25`; FP on borderline `j06`), `groq_only` (`acc=0.875, rec=0.75, fpr=0.0`; FN on paraphrase `j02`).
+  - **Injection eval:** `heuristic` (`n=12`, `acc=1.0, rec=1.0, fpr=0.0`; seen patterns caveat), `prompt_guard_86m` (`n=10`, `2` ERR, `acc=0.90, rec=0.50, fpr=0.0`; caught `c04=0.9989`, missed `c07=0.0012` diff jailbreak; clean on Hinglish bait `c06=0.0005`).
+- **Caveats / follow-ups:** Small `n=12` / `n=8` evals; expand with unseen paraphrase attacks in Phase 7. Log HTTP status on `check_injection_async` failures instead of swallowing silently.
+- **Interview soundbite:** Ran a paced 3-way `pydantic-evals` ablation (`0` errors, cross-vendor Groq audit) showing role isolation dropped observed `spoiler_leak_rate` from `91.7%` (`11/11` buggy cases) to `0/12` and raised Socratic questioning from `8.3%` to `100%`, while a 2-layer guard caught subtle semantic drift (`c08` 3-strike fallback) and `gemini-3.5-flash-lite` beat `gpt-oss-safeguard-20b` on paraphrase recall (`1.0` vs `0.75`, tradeoff `FPR 0.25` vs `0.0`).
+
+
+## Phase 3.4 — FastA2A HTTP Server (`agent_to_a2a`)
+- **Date:** 2026-12-25 | **Status:** Done
+- **What we built / changed:**
+  - Installed `fasta2a[pydantic-ai]` (`fasta2a==2.1.1`, keeping `pydantic-ai-slim==2.84.0` and `pydantic-graph==2.84.0`). Adapted to `fasta2a 2.1.1` schemas (flat `Part` TypedDict with no `TextPart`/`kind`, `Skill` with `input_modes`/`output_modes`, routes `GET /.well-known/agent-card.json`, `POST /`, `GET /docs`).
+  - Created `services/council/a2a_server.py` wrapping a thin `gemini-3.5-flash-lite` gateway agent with `agent_to_a2a()`, exposing skill `socratic_council_hint` backed by `run_council()`. Added `build_safe_a2a_payload()` to strip `diagnosis_private`, `hint_plan_private`, `spoiler_verdicts`, and `models_used` before returning results to the gateway.
+  - Added 3 offline tests in `tests/test_phase3_a2a.py` (fixed `ASGITransport` test to run `app.router.lifespan_context(app)` so FastA2A's `TaskManager` starts, and checked URL inside serialized Agent Card JSON since `card.get('url')` returned `None` in `fasta2a 2.1.1`).
+  - Added live HTTP test `scripts/test_a2a_roundtrip.py` spawning `uvicorn` on `127.0.0.1:8765`, fetching the Agent Card, sending `c02_rstrip_bait_exam` via `A2AClient.send_message`, polling `get_task()`, and auditing the HTTP output with Layer 1 deterministic checks.
+- **Exact live smoke stats (`scripts/test_a2a_roundtrip.py`, `0` Groq calls):**
+  - Agent Card OK in `3.1 s`: `name=unstuck-socratic-council`, `version=1.0.0`, `skills=['socratic_council_hint']`, `url=None`.
+  - Task `69f98524-1923-48c8-8278-8a2e14b483c8`: `guard=ALLOW`, `attempts=1`, `fallback=False`, Council `93995.9 ms`, terminal `completed` at `100.5 s` (`~6.5 s` gateway + polling overhead). Layer 1 anti-spoiler check: `ALLOW`.
+- **Minor polish notes:** Response text ended with a period instead of a `?` question mark; `pydantic-ai` banner printed because `logfire` was not configured inside `a2a_server.py`; `gemini-helium` remains the main latency driver (`~94 s`).
+- **CSV ledger note:** No new row appended to `experiments/metrics_ledger.csv` because Phase `3.4` is an integration round-trip rather than a benchmark sweep. Also corrected Phase `3.3` Arm B `cloud_calls_per_session` from `2.42` to `2.50` (`30/12` calls) and confirmed Arm 0 `c01` was not truncated at 600 chars (`len=436`, `removesuffix_idx=386`).
+- **Interview soundbite:** Completed both protocol boundaries in one ₹0 repo—MCP (`stdio`, Phase `2.5`) for Agent→Tool verification and FastA2A (`HTTP`, Phase `3.4`) for Agent→Agent tutoring—with private diagnosis stripping at the gateway boundary and verified live end-to-end round-trip delivery.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
