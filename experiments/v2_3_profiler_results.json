@@ -1,0 +1,456 @@
+{
+  "sandbox_calls": 39,
+  "wall_s": 63.3,
+  "results": [
+    {
+      "name": "synth_py_const",
+      "language": "python",
+      "instrumented_sites": 0,
+      "note": "Expected O(1), tle_risk=False",
+      "stdout_match": null,
+      "errors": [],
+      "profile": {
+        "predicted_big_o": "O(1)",
+        "r2_score": 1.0,
+        "log_rmse": 0.0,
+        "empirical_slope": 0.0,
+        "scale_constant": 1.0,
+        "max_n": 100000,
+        "projected_ops": 1.0,
+        "ops_budget": 10000000.0,
+        "tle_risk": false,
+        "sizes": [
+          16,
+          64,
+          256,
+          1024
+        ],
+        "ops": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "all_scores": {
+          "O(1)": {
+            "log_rmse": 0.0,
+            "r2": 1.0,
+            "scale": 1.0
+          }
+        }
+      }
+    },
+    {
+      "name": "synth_py_quad",
+      "language": "python",
+      "instrumented_sites": 2,
+      "note": "Expected O(n^2), tle_risk=True",
+      "stdout_match": null,
+      "errors": [],
+      "profile": {
+        "predicted_big_o": "O(n^2)",
+        "r2_score": 0.99816,
+        "log_rmse": 0.0317,
+        "empirical_slope": 1.9606,
+        "scale_constant": 1.046346,
+        "max_n": 100000,
+        "projected_ops": 10463457637.9,
+        "ops_budget": 10000000.0,
+        "tle_risk": true,
+        "sizes": [
+          10,
+          20,
+          40,
+          80
+        ],
+        "ops": [
+          110,
+          420,
+          1640,
+          6480
+        ],
+        "all_scores": {
+          "O(log n)": {
+            "log_rmse": 1.28072,
+            "r2": -0.12634,
+            "scale": 178.553607
+          },
+          "O(n)": {
+            "log_rmse": 0.74452,
+            "r2": 0.34319,
+            "scale": 29.595127
+          },
+          "O(n log n)": {
+            "log_rmse": 0.50635,
+            "r2": 0.58263,
+            "scale": 6.312823
+          },
+          "O(n^2)": {
+            "log_rmse": 0.0317,
+            "r2": 0.99816,
+            "scale": 1.046346
+          },
+          "O(n^3)": {
+            "log_rmse": 0.8055,
+            "r2": -4.95591,
+            "scale": 0.036994
+          }
+        }
+      }
+    },
+    {
+      "name": "synth_cpp_quad",
+      "language": "cpp",
+      "instrumented_sites": 1,
+      "note": "Expected O(n^2), tle_risk=True",
+      "stdout_match": null,
+      "errors": [],
+      "profile": {
+        "predicted_big_o": "O(n^2)",
+        "r2_score": 1.0,
+        "log_rmse": 0.0,
+        "empirical_slope": 2.0,
+        "scale_constant": 1.0,
+        "max_n": 100000,
+        "projected_ops": 10000000000.0,
+        "ops_budget": 100000000.0,
+        "tle_risk": true,
+        "sizes": [
+          10,
+          20,
+          40,
+          80
+        ],
+        "ops": [
+          100,
+          400,
+          1600,
+          6400
+        ],
+        "all_scores": {
+          "O(log n)": {
+            "log_rmse": 1.31102,
+            "r2": -0.1365,
+            "scale": 170.644937
+          },
+          "O(n)": {
+            "log_rmse": 0.77496,
+            "r2": 0.32114,
+            "scale": 28.284271
+          },
+          "O(n log n)": {
+            "log_rmse": 0.53635,
+            "r2": 0.55758,
+            "scale": 6.03321
+          },
+          "O(n^2)": {
+            "log_rmse": 0.0,
+            "r2": 1.0,
+            "scale": 1.0
+          },
+          "O(n^3)": {
+            "log_rmse": 0.77496,
+            "r2": -4.36113,
+            "scale": 0.035355
+          }
+        }
+      }
+    },
+    {
+      "name": "cpp_correct_bsearch_rotated_06",
+      "language": "cpp",
+      "instrumented_sites": 2,
+      "note": "I/O loop dominates -> expect O(n)",
+      "stdout_match": true,
+      "errors": [],
+      "profile": {
+        "predicted_big_o": "O(n)",
+        "r2_score": 0.99471,
+        "log_rmse": 0.04601,
+        "empirical_slope": 0.9546,
+        "scale_constant": 1.06956,
+        "max_n": 100000,
+        "projected_ops": 106956.0,
+        "ops_budget": 100000000.0,
+        "tle_risk": false,
+        "sizes": [
+          32,
+          64,
+          128,
+          256,
+          512
+        ],
+        "ops": [
+          37,
+          70,
+          135,
+          264,
+          521
+        ],
+        "all_scores": {
+          "O(log n)": {
+            "log_rmse": 0.72948,
+            "r2": 0.13535,
+            "scale": 19.975823
+          },
+          "O(n)": {
+            "log_rmse": 0.04601,
+            "r2": 0.99471,
+            "scale": 1.06956
+          },
+          "O(n log n)": {
+            "log_rmse": 0.25315,
+            "r2": 0.72449,
+            "scale": 0.156061
+          },
+          "O(n^2)": {
+            "log_rmse": 1.02478,
+            "r2": -17.55136,
+            "scale": 0.008356
+          },
+          "O(n^3)": {
+            "log_rmse": 2.00501,
+            "r2": -442.52207,
+            "scale": 6.5e-05
+          }
+        }
+      }
+    },
+    {
+      "name": "cpp_correct_activity_05",
+      "language": "cpp",
+      "instrumented_sites": 2,
+      "note": "std::sort hidden in libstdc++ -> expect O(n) user loops",
+      "stdout_match": true,
+      "errors": [],
+      "profile": {
+        "predicted_big_o": "O(n)",
+        "r2_score": 1.0,
+        "log_rmse": 0.0,
+        "empirical_slope": 1.0,
+        "scale_constant": 2.0,
+        "max_n": 100000,
+        "projected_ops": 200000.0,
+        "ops_budget": 100000000.0,
+        "tle_risk": false,
+        "sizes": [
+          20,
+          40,
+          80,
+          160,
+          320
+        ],
+        "ops": [
+          40,
+          80,
+          160,
+          320,
+          640
+        ],
+        "all_scores": {
+          "O(log n)": {
+            "log_rmse": 0.75015,
+            "r2": 0.13858,
+            "scale": 25.979506
+          },
+          "O(n)": {
+            "log_rmse": 0.0,
+            "r2": 1.0,
+            "scale": 2.0
+          },
+          "O(n log n)": {
+            "log_rmse": 0.23151,
+            "r2": 0.77123,
+            "scale": 0.324744
+          },
+          "O(n^2)": {
+            "log_rmse": 0.98026,
+            "r2": -14.92448,
+            "scale": 0.025
+          },
+          "O(n^3)": {
+            "log_rmse": 1.96052,
+            "r2": -389.98877,
+            "scale": 0.000313
+          }
+        }
+      }
+    },
+    {
+      "name": "py_correct_subarray_neg_11",
+      "language": "python",
+      "instrumented_sites": 1,
+      "note": "Expected O(n) user loops",
+      "stdout_match": true,
+      "errors": [],
+      "profile": {
+        "predicted_big_o": "O(n)",
+        "r2_score": 1.0,
+        "log_rmse": 0.0,
+        "empirical_slope": 1.0,
+        "scale_constant": 1.0,
+        "max_n": 100000,
+        "projected_ops": 100000.0,
+        "ops_budget": 10000000.0,
+        "tle_risk": false,
+        "sizes": [
+          20,
+          40,
+          80,
+          160,
+          320
+        ],
+        "ops": [
+          20,
+          40,
+          80,
+          160,
+          320
+        ],
+        "all_scores": {
+          "O(log n)": {
+            "log_rmse": 0.75015,
+            "r2": 0.13858,
+            "scale": 12.989753
+          },
+          "O(n)": {
+            "log_rmse": 0.0,
+            "r2": 1.0,
+            "scale": 1.0
+          },
+          "O(n log n)": {
+            "log_rmse": 0.23151,
+            "r2": 0.77123,
+            "scale": 0.162372
+          },
+          "O(n^2)": {
+            "log_rmse": 0.98026,
+            "r2": -14.92448,
+            "scale": 0.0125
+          },
+          "O(n^3)": {
+            "log_rmse": 1.96052,
+            "r2": -389.98877,
+            "scale": 0.000156
+          }
+        }
+      }
+    },
+    {
+      "name": "py_correct_dijkstra_12",
+      "language": "python",
+      "instrumented_sites": 4,
+      "note": "Stale DAG (m~n^2/2) -> expect ~O(n^2) with lazy deletion",
+      "stdout_match": true,
+      "errors": [],
+      "profile": {
+        "predicted_big_o": "O(n^2)",
+        "r2_score": 0.99993,
+        "log_rmse": 0.00447,
+        "empirical_slope": 2.0094,
+        "scale_constant": 1.479199,
+        "max_n": 1000,
+        "projected_ops": 1479199.1,
+        "ops_budget": 10000000.0,
+        "tle_risk": false,
+        "sizes": [
+          10,
+          16,
+          24,
+          36
+        ],
+        "ops": [
+          147,
+          378,
+          854,
+          1928
+        ],
+        "all_scores": {
+          "O(log n)": {
+            "log_rmse": 0.79103,
+            "r2": 0.07381,
+            "scale": 130.54972
+          },
+          "O(n)": {
+            "log_rmse": 0.47977,
+            "r2": 0.53855,
+            "scale": 28.522335
+          },
+          "O(n log n)": {
+            "log_rmse": 0.31584,
+            "r2": 0.75114,
+            "scale": 6.77045
+          },
+          "O(n^2)": {
+            "log_rmse": 0.00447,
+            "r2": 0.99993,
+            "scale": 1.479199
+          },
+          "O(n^3)": {
+            "log_rmse": 0.47083,
+            "r2": -0.47998,
+            "scale": 0.076713
+          }
+        }
+      }
+    },
+    {
+      "name": "py_dijkstra_12__m1_no_continue",
+      "language": "python",
+      "instrumented_sites": 4,
+      "note": "Surviving Phase 2.2 mutant -> expect ~O(n^3) blowup!",
+      "stdout_match": null,
+      "errors": [],
+      "profile": {
+        "predicted_big_o": "O(n^3)",
+        "r2_score": 0.98091,
+        "log_rmse": 0.09084,
+        "empirical_slope": 2.8126,
+        "scale_constant": 0.200623,
+        "max_n": 1000,
+        "projected_ops": 200622935.2,
+        "ops_budget": 10000000.0,
+        "tle_risk": true,
+        "sizes": [
+          10,
+          16,
+          24,
+          36
+        ],
+        "ops": [
+          231,
+          833,
+          2625,
+          8473
+        ],
+        "all_scores": {
+          "O(log n)": {
+            "log_rmse": 1.17307,
+            "r2": -0.11229,
+            "scale": 341.419492
+          },
+          "O(n)": {
+            "log_rmse": 0.86172,
+            "r2": 0.1852,
+            "scale": 74.592892
+          },
+          "O(n log n)": {
+            "log_rmse": 0.69801,
+            "r2": 0.35261,
+            "scale": 17.706384
+          },
+          "O(n^2)": {
+            "log_rmse": 0.38665,
+            "r2": 0.71321,
+            "scale": 3.868468
+          },
+          "O(n^3)": {
+            "log_rmse": 0.09084,
+            "r2": 0.98091,
+            "scale": 0.200623
+          }
+        }
+      }
+    }
+  ]
+}

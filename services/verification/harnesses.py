@@ -73,7 +73,7 @@ try:
     with contextlib.redirect_stdout(io.StringIO()):
         candidates = list(generate_tests(int(payload["seed"])))
 except Exception as exc:
-    print(json.dumps({"fatal_error": f"{type(exc).__name__}: {exc}", "stats": {}, "pairs": []}, separators=(",", ":")))
+    print(json.dumps({"fatal_error": f"{type(exc).__name__}: {exc}", "oracle_fatal_error": "", "stats": {}, "pairs": []}, separators=(",", ":")))
     sys.exit(0)
 
 max_tests = int(payload["max_tests"])
@@ -101,6 +101,14 @@ for raw in candidates:
     try:
         with contextlib.redirect_stdout(io.StringIO()):
             ok = bool(validate(raw))
+    except (NameError, SyntaxError, IndentationError, ImportError, UnboundLocalError) as exc:
+        print(json.dumps({
+            "fatal_error": "",
+            "oracle_fatal_error": f"{type(exc).__name__} in validate(): {exc}",
+            "stats": stats,
+            "pairs": [],
+        }, separators=(",", ":")))
+        sys.exit(0)
     except Exception:
         stats["invalid_stdin"] += 1
         continue
@@ -159,12 +167,19 @@ for raw in picked:
             stats["oracle_err"] += 1
             continue
         pairs.append({"stdin": raw, "expected": expected})
+    except (NameError, SyntaxError, IndentationError, ImportError, UnboundLocalError) as exc:
+        print(json.dumps({
+            "fatal_error": "",
+            "oracle_fatal_error": f"{type(exc).__name__} in solve(): {exc}",
+            "stats": stats,
+            "pairs": [],
+        }, separators=(",", ":")))
+        sys.exit(0)
     except Exception:
         stats["oracle_err"] += 1
 
 stats["valid"] = len(valid_raw)
-print(json.dumps({"fatal_error": "", "stats": stats, "pairs": pairs}, separators=(",", ":")))
-"""
+print(json.dumps({"fatal_error": "", "oracle_fatal_error": "", "stats": stats, "pairs": pairs}, separators=(",", ":")))"""
 
 SHRINK_PREP_HARNESS = r"""
 import contextlib
@@ -291,6 +306,46 @@ def strip_md_fences(code: str) -> str:
     return m.group(1).strip() if m else text
 
 
+_BAD_LITERAL_NAMES = {"true", "false", "null"}
+
+
+def _unbound_bad_literals(tree: ast.AST) -> list[tuple[str, int]]:
+    bound: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            bound.add(node.id)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            bound.add(node.name)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                all_args = (
+                    node.args.posonlyargs
+                    + node.args.args
+                    + node.args.kwonlyargs
+                )
+                bound.update(a.arg for a in all_args)
+                if node.args.vararg:
+                    bound.add(node.args.vararg.arg)
+                if node.args.kwarg:
+                    bound.add(node.args.kwarg.arg)
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            bound.add(node.name)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                bound.add(alias.asname or alias.name.split(".")[0])
+
+    hits: list[tuple[str, int]] = []
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Name)
+            and isinstance(node.ctx, ast.Load)
+            and node.id in _BAD_LITERAL_NAMES
+            and node.id not in bound
+        ):
+            hits.append((node.id, getattr(node, "lineno", 0)))
+    hits.sort(key=lambda item: (item[1], item[0]))
+    return hits
+
+
 def check_python_ast(code: str, required_functions: tuple[str, ...]) -> tuple[bool, str]:
     cleaned = strip_md_fences(code)
     if not cleaned:
@@ -299,6 +354,13 @@ def check_python_ast(code: str, required_functions: tuple[str, ...]) -> tuple[bo
         tree = ast.parse(cleaned)
     except SyntaxError as exc:
         return False, f"SyntaxError line {exc.lineno}: {exc.msg}"
+    bad_lits = _unbound_bad_literals(tree)
+    if bad_lits:
+        name, lineno = bad_lits[0]
+        return (
+            False,
+            f"Unbound JS/JSON literal {name!r} at line {lineno} (use Python True/False/None)",
+        )
     present = {node.name for node in tree.body if isinstance(node, ast.FunctionDef)}
     missing = [fn for fn in required_functions if fn not in present]
     if missing:

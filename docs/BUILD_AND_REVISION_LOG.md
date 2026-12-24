@@ -22,6 +22,16 @@
 | **1.7** | 2026-12-24 | Done | Google-first fast failover + conditional shrinker (`v1.1` regression) | `v1.1` (`n=16`, 13 done / 3 fail) | `1.0000` (`8/8`; `8/10` overall) / `0.2000` raw (`0/5` real; 1 oracle bug) | `fuzzer_llm p50 4809.1` / `sb p50 4578.1` / `total p50 20982.2` / `p95 40796.4 ms` |
 | **1.8** | 2026-12-24 | Done | Extracted `services/sandbox` + `services/verification` + offline `pytest` (3 Phase 1.7 fixes) | Offline unit/harness (`n=9`) | `9/9` passed (`1` Logfire warning) | `2.47 s` total (`0` API calls) |
 
+| **2.1** | 2026-12-24 | Done | Live `services/` smoke (5 Phase 1.7 cases) + `gemini-helium` & `gemma-4-31b-it` probes + JS-literal/oracle-error guards | `v1.1` subset (`n=5`, 0 fail / 0 retry) | `0.5000` (`1/2`) / `0.0000` (`0/3`) | `total p50 21717.6` / `p95 38554.5 ms` |
+
+| **2.2** | 2026-12-24 | Done | Two-layer cross-language mutation testing (Layer A fixed suite + Layer B grey-box) | `10` correct (`n=17` mutants; `14` non-equiv) | `mutation_kill_rate`: **`0.7647` raw / `0.9286` adj** (A: `0.7059` / `0.8571`) | `165` sb calls / `434.7 s` wall |
+| **2.3** | 2026-12-24 | Done | Empirical Big-O op-counter profiler (Python AST + C++ RAII stderr + 1-param log-ratio `numpy` fit) | `8` targets (`39` sb calls, `0` LLM calls) | `8/8` OK; Dijkstra mutant `O(n^2) -> O(n^3)` (`tle=True`, exact $\binom{n-1}{3}$ overhead) | `63.3 s` wall (~`1.6 s`/call) |
+
+| **2.4** | 2026-12-24 | Done | Unified `VerificationReport` schema + deterministic `fault_tags` + `tle_risk` verdict upgrade | Offline unit tests (`n=5`; `26` total) | `26/26` passed (`0` warnings) | `3.39 s` total (`0` API calls) |
+
+| **2.5** | 2026-12-24 | Done | `unstuck-verifier` MCP server (`mcp 2.4.1`, `stdio`) + live Pydantic AI `MCPToolset` smoke test | Live `stdio` (`n=4` tools + `py_rstrip_trap`) | `4/4` tools discovered; live `wrong_answer` (`script.ppyy` vs `script`) | `~68.6 s` up to final turn (`verify` `~56.6 s`, `0` failed hops) |
+
+
 
 
 
@@ -411,6 +421,338 @@
 - **CSV ledger note:** No new row appended to `experiments/metrics_ledger.csv` because Phase `1.8` is code extraction + offline unit testing rather than a new live benchmark run.
 - **Interview soundbite:** Extracted the experimental notebook pipeline into modular, unit-tested Python services (`services/sandbox`, `services/verification`) incorporating three production-driven hardening fixes—compact capped JSON with truncation retries, whitespace-safe oracle normalization, and unified AST/runtime fallback—verified by `9` offline `pytest` tests in `2.47 s` with zero API cost.
 
+
+## Phase 2.1 — Extracted `services/` Live Smoke & Frontier Model Probes
+- **Date:** 2026-12-24 | **Status:** Done
+- **What we built / changed:**
+  - Created `notebooks/02_phase2_verification.ipynb` (**Cell 1**), probing `google:gemini-helium` and `google:gemma-4-31b-it` in `pydantic-ai-slim 2.84.0` and running extracted `services/verification/` live on the 5 cases that tripped in Phase `1.7`.
+  - First run caught lowercase JS booleans (`true`/`false`) emitted by `gemini-3.5-flash-lite` inside the regenerated `strip_py_suffix` oracle—masked as `invalid_stdin` by `except Exception` in `FUZZER_HARNESS` (`retries=3`, `72.8 s`).
+  - Hardened `services/verification/harnesses.py` (`_unbound_bad_literals()` in `check_python_ast()` + explicit `oracle_fatal_error` path in `FUZZER_HARNESS`), promoted **`google:gemini-helium`** to `ORACLE_PRIMARY_MODEL` and fuzzer retry slot 2 in `services/verification/pipeline.py`, and added 2 offline regression tests (`11/11` → `16/16` passing with Phase `2.2` mutator tests in `2.01 s`).
+- **Exact rerun stats (`v2_1_services_smoke_results.json`, `n=5`):**
+  - Model probes: `gemini-helium` **`OK`** (`4395.8 ms`, `in=41`, `out_tok=25`); `gemma-4-31b-it` **`OK`** (`102400.6 ms`, `in=8`, `out_tok=50` — earlier attempt `503` in `1315.5 ms`; too slow for hot path).
+  - Cases: `4/5` passed — `cpp_acc_int_05` (`PASS`, `test#1`, `5197.4 ms`), `cpp_correct_acc_08` (`PASS`, `28/28`, `37106.3 ms`, `gemini-helium`), `py_correct_suffix_14` (`PASS`, fresh `gemini-helium` oracle, `25/28`, `15315.1 ms`), `cpp_correct_lb_06` (`PASS`, `28/28`, `38916.6 ms`, `gemini-helium`), `cpp_map_trunc_03` (`MISS`, `val=20/26`, `21717.6 ms`, `3.5-flash-lite`).
+  - Totals: `0` retries, `0` task/JSON/oracle errors, `too_lg=0`, `gen=136`, `val=123` (`90.4%`), `sandbox_calls=46`, `wall~128.3 s`, `p50=21717.6 ms`, `p95=38554.5 ms`.
+- **Minor oracle audit note:** Regenerated `strip_py_suffix` oracle properly uses `True`/`False` and rejects outer whitespace; omits explicit `len <= 1000` upper bound (bounded downstream by `max_raw_chars=2000`).
+
+
+=== Step 1: Mutant Preview across 10 correct solutions ===
+- cpp_correct_lb_06              (cpp   ) -> 3 mutants
+    cpp_correct_lb_06__m1_ROR_lt_to_lte                    L8: '<' -> '<='
+    cpp_correct_lb_06__m2_AOR_plus1_to_minus1              L10: '+ 1' -> '- 1'
+    cpp_correct_lb_06__m3_ROR_lt_to_lte                    L10: '<' -> '<='
+- cpp_correct_mod_07             (cpp   ) -> 0 mutants
+- cpp_correct_acc_08             (cpp   ) -> 0 mutants
+- py_correct_suffix_14           (python) -> 0 mutants
+- py_correct_grid_15             (python) -> 1 mutants
+    py_correct_grid_15__m1_VAL_1_to_0                      L3: '1' -> '0'
+- py_correct_div_16              (python) -> 1 mutants
+    py_correct_div_16__m1_AOR_floordiv_to_div              L2: 'FloorDiv' -> 'Div'
+- cpp_correct_activity_05        (cpp   ) -> 3 mutants
+    cpp_correct_activity_05__m1_ROR_lt_to_lte              L11: '<' -> '<='
+    cpp_correct_activity_05__m2_ROR_lt_to_lte              L11: '<' -> '<='
+    cpp_correct_activity_05__m3_ROR_neq_to_eq              L11: '!=' -> '=='
+- cpp_correct_bsearch_rotated_06 (cpp   ) -> 3 mutants
+    cpp_correct_bsearch_rotated_06__m1_ROR_lte_to_lt       L10: '<=' -> '<'
+    cpp_correct_bsearch_rotated_06__m2_AOR_minus1_to_plus1 L8: '- 1' -> '+ 1'
+    cpp_correct_bsearch_rotated_06__m3_ROR_eq_to_neq       L12: '==' -> '!='
+- py_correct_subarray_neg_11     (python) -> 3 mutants
+    py_correct_subarray_neg_11__m1_ROR_lt_to_lte           L12: 'Lt' -> 'LtE'
+    py_correct_subarray_neg_11__m2_AOR_sub_to_add          L11: 'Sub' -> 'Add'
+    py_correct_subarray_neg_11__m3_ROR_gt_to_gte           L14: 'Gt' -> 'GtE'
+- py_correct_dijkstra_12         (python) -> 3 mutants
+    py_correct_dijkstra_12__m1_STMT_continue_to_pass       L15: 'continue' -> 'pass'
+    py_correct_dijkstra_12__m2_ROR_gt_to_gte               L14: 'Gt' -> 'GtE'
+    py_correct_dijkstra_12__m3_AOR_add_to_sub              L4: 'Add' -> 'Sub'
+Total mutants queued: 17 | by category: {'decision': 10, 'value': 6, 'statement': 1}
+
+=== Step 2: Baseline Suite Generation & Self-Check Control ===
+22:30:59.313 phase2_2_mutation_testing
+22:30:59.317   agent run
+22:30:59.319     chat gemini-3.5-flash-lite
+Logfire project URL: https://logfire-us.pydantic.dev/ankitsharma1831ao/unstuck
+22:31:04.602   sandbox.run_code
+22:31:06.008   sandbox.run_code
+22:31:08.556   sandbox.run_code
+22:31:10.163   sandbox.run_code
+22:31:11.780   sandbox.run_code
+22:31:13.403   sandbox.run_code
+22:31:15.016   sandbox.run_code
+[GEN  ] cpp_correct_lb_06              model=gemini-3.5-flash-lite  verified=6/6
+22:31:16.650   agent run
+22:31:16.653     chat gemini-3.5-flash-lite
+22:31:22.474   sandbox.run_code
+22:31:23.465   sandbox.run_code
+22:31:24.977   sandbox.run_code
+22:31:26.488   sandbox.run_code
+22:31:28.005   sandbox.run_code
+22:31:30.040   sandbox.run_code
+22:31:31.633   sandbox.run_code
+[GEN  ] cpp_correct_mod_07             model=gemini-3.5-flash-lite  verified=6/6
+22:31:33.905   agent run
+22:31:33.906     chat gemini-3.5-flash-lite
+22:31:39.319   sandbox.run_code
+22:31:40.359   sandbox.run_code
+22:31:42.033   sandbox.run_code
+22:31:43.679   sandbox.run_code
+22:31:45.204   sandbox.run_code
+22:31:46.818   sandbox.run_code
+22:31:49.054   sandbox.run_code
+[GEN  ] cpp_correct_acc_08             model=gemini-3.5-flash-lite  verified=6/6
+22:31:50.820   agent run
+22:31:50.823     chat gemini-3.5-flash-lite
+22:31:55.917   sandbox.run_code
+22:31:57.256   sandbox.run_code
+22:31:58.408   sandbox.run_code
+22:31:59.395   sandbox.run_code
+22:32:00.419   sandbox.run_code
+22:32:01.460   sandbox.run_code
+22:32:02.995   sandbox.run_code
+[GEN  ] py_correct_suffix_14           model=gemini-3.5-flash-lite  verified=6/6
+22:32:04.867   agent run
+22:32:04.869     chat gemini-3.5-flash-lite
+22:32:07.345   sandbox.run_code
+22:32:08.653   sandbox.run_code
+22:32:09.577   sandbox.run_code
+22:32:10.670   sandbox.run_code
+22:32:11.739   sandbox.run_code
+22:32:12.774   sandbox.run_code
+22:32:13.750   sandbox.run_code
+[GEN  ] py_correct_grid_15             model=gemini-3.5-flash-lite  verified=6/6
+22:32:14.700   agent run
+22:32:14.702     chat gemini-3.5-flash-lite
+22:32:19.995   sandbox.run_code
+22:32:22.016   sandbox.run_code
+22:32:22.990   sandbox.run_code
+22:32:23.953   sandbox.run_code
+22:32:24.882   sandbox.run_code
+22:32:25.865   sandbox.run_code
+22:32:26.858   sandbox.run_code
+[GEN  ] py_correct_div_16              model=gemini-3.5-flash-lite  verified=6/6
+22:32:27.924   agent run
+22:32:27.926     chat gemini-3.5-flash-lite
+22:32:30.597   sandbox.run_code
+22:32:31.701   sandbox.run_code
+22:32:33.389   sandbox.run_code
+22:32:35.114   sandbox.run_code
+22:32:36.934   sandbox.run_code
+22:32:38.655   sandbox.run_code
+22:32:40.592   sandbox.run_code
+[GEN  ] cpp_correct_activity_05        model=gemini-3.5-flash-lite  verified=6/6
+22:32:42.484   agent run
+22:32:42.486     chat gemini-3.5-flash-lite
+22:32:49.689   sandbox.run_code
+22:32:50.902   sandbox.run_code
+22:32:52.483   sandbox.run_code
+22:32:54.107   sandbox.run_code
+22:32:55.819   sandbox.run_code
+22:32:57.530   sandbox.run_code
+22:32:59.160   sandbox.run_code
+[GEN  ] cpp_correct_bsearch_rotated_06 model=gemini-3.5-flash-lite  verified=6/6
+22:33:00.803   agent run
+22:33:00.807     chat gemini-3.5-flash-lite
+22:33:09.413   sandbox.run_code
+22:33:10.464   sandbox.run_code
+22:33:12.140   sandbox.run_code
+22:33:13.091   sandbox.run_code
+22:33:14.074   sandbox.run_code
+22:33:15.520   sandbox.run_code
+22:33:16.556   sandbox.run_code
+[GEN  ] py_correct_subarray_neg_11     model=gemini-3.5-flash-lite  verified=6/6
+22:33:17.612   agent run
+22:33:17.614     chat gemini-3.5-flash-lite
+22:33:24.223   sandbox.run_code
+22:33:25.414   sandbox.run_code
+22:33:26.432   sandbox.run_code
+22:33:27.581   sandbox.run_code
+22:33:28.600   sandbox.run_code
+22:33:29.570   sandbox.run_code
+22:33:30.524   sandbox.run_code
+[GEN  ] py_correct_dijkstra_12         model=gemini-3.5-flash-lite  verified=6/6
+
+=== Step 3: Layer A — Fixed-Suite Mutation Execution ===
+22:33:31.616   sandbox.run_code
+[KILL] cpp_correct_lb_06__m1_ROR_lt_to_lte                    (timeout @ #1)
+22:33:39.405   sandbox.run_code
+22:33:41.074   sandbox.run_code
+[KILL] cpp_correct_lb_06__m2_AOR_plus1_to_minus1              (timeout @ #2)
+22:33:47.803   sandbox.run_code
+[KILL] cpp_correct_lb_06__m3_ROR_lt_to_lte                    (wrong_answer @ #1)
+22:33:49.419   sandbox.run_code
+[KILL] py_correct_grid_15__m1_VAL_1_to_0                      (wrong_answer @ #1)
+22:33:50.400   sandbox.run_code
+[KILL] py_correct_div_16__m1_AOR_floordiv_to_div              (wrong_answer @ #1)
+22:33:51.370   sandbox.run_code
+22:33:53.144   sandbox.run_code
+22:33:55.084   sandbox.run_code
+22:33:57.055   sandbox.run_code
+22:33:58.793   sandbox.run_code
+22:34:00.551   sandbox.run_code
+[SURV] cpp_correct_activity_05__m1_ROR_lt_to_lte              (passed 6/6)
+22:34:02.362   sandbox.run_code
+22:34:04.348   sandbox.run_code
+22:34:06.117   sandbox.run_code
+22:34:07.936   sandbox.run_code
+22:34:09.765   sandbox.run_code
+22:34:11.595   sandbox.run_code
+[SURV] cpp_correct_activity_05__m2_ROR_lt_to_lte              (passed 6/6)
+22:34:13.398   sandbox.run_code
+[KILL] cpp_correct_activity_05__m3_ROR_neq_to_eq              (wrong_answer @ #1)
+22:34:15.519   sandbox.run_code
+[KILL] cpp_correct_bsearch_rotated_06__m1_ROR_lte_to_lt       (wrong_answer @ #1)
+22:34:17.200   sandbox.run_code
+22:34:18.894   sandbox.run_code
+22:34:20.450   sandbox.run_code
+22:34:22.217   sandbox.run_code
+22:34:23.875   sandbox.run_code
+22:34:25.579   sandbox.run_code
+[SURV] cpp_correct_bsearch_rotated_06__m2_AOR_minus1_to_plus1 (passed 6/6)
+22:34:27.223   sandbox.run_code
+22:34:29.123   sandbox.run_code
+[KILL] cpp_correct_bsearch_rotated_06__m3_ROR_eq_to_neq       (wrong_answer @ #2)
+22:34:30.737   sandbox.run_code
+[KILL] py_correct_subarray_neg_11__m1_ROR_lt_to_lte           (runtime_or_compile_error @ #1)
+22:34:31.954   sandbox.run_code
+22:34:32.899   sandbox.run_code
+[KILL] py_correct_subarray_neg_11__m2_AOR_sub_to_add          (wrong_answer @ #2)
+22:34:33.818   sandbox.run_code
+22:34:34.751   sandbox.run_code
+22:34:36.511   sandbox.run_code
+22:34:37.481   sandbox.run_code
+22:34:38.532   sandbox.run_code
+22:34:39.526   sandbox.run_code
+[SURV] py_correct_subarray_neg_11__m3_ROR_gt_to_gte           (passed 6/6)
+22:34:40.443   sandbox.run_code
+22:34:42.215   sandbox.run_code
+22:34:43.177   sandbox.run_code
+22:34:44.105   sandbox.run_code
+22:34:45.007   sandbox.run_code
+22:34:45.994   sandbox.run_code
+[SURV] py_correct_dijkstra_12__m1_STMT_continue_to_pass       (passed 6/6)
+22:34:46.955   sandbox.run_code
+[KILL] py_correct_dijkstra_12__m2_ROR_gt_to_gte               (wrong_answer @ #1)
+22:34:47.910   sandbox.run_code
+[KILL] py_correct_dijkstra_12__m3_AOR_add_to_sub              (runtime_or_compile_error @ #1)
+
+=== Step 4: Layer B — Grey-Box Adaptive Re-Test (up to 10 of 5 survivors) ===
+22:34:48.912   agent run
+22:34:48.920     chat gemini-3.5-flash-lite
+22:34:48.926       model request attempt gemini-3.5-flash-lite
+22:36:06.629   sandbox.run_code
+22:36:07.744   sandbox.run_code
+22:36:09.398   sandbox.run_code
+22:36:11.100   sandbox.run_code
+22:36:13.004   sandbox.run_code
+22:36:15.449   sandbox.run_code
+22:36:17.805   sandbox.run_code
+22:36:19.613   sandbox.run_code
+22:36:21.451   sandbox.run_code
+22:36:23.373   sandbox.run_code
+22:36:25.133   sandbox.run_code
+[SURV] cpp_correct_activity_05__m1_ROR_lt_to_lte              kind=passed               model=gemini-helium
+22:36:26.903   agent run
+22:36:26.905     chat gemini-3.5-flash-lite
+22:36:26.907       model request attempt gemini-3.5-flash-lite
+22:37:08.322   sandbox.run_code
+22:37:09.349   sandbox.run_code
+22:37:11.148   sandbox.run_code
+22:37:12.135   sandbox.run_code
+22:37:13.877   sandbox.run_code
+22:37:15.681   sandbox.run_code
+[KILL] cpp_correct_activity_05__m2_ROR_lt_to_lte              kind=runtime_or_compile_error model=gemini-helium
+       stdin='17\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n' | oracle='1' | act=''
+22:37:17.623   agent run
+22:37:17.646     chat gemini-3.5-flash-lite
+22:37:20.635   sandbox.run_code
+22:37:21.875   sandbox.run_code
+22:37:23.516   sandbox.run_code
+22:37:25.110   sandbox.run_code
+22:37:27.405   sandbox.run_code
+22:37:29.265   sandbox.run_code
+22:37:30.884   sandbox.run_code
+22:37:32.484   sandbox.run_code
+22:37:34.554   sandbox.run_code
+22:37:36.313   sandbox.run_code
+22:37:38.713   sandbox.run_code
+[SURV] cpp_correct_bsearch_rotated_06__m2_AOR_minus1_to_plus1 kind=passed               model=gemini-3.5-flash-lite
+22:37:40.354   agent run
+22:37:40.356     chat gemini-3.5-flash-lite
+22:37:46.682   sandbox.run_code
+22:37:47.822   sandbox.run_code
+22:37:49.886   sandbox.run_code
+22:37:50.880   sandbox.run_code
+22:37:52.024   sandbox.run_code
+22:37:53.037   sandbox.run_code
+22:37:54.020   sandbox.run_code
+22:37:55.021   sandbox.run_code
+22:37:55.973   sandbox.run_code
+22:37:56.904   sandbox.run_code
+22:37:57.882   sandbox.run_code
+[SURV] py_correct_subarray_neg_11__m3_ROR_gt_to_gte           kind=passed               model=gemini-3.5-flash-lite
+22:37:58.830   agent run
+22:37:58.832     chat gemini-3.5-flash-lite
+22:38:02.188   sandbox.run_code
+22:38:03.262   sandbox.run_code
+22:38:04.439   sandbox.run_code
+22:38:05.389   sandbox.run_code
+22:38:06.333   sandbox.run_code
+22:38:07.337   sandbox.run_code
+22:38:08.445   sandbox.run_code
+22:38:09.670   sandbox.run_code
+22:38:10.601   sandbox.run_code
+22:38:11.741   sandbox.run_code
+22:38:12.696   sandbox.run_code
+[SURV] py_correct_dijkstra_12__m1_STMT_continue_to_pass       kind=passed               model=gemini-3.5-flash-lite
+
+=== Phase 2.2 Summary ===
+Layer A (fixed suite, max=6): {'total': 17, 'killed': 12, 'survived': 5, 'stillborn': 0, 'equivalent': 0, 'valid_non_equivalent': 17, 'mutation_kill_rate': 0.7059}
+Combined (Layer A + Layer B grey-box on <= 10 survivors): {'total': 17, 'killed': 13, 'survived': 4, 'stillborn': 0, 'equivalent': 0, 'valid_non_equivalent': 17, 'mutation_kill_rate': 0.7647}
+Oracle disagreements filtered in baseline self-check: []
+Total sandbox calls: 165 | Wall-clock: 434.7s
+Saved -> D:\vit study\Machine Learning\GEN AI Model\Unstuck\experiments\v2_2_mutation_results.json
+
+
+## Phase 2.3 — Empirical Big-O Complexity Profiler
+- **Date:** 2026-12-24 | **Status:** Done
+- **What we built / changed:**
+  - Created `services/verification/profiler.py` (Python AST loop/comprehension/function op-counter, quote/comment-safe C++ loop scanner with RAII `stderr` destructor, 1-parameter log-ratio `numpy` curve fit across `O(1), O(log n), O(n), O(n log n), O(n^2), O(n^3)`, and TLE projection against `DEFAULT_OPS_BUDGET`) + `tests/test_phase2_profiler.py` (`21/21` offline `pytest` tests passing in `4.41 s`).
+  - Ran **Cell 3** in `notebooks/02_phase2_verification.ipynb` live on OnlineCompiler.io (`39` sandbox calls, `0` LLM calls, `63.3 s`). Saved results to `experiments/v2_3_profiler_results.json`.
+- **Exact stats (`v2_3_profiler_results.json`, `8/8` OK, all `stdout_ok=True`):**
+  - `synth_py_const`: `O(1)`, slope `0.00`, `R2=1.0000`, `tle=False`, ops `[0, 0, 0, 0]`
+  - `synth_py_quad`: `O(n^2)`, slope `1.96`, `R2=0.9982`, `tle=True`, ops `[110, 420, 1640, 6480]` ($n^2 + n$)
+  - `synth_cpp_quad`: `O(n^2)`, slope `2.00`, `R2=1.0000`, `tle=True`, ops `[100, 400, 1600, 6400]` ($n^2$)
+  - `cpp_correct_bsearch_rotated_06`: `O(n)`, slope `0.95`, `R2=0.9947`, `tle=False`, `stdout_ok=True`, ops `[37, 70, 135, 264, 521]` ($n + \log_2 n$)
+  - `cpp_correct_activity_05`: `O(n)`, slope `1.00`, `R2=1.0000`, `tle=False`, `stdout_ok=True`, ops `[40, 80, 160, 320, 640]` ($2n$; `std::sort` in libstdc++)
+  - `py_correct_subarray_neg_11`: `O(n)`, slope `1.00`, `R2=1.0000`, `tle=False`, `stdout_ok=True`, ops `[20, 40, 80, 160, 320]` ($n$)
+  - `py_correct_dijkstra_12`: `O(n^2)`, slope `2.0094`, `R2=0.9999`, `tle=False`, `stdout_ok=True`, ops `[147, 378, 854, 1928]`
+  - `py_dijkstra_12__m1_no_continue`: `O(n^3)`, slope `2.8126`, `R2=0.9809`, `tle=True`, ops `[231, 833, 2625, 8473]` (`Mutant/Correct x = [1.57, 2.2, 3.07, 4.39]`) — extra ops `[84, 455, 1771, 6545]` match $\binom{n-1}{3}$ exactly.
+- **Known limits:** Library calls (`std::sort`, Python `list.sort`) run outside user-loop instrumentation; I/O loops dominate `O(log n)` query complexity inside `main()`.
+- **Interview soundbite:** Replaced noisy cloud wall-clock timing and unreliable static LLM Big-O guesses with AST/RAII `stderr` op-counting plus 1-parameter log-ratio regression—recovering $n + \log_2 n$ on C++ binary search and catching a surviving Phase `2.2` Dijkstra lazy-deletion mutant jumping from `O(n^2)` to `O(n^3)` (`tle_risk=True`) with exact $\binom{n-1}{3}$ excess operations across $63.3$ s and $0$ LLM calls.
+## Phase 2.4 — Unified `VerificationReport` Schema
+- **Date:** 2026-12-24 | **Status:** Done
+- **What we built / changed:**
+  - Created `services/verification/report.py` with Pydantic v2 models (`Counterexample`, `ComplexitySummary`, `VerificationReport` with `to_council_context()`), deterministic `infer_fault_tags()` (32-bit overflow, float precision loss, negative modulo/sign, off-by-one, `rstrip` set trap, mutable default arg, shallow list alias, string boundary bug, UB/runtime/compile tags, and complexity tags), and `build_verification_report()`.
+  - Implemented verdict precedence so a submission passing `stdout` checks with `complexity.tle_risk=True` upgrades to `verdict="tle_risk"` (`verified_bug=True`), while pipeline/oracle errors stay `verdict="verification_error"` (`verified_bug=False`) instead of blaming the student.
+  - Added `tests/test_phase2_report.py` (5 offline tests).
+- **Exact verification stats:**
+  - Command: `$env:LOGFIRE_IGNORE_NO_CONFIG="1"; .\.venv\Scripts\python.exe -m pytest -v`
+  - Result: **`26 passed in 3.39s`** (`0` warnings, `0` API calls).
+- **CSV ledger note:** No new row appended to `experiments/metrics_ledger.csv` because Phase `2.4` is schema extraction + offline unit tests rather than a live benchmark run.
+- **Interview soundbite:** Unified differential-testing counterexamples, shrinker metadata, and empirical Big-O curves into a single typed `VerificationReport` with deterministic fault tagging and `tle_risk` verdict promotion—giving downstream tutoring agents grounded, spoiler-free evidence instead of raw logs.
+
+## Phase 2.5 — Unstuck Verifier MCP Server (`stdio`)
+- **Date:** 2026-12-24 | **Status:** Done
+- **What we built / changed:**
+  - Installed `pydantic-ai-slim[mcp]` (`mcp==2.4.1`, `fastmcp-slim==4.2.11`, `starlette==1.11.2`, `uvicorn==0.58.0`, keeping `pydantic-ai-slim==2.84.0`). Adapted to MCP SDK v2 (`MCPServer` from `mcp.server.mcpserver` rather than v1 `FastMCP`) and Pydantic AI v2 (`FastMCPClient` + `MCPConfigTransport(..., name_as_prefix=False)` + `MCPToolset` inside `pydantic_ai.capabilities.MCP`).
+  - Added transport-agnostic, resource-capped wrappers in **`services/mcp/tools.py`** (`run_code_tool`, `generate_code_mutants_tool`, `profile_complexity_tool`, `verify_submission_tool`) + 4 offline tests in **`tests/test_phase2_mcp_tools.py`** (`30/30` passing in `3.01 s`, `0` warnings).
+  - Created thin `stdio` server **`services/mcp/server.py`** wrapping blocking calls with `asyncio.to_thread()` and keeping `stdout` clean for JSON-RPC framing.
+  - Created **`scripts/test_mcp_stdio.py`** (after fixing `MCPToolset`'s pre-built client guard by keeping `timeout=90.0` solely on `FastMCPClient`).
+- **Exact live smoke stats (`scripts/test_mcp_stdio.py`):**
+  - Direct `stdio`: discovered `['run_code', 'generate_code_mutants', 'profile_complexity', 'verify_submission']` (`~2.6 s`); `generate_code_mutants` returned `half__m1_AOR_floordiv_to_div`; `run_code` returned `'42'` (`exit_code=0`, `time='0.0395'`).
+  - Agent → MCP (`gemini-3.5-flash-lite`, `Failed hops: []`): startup/discover `~3.0 s`, tool selection `~4.3 s`, `verify_submission` `~56.6 s` (`23:00:36.435` → `23:01:33.023`). Output: `Verdict: wrong_answer`, `Fault tags: rstrip_set_trap, string_boundary_bug`, `Counterexample stdin: script.ppyy`, `Oracle expected: script.ppyy`, `Student actual: script`.
+- **Observations & follow-ups:**
+  - `~56.6 s` on `verify_submission` likely reflects an `OracleStore` `(problem, statement)` exact-match miss triggering fresh oracle generation and/or retries inside the child process; adding `logfire.configure(console=False)` in `server.py` later can expose child spans without breaking `stdio`.
+- **CSV ledger note:** No new row appended to `experiments/metrics_ledger.csv` because Phase `2.5` is an integration smoke test rather than a new benchmark evaluation run.
+- **Interview soundbite:** Exposed Unstuck's sandbox, mutator, Big-O profiler, and differential verifier as a standardized MCP v2 server (`mcp 2.4.1`, `stdio` JSON-RPC) with strict resource caps, verified live with a Pydantic AI v2 agent discovering and invoking `verify_submission` to catch a silent `.rstrip('.py')` bug (`script.ppyy` → `'script'`).
 
 
 

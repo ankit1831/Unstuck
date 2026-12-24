@@ -1,0 +1,111 @@
+[
+  {
+    "problem": "mod_floor",
+    "statement": "Read integers a and m (-10^9 <= a <= 10^9, 1 <= m <= 10^9). Print the mathematical remainder in [0, m-1].",
+    "python_code": "def validate(raw: str) -> bool:\n    try:\n        parts = raw.strip().split()\n        if len(parts) != 2:\n            return False\n        a = int(parts[0])\n        m = int(parts[1])\n        if not (-10**9 <= a <= 10**9):\n            return False\n        if not (1 <= m <= 10**9):\n            return False\n        return True\n    except Exception:\n        return False\n\ndef solve(raw: str) -> str:\n    parts = raw.strip().split()\n    a = int(parts[0])\n    m = int(parts[1])\n    ans = a % m\n    return str(ans)",
+    "notes": "Read integers a and m, print mathematical remainder in [0, m-1].",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "oracle_llm_ms": 7982.1
+  },
+  {
+    "problem": "power_of_two",
+    "statement": "Read integer k (0 <= k <= 40). Print 2^k.",
+    "python_code": "def validate(raw: str) -> bool:\n    lines = raw.strip().split()\n    if len(lines) != 1:\n        return false if len(lines) > 0 else True # wait, single integer expected\n    try:\n        k = int(lines[0])\n    except ValueError:\n        return False\n    return 0 <= k <= 40\n\ndef solve(raw: str) -> str:\n    k = int(raw.strip())\n    return str(1 << k)",
+    "notes": "Validated k between 0 and 40 inclusive and computed 2^k accurately.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "oracle_llm_ms": 1397.5
+  },
+  {
+    "problem": "subarray_sum_k",
+    "statement": "Read n, target (1 <= n <= 10^5, -10^9 <= a[i], target <= 10^9), then n integers. Print count of contiguous subarrays summing to target.",
+    "python_code": "import sys\nfrom collections import defaultdict\n\ndef validate(raw: str) -> bool:\n    try:\n        lines = [line.strip() for line in raw.strip().splitlines() if line.strip()]\n        if len(lines) < 2:\n            return False\n        \n        parts0 = lines[0].split()\n        if len(parts0) != 2:\n            return False\n        \n        n = int(parts0[0])\n        target = int(parts0[1])\n        if not (1 <= n <= 10**5):\n            return False\n        if not (-10**9 <= target <= 10**9):\n            return False\n        \n        nums = []\n        for line in lines[1:]:\n            nums.extend(map(int, line.split()))\n            \n        if len(nums) != n:\n            return False\n            \n        for x in nums:\n            if not (-10**9 <= x <= 10**9):\n                return False\n                \n        return True\n    except Exception:\n        return False\n\ndef solve(raw: str) -> str:\n    lines = [line.strip() for line in raw.strip().splitlines() if line.strip()]\n    parts0 = lines[0].split()\n    n = int(parts0[0])\n    target = int(parts0[1])\n    \n    nums = []\n    for line in lines[1:]:\n        nums.extend(map(int, line.split()))\n        \n    freq = defaultdict(int)\n    freq[0] = 1\n    current_sum = 0\n    count = 0\n    \n    for x in nums:\n        current_sum += x\n        count += freq[current_sum - target]\n        freq[current_sum] += 1\n        \n    return str(count)",
+    "notes": "Solved subarray_sum_k with O(n) prefix sum and hash map frequency counting.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "oracle_llm_ms": 5504.0
+  },
+  {
+    "problem": "sort_pairs",
+    "statement": "Read n (1 <= n <= 10^5), then n pairs (x, y). Sort ascending by x, breaking ties by y, and print each pair on its own line.",
+    "python_code": "def validate(raw: str) -> bool:\n    lines = raw.strip().splitlines()\n    if not lines:\n        return False\n    try:\n        n = int(lines[0].strip())\n    except ValueError:\n        return False\n    if not (1 <= n <= 10**5):\n        return False\n    if len(lines) - 1 != n:\n        return False\n    for line in lines[1:]:\n        parts = line.strip().split()\n        if len(parts) != 2:\n            return False\n        try:\n            x = int(parts[0])\n            y = int(parts[1])\n        except ValueError:\n            return False\n    return True\n\ndef solve(raw: str) -> str:\n    lines = raw.strip().splitlines()\n    n = int(lines[0].strip())\n    pairs = []\n    for line in lines[1:]:\n        x, y = map(int, line.strip().split())\n        pairs.append((x, y))\n    pairs.sort()\n    return \"\\n\".join(f\"{x} {y}\" for x, y in pairs)",
+    "notes": "Validated n and n pairs, sorted correctly ascending by x then y, and formatted output.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "oracle_llm_ms": 6017.3
+  },
+  {
+    "problem": "array_sum",
+    "statement": "Read n (0 <= n <= 10^5), then n integers (-10^9 <= a[i] <= 10^9). Print their sum.",
+    "python_code": "import sys\n\ndef validate(raw: str) -> bool:\n    try:\n        parts = raw.split()\n        if not parts:\n            return False\n        n_str = parts[0]\n        if not (n_str.isdigit() or (n_str.startswith('-') and n_str[1:].isdigit())):\n            return False\n        n = int(n_str)\n        if not (0 <= n <= 10**5):\n            return False\n        if len(parts) - 1 != n:\n            return False\n        for x_str in parts[1:]:\n            if x_str.startswith('-'):\n                if not x_str[1:].isdigit():\n                    return False\n                x = int(x_str)\n            else:\n                if not x_str.isdigit():\n                    return False\n                x = int(x_str)\n            if not (-10**9 <= x <= 10**9):\n                return False\n        return True\n    except Exception:\n        return False\n\ndef solve(raw: str) -> str:\n    parts = raw.split()\n    n = int(parts[0])\n    if n == 0:\n        return \"0\"\n    total = sum(int(x) for x in parts[1:])\n    return str(total)",
+    "notes": "Correctly validated and solved array_sum with Python 3.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "oracle_llm_ms": 6886.2
+  },
+  {
+    "problem": "lower_bound_idx",
+    "statement": "Read n, target (0 <= n <= 10^5), then sorted ascending array of n integers. Print first index i with a[i] >= target, or n if none exists.",
+    "python_code": "import bisect\n\ndef validate(raw: str) -> bool:\n    try:\n        lines = [line.strip() for line in raw.strip().splitlines() if line.strip()]\n        if not lines:\n            return False\n        \n        # First line should have n and target\n        header = lines[0].split()\n        if len(header) != 2:\n            return False\n        \n        n = int(header[0])\n        target = int(header[1])\n        \n        if not (0 <= n <= 10**5):\n            return False\n        \n        # Collect all remaining integers\n        arr_tokens = []\n        for line in lines[1:]:\n            arr_tokens.extend(line.split())\n            \n        if len(arr_tokens) != n:\n            return False\n        \n        arr = []\n        for token in arr_tokens:\n            val = int(token)\n            arr.append(val)\n            \n        # Check sorted ascending\n        for i in range(1, n):\n            if arr[i] < arr[i-1]:\n                return False\n                \n        return True\n    except Exception:\n        return False\n\ndef solve(raw: str) -> str:\n    lines = [line.strip() for line in raw.strip().splitlines() if line.strip()]\n    header = lines[0].split()\n    n = int(header[0])\n    target = int(header[1])\n    \n    arr_tokens = []\n    for line in lines[1:]:\n        arr_tokens.extend(line.split())\n        \n    arr = [int(x) for x in arr_tokens]\n    \n    idx = bisect.bisect_left(arr, target)\n    return str(idx)",
+    "notes": "Implemented validate and solve for lower_bound_idx.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "oracle_llm_ms": 6430.9
+  },
+  {
+    "problem": "mod_floor",
+    "statement": "Read integers a and m (-10^15 <= a <= 10^15, 1 <= m <= 10^15). Print the mathematical remainder in [0, m-1].",
+    "python_code": "def validate(raw: str) -> bool:\n    try:\n        parts = raw.strip().split()\n        if len(parts) != 2:\n            return False\n        a = int(parts[0])\n        m = int(parts[1])\n        if not (-10**15 <= a <= 10**15):\n            return False\n        if not (1 <= m <= 10**15):\n            return False\n        return True\n    except Exception:\n        return False\n\ndef solve(raw: str) -> str:\n    parts = raw.strip().split()\n    a = int(parts[0])\n    m = int(parts[1])\n    ans = a % m\n    return str(ans)",
+    "notes": "Mod floor oracle with exact integer arithmetic and bounds checking.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "oracle_llm_ms": 8214.5
+  },
+  {
+    "problem": "unique_positives",
+    "statement": "Read q (1 <= q <= 100), then q lines of space-separated integers. For each line, compute a fresh list of its unique positive integers via collect(nums) and print its length.",
+    "python_code": "def validate(raw: str) -> bool:\n    lines = raw.strip().splitlines()\n    if not lines:\n        return False\n    try:\n        q = int(lines[0].strip())\n    except ValueError:\n        return False\n    if not (1 <= q <= 100):\n        return False\n    if len(lines) - 1 != q:\n        return False\n    for line in lines[1:]:\n        parts = line.strip().split()\n        for p in parts:\n            try:\n                val = int(p)\n            except ValueError:\n                return False\n            # Assuming standard 32-bit integer limits for safety if not specified\n            if not (-10**18 <= val <= 10**18):\n                return False\n    return True\n\ndef solve(raw: str) -> str:\n    lines = raw.strip().splitlines()\n    q = int(lines[0].strip())\n    out = []\n    for line in lines[1:]:\n        if not line.strip():\n            out.append(\"0\")\n            continue\n        nums = [int(x) for x in line.strip().split()]\n        positives = [x for x in nums if x > 0]\n        unique_pos = set(positives)\n        out.append(str(len(unique_pos)))\n    return \"\\n\".join(out)",
+    "notes": "Validated and solved unique_positives using standard library.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "oracle_llm_ms": 4504.4
+  },
+  {
+    "problem": "mark_single_cell",
+    "statement": "Read r, c, x, y (1 <= r, c <= 10, 0 <= x < r, 0 <= y < c). Build an r x c grid of zeros, set cell (x, y) to 1, and print the sum of all cells.",
+    "python_code": "def validate(raw: str) -> bool:\n    try:\n        lines = [line.strip() for line in raw.strip().splitlines() if line.strip()]\n        if len(lines) != 1:\n            return False\n        parts = lines[0].split()\n        if len(parts) != 4:\n            return False\n        r, c, x, y = map(int, parts)\n        if not (1 <= r <= 10 and 1 <= c <= 10):\n            return False\n        if not (0 <= x < r and 0 <= y < c):\n            return False\n        return True\n    except Exception:\n        return False\n\ndef solve(raw: str) -> str:\n    parts = raw.strip().split()\n    r, c, x, y = map(int, parts)\n    # The grid is r x c, initially all 0, and cell (x, y) is set to 1.\n    # Therefore, exactly one cell is 1 and all others are 0.\n    # The sum of all cells is always 1.\n    return \"1\"",
+    "notes": "Implemented validate and solve for mark_single_cell problem using standard library.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "oracle_llm_ms": 1280.1
+  },
+  {
+    "problem": "half_floor",
+    "statement": "Read integer n (1 <= n <= 10^18). Print floor(n / 2) as an exact integer.",
+    "python_code": "def validate(raw: str) -> bool:\n    try:\n        parts = raw.strip().split()\n        if len(parts) != 1:\n            return False\n        n = int(parts[0])\n        if not (1 <= n <= 10**18):\n            return False\n        return True\n    except Exception:\n        return False\n\ndef solve(raw: str) -> str:\n    n = int(raw.strip())\n    return str(n // 2)",
+    "notes": "Implemented validate and solve for half_floor within constraints.",
+    "oracle_model": "gemini-3.5-flash-lite",
+    "oracle_failed_models": [],
+    "oracle_llm_ms": 7325.0
+  },
+  {
+    "problem": "remove_evens",
+    "statement": "Read a line of space-separated integers. Remove all even integers and print the remaining odd integers separated by spaces.",
+    "python_code": "def validate(raw: str) -> bool:\n    \"\"\"Return True if raw contains exactly one line of space-separated integers.\n    \"\"\"\n    lines = raw.splitlines()\n    if len(lines) != 1:\n        return False\n    line = lines[0].strip()\n    if line == \"\":\n        # allow empty input (no integers)\n        return True\n    for token in line.split():\n        try:\n            int(token)\n        except ValueError:\n            return False\n    return True\n\ndef solve(raw: str) -> str:\n    \"\"\"Remove even integers and return odd integers separated by spaces.\n    \"\"\"\n    line = raw.splitlines()[0]\n    if line.strip() == \"\":\n        return \"\"\n    odds = [str(int(tok)) for tok in line.split() if int(tok) % 2 != 0]\n    return \" \".join(odds)",
+    "notes": "Validated single line, tokens integers, no bounds.",
+    "oracle_model": "openai/gpt-oss-20b",
+    "oracle_failed_models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "oracle_llm_ms": 2829.9
+  },
+  {
+    "problem": "strip_py_suffix",
+    "statement": "Read a filename string s. If it ends with .py, remove that single suffix .py once; otherwise leave s unchanged. Print the result.",
+    "python_code": "def validate(raw: str) -> bool:\n    if not isinstance(raw, str):\n        return False\n    text = raw.replace('\\r\\n', '\\n')\n    if text.endswith('\\n'):\n        text = text[:-1]\n    if '\\n' in text:\n        return False\n    if not text:\n        return False\n    if text != text.strip():\n        return False\n    if not all(ch.isprintable() for ch in text):\n        return False\n    return True\n\n\ndef solve(raw: str) -> str:\n    text = raw.replace('\\r\\n', '\\n')\n    if text.endswith('\\n'):\n        text = text[:-1]\n    s = text.strip()\n    if s.endswith('.py'):\n        return s[:-3]\n    return s",
+    "notes": "Checked that input is a single non-empty printable line with no stray leading/trailing whitespace or extra lines, and stripped a single trailing '.py' suffix case-sensitively if present.",
+    "oracle_model": "gemini-helium",
+    "oracle_failed_models": []
+  }
+]

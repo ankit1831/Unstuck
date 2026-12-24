@@ -1,8 +1,19 @@
-# Phase 0 Runtime
-openai
+# Phase 0–2 Runtime & Sandboxing
 pydantic
 python-dotenv
 httpx
+numpy
+
+# Agent Framework, Evals & Observability (Phases 0.4–2.5)
+pydantic-ai-slim[google,groq,logfire,mcp]
+pydantic-evals[logfire]
+logfire-sdk
+
+# MCP v2 Server (Phase 2.5: MCPServer replaced v1 FastMCP)
+mcp>=2,<3
+
+# Legacy early Phase 0 (remove after findstr confirms no imports remain)
+openai
 arize-phoenix-otel
 openinference-instrumentation-openai
 

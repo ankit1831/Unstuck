@@ -332,3 +332,56 @@ def test_oracle_store_loads_legacy_and_persists(tmp_path: Path):
     s2.save()
     s3 = OracleStore(cache_path)
     assert s3.get("p2", "s2") is not None
+
+
+def test_oracle_ast_rejects_lowercase_js_literals():
+    bad_oracle = (
+        "def validate(raw: str) -> bool:\n"
+        "    if not raw:\n"
+        "        return false\n"
+        "    return true\n"
+        "def solve(raw: str) -> str:\n"
+        "    return raw\n"
+    )
+    ok, err = check_oracle_ast(bad_oracle)
+    assert not ok and "false" in err and "True/False/None" in err
+
+
+def test_fuzzer_harness_surfaces_oracle_nameerror_without_swallowing():
+    bad_oracle = (
+        "def validate(raw: str) -> bool:\n"
+        "    return unknown_flag\n"
+        "def solve(raw: str) -> str:\n"
+        "    return raw\n"
+    )
+    good_fuzzer = "def generate_tests(seed=42):\n    return ['abc']\n"
+    sb = _local_python_eval_runner(
+        "python",
+        FUZZER_HARNESS,
+        stdin=json.dumps({
+            "oracle_code": bad_oracle,
+            "fuzzer_code": good_fuzzer,
+            "seed": 42,
+            "max_tests": 5,
+        }),
+    )
+    assert sb["exit_code"] == 0
+    parsed = json.loads(sb["output"].strip())
+    assert "NameError" in parsed["oracle_fatal_error"]
+
+    # verify_submission must stop immediately (1 agent call, not 3 retries!)
+    a1 = _FakeAgent(good_fuzzer, "gemini-3.5-flash-lite")
+    a2 = _FakeAgent(good_fuzzer, "gemini-helium")
+    out = asyncio.run(
+        verify_submission(
+            language="python",
+            problem="p",
+            statement="s",
+            code="print(input())",
+            oracle_code=bad_oracle,
+            fuzzer_chain=[a1, a2],
+            runner=lambda lang, code, stdin="", time_limit=5: _local_python_eval_runner(lang, code, stdin, time_limit),
+        )
+    )
+    assert out["failure_kind"] == "oracle_runtime_error"
+    assert len(a1.seen_prompts) == 1 and len(a2.seen_prompts) == 0

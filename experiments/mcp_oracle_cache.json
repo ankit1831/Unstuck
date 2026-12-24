@@ -1,0 +1,18 @@
+[
+  {
+    "problem": "strip_py_suffix",
+    "statement": "Strip single .py suffix.",
+    "python_code": "def validate(raw: str) -> bool:\n    text = raw.replace(\"\\r\\n\", \"\\n\").removesuffix(\"\\n\")\n    return bool(text) and \"\\n\" not in text and text == text.strip()\n\ndef solve(raw: str) -> str:\n    return raw.strip().removesuffix(\".py\")",
+    "notes": "whitespace-safe suffix",
+    "oracle_model": "fake-oracle",
+    "oracle_failed_models": []
+  },
+  {
+    "problem": "strip_py_suffix",
+    "statement": "Given a single filename token s (1 <= len(s) <= 1000), remove a single trailing '.py' suffix if present, and print the result.",
+    "python_code": "def validate(raw: str) -> bool:\n    if not isinstance(raw, str):\n        return False\n    text = raw.replace('\\r\\n', '\\n')\n    if text.endswith('\\n'):\n        text = text[:-1]\n    if not (1 <= len(text) <= 1000):\n        return False\n    if any(ch.isspace() for ch in text):\n        return False\n    return True\n\n\ndef solve(raw: str) -> str:\n    s = raw.replace('\\r\\n', '\\n').strip()\n    if s.endswith('.py'):\n        return s[:-3]\n    return s",
+    "notes": "Checked that input consists of exactly one non-whitespace token on a single line (allowing one trailing newline) with length in [1, 1000], and stripped at most one trailing '.py' suffix.",
+    "oracle_model": "gemini-helium",
+    "oracle_failed_models": []
+  }
+]

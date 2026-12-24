@@ -1,0 +1,404 @@
+{
+  "metrics_layer_a": {
+    "total": 17,
+    "killed": 12,
+    "survived": 5,
+    "stillborn": 0,
+    "equivalent": 0,
+    "valid_non_equivalent": 17,
+    "mutation_kill_rate": 0.7059
+  },
+  "metrics_combined": {
+    "total": 17,
+    "killed": 13,
+    "survived": 4,
+    "stillborn": 0,
+    "equivalent": 0,
+    "valid_non_equivalent": 17,
+    "mutation_kill_rate": 0.7647
+  },
+  "oracle_warnings": {},
+  "sandbox_calls": 165,
+  "wall_s": 434.7,
+  "layer_a": [
+    {
+      "mutant_id": "cpp_correct_lb_06__m1_ROR_lt_to_lte",
+      "base_id": "cpp_correct_lb_06",
+      "language": "cpp",
+      "operator": "ROR_lt_to_lte",
+      "category": "decision",
+      "line": 8,
+      "before": "<",
+      "after": "<=",
+      "outcome": "killed",
+      "kill_kind": "timeout",
+      "tests_run": 1,
+      "winning": {
+        "test_idx": 1,
+        "stdin": "5 3\n3 3 3 5 7",
+        "oracle": "0",
+        "actual": "",
+        "exit_code": 124
+      }
+    },
+    {
+      "mutant_id": "cpp_correct_lb_06__m2_AOR_plus1_to_minus1",
+      "base_id": "cpp_correct_lb_06",
+      "language": "cpp",
+      "operator": "AOR_plus1_to_minus1",
+      "category": "value",
+      "line": 10,
+      "before": "+ 1",
+      "after": "- 1",
+      "outcome": "killed",
+      "kill_kind": "timeout",
+      "tests_run": 2,
+      "winning": {
+        "test_idx": 2,
+        "stdin": "6 4\n1 2 4 4 4 6",
+        "oracle": "2",
+        "actual": "",
+        "exit_code": 124
+      }
+    },
+    {
+      "mutant_id": "cpp_correct_lb_06__m3_ROR_lt_to_lte",
+      "base_id": "cpp_correct_lb_06",
+      "language": "cpp",
+      "operator": "ROR_lt_to_lte",
+      "category": "decision",
+      "line": 10,
+      "before": "<",
+      "after": "<=",
+      "outcome": "killed",
+      "kill_kind": "wrong_answer",
+      "tests_run": 1,
+      "winning": {
+        "test_idx": 1,
+        "stdin": "5 3\n3 3 3 5 7",
+        "oracle": "0",
+        "actual": "3",
+        "exit_code": 0
+      }
+    },
+    {
+      "mutant_id": "py_correct_grid_15__m1_VAL_1_to_0",
+      "base_id": "py_correct_grid_15",
+      "language": "python",
+      "operator": "VAL_1_to_0",
+      "category": "value",
+      "line": 3,
+      "before": "1",
+      "after": "0",
+      "outcome": "killed",
+      "kill_kind": "wrong_answer",
+      "tests_run": 1,
+      "winning": {
+        "test_idx": 1,
+        "stdin": "1 1 0 0",
+        "oracle": "1",
+        "actual": "0",
+        "exit_code": 0
+      }
+    },
+    {
+      "mutant_id": "py_correct_div_16__m1_AOR_floordiv_to_div",
+      "base_id": "py_correct_div_16",
+      "language": "python",
+      "operator": "AOR_floordiv_to_div",
+      "category": "value",
+      "line": 2,
+      "before": "FloorDiv",
+      "after": "Div",
+      "outcome": "killed",
+      "kill_kind": "wrong_answer",
+      "tests_run": 1,
+      "winning": {
+        "test_idx": 1,
+        "stdin": "1",
+        "oracle": "0",
+        "actual": "0.5",
+        "exit_code": 0
+      }
+    },
+    {
+      "mutant_id": "cpp_correct_activity_05__m1_ROR_lt_to_lte",
+      "base_id": "cpp_correct_activity_05",
+      "language": "cpp",
+      "operator": "ROR_lt_to_lte",
+      "category": "decision",
+      "line": 11,
+      "before": "<",
+      "after": "<=",
+      "outcome": "survived",
+      "kill_kind": "",
+      "tests_run": 6,
+      "winning": null
+    },
+    {
+      "mutant_id": "cpp_correct_activity_05__m2_ROR_lt_to_lte",
+      "base_id": "cpp_correct_activity_05",
+      "language": "cpp",
+      "operator": "ROR_lt_to_lte",
+      "category": "decision",
+      "line": 11,
+      "before": "<",
+      "after": "<=",
+      "outcome": "survived",
+      "kill_kind": "",
+      "tests_run": 6,
+      "winning": null
+    },
+    {
+      "mutant_id": "cpp_correct_activity_05__m3_ROR_neq_to_eq",
+      "base_id": "cpp_correct_activity_05",
+      "language": "cpp",
+      "operator": "ROR_neq_to_eq",
+      "category": "decision",
+      "line": 11,
+      "before": "!=",
+      "after": "==",
+      "outcome": "killed",
+      "kill_kind": "wrong_answer",
+      "tests_run": 1,
+      "winning": {
+        "test_idx": 1,
+        "stdin": "4\n1 10\n2 3\n4 5\n6 7",
+        "oracle": "3",
+        "actual": "1",
+        "exit_code": 0
+      }
+    },
+    {
+      "mutant_id": "cpp_correct_bsearch_rotated_06__m1_ROR_lte_to_lt",
+      "base_id": "cpp_correct_bsearch_rotated_06",
+      "language": "cpp",
+      "operator": "ROR_lte_to_lt",
+      "category": "decision",
+      "line": 10,
+      "before": "<=",
+      "after": "<",
+      "outcome": "killed",
+      "kill_kind": "wrong_answer",
+      "tests_run": 1,
+      "winning": {
+        "test_idx": 1,
+        "stdin": "6 5\n2 2 2 5 2 2",
+        "oracle": "YES",
+        "actual": "NO",
+        "exit_code": 0
+      }
+    },
+    {
+      "mutant_id": "cpp_correct_bsearch_rotated_06__m2_AOR_minus1_to_plus1",
+      "base_id": "cpp_correct_bsearch_rotated_06",
+      "language": "cpp",
+      "operator": "AOR_minus1_to_plus1",
+      "category": "value",
+      "line": 8,
+      "before": "- 1",
+      "after": "+ 1",
+      "outcome": "survived",
+      "kill_kind": "",
+      "tests_run": 6,
+      "winning": null
+    },
+    {
+      "mutant_id": "cpp_correct_bsearch_rotated_06__m3_ROR_eq_to_neq",
+      "base_id": "cpp_correct_bsearch_rotated_06",
+      "language": "cpp",
+      "operator": "ROR_eq_to_neq",
+      "category": "decision",
+      "line": 12,
+      "before": "==",
+      "after": "!=",
+      "outcome": "killed",
+      "kill_kind": "wrong_answer",
+      "tests_run": 2,
+      "winning": {
+        "test_idx": 2,
+        "stdin": "6 7\n2 2 2 5 2 2",
+        "oracle": "NO",
+        "actual": "YES",
+        "exit_code": 0
+      }
+    },
+    {
+      "mutant_id": "py_correct_subarray_neg_11__m1_ROR_lt_to_lte",
+      "base_id": "py_correct_subarray_neg_11",
+      "language": "python",
+      "operator": "ROR_lt_to_lte",
+      "category": "decision",
+      "line": 12,
+      "before": "Lt",
+      "after": "LtE",
+      "outcome": "killed",
+      "kill_kind": "runtime_or_compile_error",
+      "tests_run": 1,
+      "winning": {
+        "test_idx": 1,
+        "stdin": "3 0\n2 -5 3\n",
+        "oracle": "3",
+        "actual": "",
+        "exit_code": 1
+      }
+    },
+    {
+      "mutant_id": "py_correct_subarray_neg_11__m2_AOR_sub_to_add",
+      "base_id": "py_correct_subarray_neg_11",
+      "language": "python",
+      "operator": "AOR_sub_to_add",
+      "category": "value",
+      "line": 11,
+      "before": "Sub",
+      "after": "Add",
+      "outcome": "killed",
+      "kill_kind": "wrong_answer",
+      "tests_run": 2,
+      "winning": {
+        "test_idx": 2,
+        "stdin": "4 -2\n1 -3 2 1\n",
+        "oracle": "2",
+        "actual": "4",
+        "exit_code": 0
+      }
+    },
+    {
+      "mutant_id": "py_correct_subarray_neg_11__m3_ROR_gt_to_gte",
+      "base_id": "py_correct_subarray_neg_11",
+      "language": "python",
+      "operator": "ROR_gt_to_gte",
+      "category": "decision",
+      "line": 14,
+      "before": "Gt",
+      "after": "GtE",
+      "outcome": "survived",
+      "kill_kind": "",
+      "tests_run": 6,
+      "winning": null
+    },
+    {
+      "mutant_id": "py_correct_dijkstra_12__m1_STMT_continue_to_pass",
+      "base_id": "py_correct_dijkstra_12",
+      "language": "python",
+      "operator": "STMT_continue_to_pass",
+      "category": "statement",
+      "line": 15,
+      "before": "continue",
+      "after": "pass",
+      "outcome": "survived",
+      "kill_kind": "",
+      "tests_run": 6,
+      "winning": null
+    },
+    {
+      "mutant_id": "py_correct_dijkstra_12__m2_ROR_gt_to_gte",
+      "base_id": "py_correct_dijkstra_12",
+      "language": "python",
+      "operator": "ROR_gt_to_gte",
+      "category": "decision",
+      "line": 14,
+      "before": "Gt",
+      "after": "GtE",
+      "outcome": "killed",
+      "kill_kind": "wrong_answer",
+      "tests_run": 1,
+      "winning": {
+        "test_idx": 1,
+        "stdin": "3 2\n1 1 5\n1 3 10\n",
+        "oracle": "10",
+        "actual": "-1",
+        "exit_code": 0
+      }
+    },
+    {
+      "mutant_id": "py_correct_dijkstra_12__m3_AOR_add_to_sub",
+      "base_id": "py_correct_dijkstra_12",
+      "language": "python",
+      "operator": "AOR_add_to_sub",
+      "category": "value",
+      "line": 4,
+      "before": "Add",
+      "after": "Sub",
+      "outcome": "killed",
+      "kill_kind": "runtime_or_compile_error",
+      "tests_run": 1,
+      "winning": {
+        "test_idx": 1,
+        "stdin": "3 2\n1 1 5\n1 3 10\n",
+        "oracle": "10",
+        "actual": "",
+        "exit_code": 1
+      }
+    }
+  ],
+  "layer_b": [
+    {
+      "mutant_id": "cpp_correct_activity_05__m1_ROR_lt_to_lte",
+      "base_id": "cpp_correct_activity_05",
+      "operator": "ROR_lt_to_lte",
+      "category": "decision",
+      "layer_b_outcome": "survived",
+      "failure_kind": "passed",
+      "model": "gemini-helium",
+      "winning": null,
+      "total_ms": 98004.0
+    },
+    {
+      "mutant_id": "cpp_correct_activity_05__m2_ROR_lt_to_lte",
+      "base_id": "cpp_correct_activity_05",
+      "operator": "ROR_lt_to_lte",
+      "category": "decision",
+      "layer_b_outcome": "killed",
+      "failure_kind": "runtime_or_compile_error",
+      "model": "gemini-helium",
+      "winning": {
+        "test_idx": 1,
+        "stdin": "17\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n",
+        "expected": "1",
+        "actual": "",
+        "exit_code": 139,
+        "error": "",
+        "time_s": "0.0287",
+        "kind": "runtime_or_compile_error",
+        "shrunk": false,
+        "orig_len": 71,
+        "shrunk_len": 71
+      },
+      "total_ms": 50720.8
+    },
+    {
+      "mutant_id": "cpp_correct_bsearch_rotated_06__m2_AOR_minus1_to_plus1",
+      "base_id": "cpp_correct_bsearch_rotated_06",
+      "operator": "AOR_minus1_to_plus1",
+      "category": "value",
+      "layer_b_outcome": "survived",
+      "failure_kind": "passed",
+      "model": "gemini-3.5-flash-lite",
+      "winning": null,
+      "total_ms": 22724.3
+    },
+    {
+      "mutant_id": "py_correct_subarray_neg_11__m3_ROR_gt_to_gte",
+      "base_id": "py_correct_subarray_neg_11",
+      "operator": "ROR_gt_to_gte",
+      "category": "decision",
+      "layer_b_outcome": "survived",
+      "failure_kind": "passed",
+      "model": "gemini-3.5-flash-lite",
+      "winning": null,
+      "total_ms": 18483.4
+    },
+    {
+      "mutant_id": "py_correct_dijkstra_12__m1_STMT_continue_to_pass",
+      "base_id": "py_correct_dijkstra_12",
+      "operator": "STMT_continue_to_pass",
+      "category": "statement",
+      "layer_b_outcome": "survived",
+      "failure_kind": "passed",
+      "model": "gemini-3.5-flash-lite",
+      "winning": null,
+      "total_ms": 15122.0
+    }
+  ]
+}
