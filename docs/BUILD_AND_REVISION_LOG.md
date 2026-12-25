@@ -814,7 +814,25 @@ Saved -> D:\vit study\Machine Learning\GEN AI Model\Unstuck\experiments\v2_2_mut
 - **Interview soundbite:** Completed both protocol boundaries in one ₹0 repo—MCP (`stdio`, Phase `2.5`) for Agent→Tool verification and FastA2A (`HTTP`, Phase `3.4`) for Agent→Agent tutoring—with private diagnosis stripping at the gateway boundary and verified live end-to-end round-trip delivery.
 
 
+## Phase 4 — Web Workspace, LeetCode Support, Speed & UX Polish (Complete — 2026-12-25)
 
+### Delivered
+- **Split UI (`web/`):** Scrollable landing page at `/` (`index.html`, `landing.css`) and 2-pane Socratic workspace at `/app` (`app.html`, `app.css`, `app.js`), sharing dual-theme `tokens.css` (zero React/Node).
+- **FastAPI Hub (`services/api/app.py`, v4.5.0):** Native SSE streaming (`/api/session/stream`), standalone `Run Tests` (`/api/verify`, 0 Council LLM calls), `/api/detect-language`, `/api/infer-problem`, `/api/ocr`, `/api/session/{id}/verification` polling, and gated `/api/session/{id}/postmortem`.
+- **Code-Shape & LeetCode Adapter (`services/verification/leetcode_adapter.py`):** Auto-detects `stdio`, LeetCode `class Solution`, standalone functions (Python + C++), stateful design classes, bare snippets, incomplete drafts, Unicode operator typos (`≤`/`≥`/`≠`/`−`), and reserved C++ keyword function names (e.g., `do`). Auto-wraps JSON-line drivers and injects missing C++ headers in sandbox copies while keeping the original code for the Tutor.
+- **3-Tier Fast Verification & Deploy-Safe Execution:**
+  - `services/sandbox/executor.py`: `UNSTUCK_EXEC_BACKEND=auto|local|remote` (local Python subprocess with stripped env in dev; OnlineCompiler.io in prod or when `g++` is absent).
+  - `services/verification/seed_oracles.py`: 13 curated classic LeetCode oracles (with multi-answer equivalence checks for `twoSum` and `longestPalindrome`).
+  - `services/verification/fast_runner.py`: `seed_bank` → `cached_oracle` → `parallel_live` (concurrent blind Oracle + Fuzzer prefetch).
+  - `services/verification/pipeline.py`: Moved hot-path Oracle/Fuzzer off `gemini-helium` to `groq:openai/gpt-oss-120b` and `google:gemini-3.5-flash-lite`.
+  - Non-blocking L1 background verification with `asyncio.current_task()` identity guards and `asyncio.shield()` await on jump to L2+.
+- **Language Auto-Detection (`services/verification/lang_detect.py`):** Stdlib-only weighted detector across 9 registered languages (`python`, `cpp` runnable; `java`, `javascript`, `typescript`, `c`, `go`, `rust`, `sql` tutor-only) with `Auto-detect` default and mismatch switch banner.
+- **Submission Fingerprint & UX Polish:** SHA-1 `(language, code, statement)` fingerprint invalidating stale verdicts on `lang_changed`/`stmt_changed` while preserving chat history; `Simple` (2–3 sentences, 1 easy question) vs `Standard` tutor tone; relaxed Judge rules for non-algorithmic blockers; Turn-1-only `missing_problem_statement` nagging; debounced entry-method rename detection; `font-variant-ligatures: none;` on editor/test/code blocks.
+
+### Verification
+- `node --check web/app.js`: exit `0` (zero syntax errors; zero missing HTML/JS IDs).
+- Offline `pytest -v`: **83 passed, 2 skipped in 10.73s** (`g++` not installed locally — `test_wrapped_cpp_additive_number_compiles_and_executes_locally` and `test_execute_code_local_cpp_when_available` skipped).
+- Earlier Phase 4 baseline checks recorded in this phase: `36/36` synthetic OCR field accuracy across 8 dark/light Pillow PNGs; `0/12` observed spoiler leaks vs `11/12` naive baseline (`n=12`, `100%` Socratic question rate).
 
 
 

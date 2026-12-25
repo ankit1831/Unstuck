@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Workspace — Unstuck</title>
+    <link rel="stylesheet" href="/static/tokens.css" />
+    <link rel="stylesheet" href="/static/app.css" />
+</head>
+
+<body>
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Minimal Top Header -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <a href="/" class="brand" title="Back to Unstuck home">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span class="brand-name">unstuck</span>
+            </a>
+            <span class="sep" aria-hidden="true">/</span>
+            <select id="preset-select" class="preset-select" aria-label="Select problem preset"></select>
+        </div>
+
+        <div class="topbar-right">
+            <div class="seg-mini" role="group" aria-label="Council speed mode">
+                <button id="mode-fast" class="seg-mini-btn active" type="button"
+                    title="Groq gpt-oss-120b + Gemini 3.5 Flash-Lite">Fast</button>
+                <button id="mode-deep" class="seg-mini-btn" type="button"
+                    title="Gemini Helium deeper diagnosis">Deep</button>
+            </div>
+
+            <button id="btn-inspector" class="tb-btn" type="button" title="Open Inspector drawer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <line x1="15" y1="3" x2="15" y2="21" />
+                </svg>
+                <span>Inspector</span>
+            </button>
+
+            <button id="btn-theme" class="tb-icon-btn" type="button" title="Toggle light / dark mode"
+                aria-label="Toggle theme">
+                <svg id="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path
+                        d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                </svg>
+                <svg id="icon-moon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 2-Pane Split Workspace -->
+    <main class="shell" id="drop-target">
+        <div id="drop-overlay" class="drop-overlay hidden">
+            <div class="drop-card">Drop PNG / JPG screenshot to extract <span id="drop-kind-label">code</span></div>
+        </div>
+
+        <!-- Left Pane: Editor + Visible Test Cases Dock -->
+        <section class="pane pane-left">
+            <div class="pane-bar">
+                <div class="tabs" role="tablist">
+                    <button id="tab-code" class="tab active" type="button" role="tab" aria-selected="true">Code</button>
+                    <button id="tab-problem" class="tab" type="button" role="tab" aria-selected="false">Problem</button>
+                </div>
+
+                <div class="pane-tools">
+                    <select id="input-lang" class="lang-select" aria-label="Language">
+                        <option value="auto" selected>Auto-detect</option>
+                        <option value="python">Python</option>
+                        <option value="cpp">C++</option>
+                    </select>
+                    <span id="lang-detected-pill" class="pill muted hidden"></span>
+
+                    <input id="ocr-file" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+                    <button id="btn-ocr" class="ghost-btn" type="button" title="Upload screenshot or press Ctrl+V">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <path d="M21 15l-5-5L5 21" />
+                        </svg>
+                        <span>OCR</span>
+                    </button>
+                    <button id="btn-new-problem" class="ghost-btn compact" type="button"
+                        title="Clear code, problem statement, and chat">New problem</button>
+                </div>
+            </div>
+
+            <!-- Subtle OCR Status / Warning Banner -->
+            <div id="ocr-banner" class="ocr-banner hidden">
+                <span id="ocr-banner-text">Scanning screenshot…</span>
+                <button id="ocr-banner-close" class="tiny-x" type="button" aria-label="Dismiss">×</button>
+            </div>
+
+            <!-- Language Mismatch Banner -->
+            <div id="lang-mismatch-banner" class="ocr-banner warn hidden">
+                <span id="lang-mismatch-text">Language mismatch detected.</span>
+                <div class="banner-actions">
+                    <button id="btn-switch-lang" class="ghost-btn compact" type="button">Switch</button>
+                    <button id="lang-mismatch-close" class="tiny-x" type="button" aria-label="Dismiss">×</button>
+                </div>
+            </div>
+
+            <!-- Code Tab -->
+            <div id="view-code" class="tab-view editor-wrap">
+                <pre id="line-numbers" class="gutter" aria-hidden="true">1</pre>
+                <textarea id="input-code" class="editor" spellcheck="false"
+                    placeholder="Paste your Python or C++ code here, or drop / paste a screenshot (Ctrl+V)…"></textarea>
+            </div>
+
+            <!-- Problem Tab -->
+            <div id="view-problem" class="tab-view problem-wrap hidden">
+                <label class="form-label">
+                    <span>Problem ID</span>
+                    <input id="input-problem" class="text-input" type="text" placeholder="e.g. strip_py_suffix" />
+                </label>
+                <label class="form-label">
+                    <span>Statement, Constraints & Samples</span>
+                    <textarea id="input-statement" class="text-area" rows="9"
+                        placeholder="Describe what the program should compute, constraints, and sample I/O…"></textarea>
+                </label>
+                <p class="hint-note">Switch to this <strong>Problem</strong> tab before clicking <strong>OCR</strong>
+                    (or pasting an image) to extract a problem statement screenshot directly here.</p>
+            </div>
+
+            <!-- Visible Test Cases & Output Dock (pinned directly below editor) -->
+            <div class="test-dock">
+                <div class="dock-bar">
+                    <div class="dock-tabs">
+                        <button id="tc-tab-case" class="dck-tab active" type="button">Test Case</button>
+                        <button id="tc-tab-details" class="dck-tab" type="button">Output & Faults</button>
+                    </div>
+                    <span id="tc-verdict-badge" class="pill muted">Not run</span>
+                </div>
+
+                <div class="dock-body">
+                    <div id="tc-view-case">
+                        <div id="tc-empty" class="dock-empty">Run <strong>Check & Get Hint</strong> to verify your
+                            submission and inspect the minimal failing test case here.</div>
+
+                        <div id="tc-case-wrap" class="tc-case-wrap hidden">
+                            <div id="tc-shield" class="tc-shield hidden">
+                                <span>Failing input hidden at <strong>L1</strong> so you can think conceptually
+                                    first.</span>
+                                <button id="btn-tc-unlock" class="ghost-btn compact" type="button">Unlock L2 →</button>
+                            </div>
+                            <div class="tc-grid">
+                                <div class="tc-cell"><label>stdin</label>
+                                    <pre id="tc-stdin"></pre>
+                                </div>
+                                <div class="tc-cell"><label>expected</label>
+                                    <pre id="tc-expected"></pre>
+                                </div>
+                                <div class="tc-cell"><label>actual</label>
+                                    <pre id="tc-actual"></pre>
+                                </div>
+                            </div>
+                            <div class="tc-actions">
+                                <button id="btn-ask-about-tc" class="link-btn hidden" type="button">Ask tutor about this
+                                    failing case →</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tc-view-details" class="hidden">
+                        <p id="tc-summary" class="dock-summary">No verification report yet.</p>
+                        <div id="tc-fault-tags" class="tag-list"></div>
+                        <div id="tc-source-note" class="dock-meta"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Left Pane Footer -->
+            <div class="pane-footer">
+                <button id="btn-run-tests" class="ghost-btn" type="button" title="Run verification only (0 tutor calls)">
+                    <span id="btn-run-tests-spinner" class="btn-spinner dark hidden"></span>
+                    <span id="btn-run-tests-label">Run Tests</span>
+                </button>
+                <button id="btn-run" class="btn-primary" type="button">
+                    <span class="btn-spinner hidden"></span>
+                    <span id="btn-run-label">Check & Get Hint</span>
+                </button>
+                <span id="timer-label" class="timer-label"></span>
+            </div>
+        </section>
+
+        <!-- Right Pane: Real Socratic Chat -->
+        <section class="pane pane-right">
+            <div class="pane-bar">
+                <div class="chat-title">
+                    <span>Socratic Tutor</span>
+                    <span id="verdict-pill" class="pill muted hidden"></span>
+                </div>
+                <button id="btn-clear-chat" class="ghost-btn" type="button" title="Clear conversation">New
+                    thread</button>
+            </div>
+
+            <div id="chat-stream" class="chat-stream">
+                <div class="empty-state" id="empty-state">
+                    <div class="empty-title">Work through the bug, not around it</div>
+                    <p class="empty-desc">
+                        Pick a preset above or paste your code on the left, then click
+                        <strong>Check & Get Hint</strong>. If a concept is unfamiliar, just say
+                        <em>“I don’t know”</em> — the tutor will explain it before asking the next step.
+                    </p>
+                </div>
+            </div>
+
+            <div class="composer">
+                <div class="composer-top">
+                    <div class="level-group">
+                        <div class="level-pills" role="group" aria-label="Hint level">
+                            <button class="lvl-btn active" type="button" data-level="1"
+                                title="Pure concept nudge (test case locked)">L1</button>
+                            <button class="lvl-btn" type="button" data-level="2"
+                                title="Reveal minimal failing counterexample">L2</button>
+                            <button class="lvl-btn" type="button" data-level="3"
+                                title="Point to suspect behavior or Big-O invariant">L3</button>
+                            <button class="lvl-btn" type="button" data-level="4"
+                                title="Plain-English pseudocode idea (no code patch)">L4</button>
+                        </div>
+                        <span id="level-caption" class="level-caption">Concept nudge</span>
+                    </div>
+                    <button id="btn-next-level" class="link-btn" type="button" disabled>Next level →</button>
+                </div>
+
+                <div class="composer-row">
+                    <input id="input-message" class="composer-input" type="text"
+                        placeholder="Reply, ask “why?”, or say “I don’t know”… (Enter to send)" autocomplete="off" />
+                    <button id="btn-send" class="btn-send" type="button" title="Send message" aria-label="Send message">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13" />
+                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Slide-Over Inspector Drawer (Advanced Controls) -->
+    <div id="drawer-backdrop" class="backdrop hidden"></div>
+    <aside id="inspector-drawer" class="drawer" aria-label="Inspector panel" aria-hidden="true">
+        <div class="drawer-head">
+            <div class="tabs">
+                <button class="dtab active" type="button" data-dtab="pipeline">Pipeline</button>
+                <button class="dtab" type="button" data-dtab="evidence">Big-O & Lab</button>
+                <button class="dtab" type="button" data-dtab="settings">Settings</button>
+            </div>
+            <button id="btn-close-drawer" class="tiny-x" type="button" aria-label="Close">×</button>
+        </div>
+
+        <div class="drawer-body">
+            <div id="dview-pipeline" class="dview">
+                <p class="d-note">Live node trace from verification through the 4-agent Socratic Council.</p>
+                <div id="stepper" class="trace-list"></div>
+            </div>
+
+            <div id="dview-evidence" class="dview hidden">
+                <div class="d-section">
+                    <div class="d-title">Verdict Summary</div>
+                    <p id="verdict-summary" class="d-note">Run a check to view verified details.</p>
+                </div>
+
+                <div id="bigo-section" class="d-section hidden">
+                    <div class="d-title-row">
+                        <span class="d-title">Empirical Big-O</span>
+                        <span id="bigo-badge" class="pill muted">O(?)</span>
+                    </div>
+                    <div id="bigo-chart" class="chart-box"></div>
+                    <div id="bigo-meta" class="meta-inline"></div>
+                </div>
+
+                <div class="d-section">
+                    <div class="d-title-row">
+                        <span class="d-title">Local Mutant Lab</span>
+                        <button id="btn-mutants" class="ghost-btn compact" type="button">Generate (0 API)</button>
+                    </div>
+                    <div id="mutants-list" class="mutants-list">
+                        <p class="d-note">Injects realistic CP bugs into your snippet locally without calling any LLM.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="dview-settings" class="dview hidden">
+                <div class="d-section">
+                    <div class="d-title">Execution Options</div>
+                    <label class="setting-row">
+                        <div>
+                            <strong>Snapshot Replay</strong>
+                            <span class="d-note">Use saved benchmark report when code matches a preset (0 sandbox
+                                calls)</span>
+                        </div>
+                        <input id="toggle-replay" type="checkbox" checked />
+                    </label>
+                    <label class="setting-row">
+                        <div>
+                            <strong>2-Layer Spoiler Guard</strong>
+                            <span class="d-note">Block fixed code leaks and trigger Socratic rewrites</span>
+                        </div>
+                        <input id="toggle-guard" type="checkbox" checked />
+                    </label>
+                    <div class="setting-row setting-row-static">
+                        <div>
+                            <strong>Tutor Style</strong>
+                            <span class="d-note">Simple: short plain-English replies, 1 question at a time</span>
+                        </div>
+                        <div id="tone-toggle" class="seg-mini" role="group" aria-label="Tutor style">
+                            <button id="tone-simple" class="seg-mini-btn active" type="button">Simple</button>
+                            <button id="tone-standard" class="seg-mini-btn" type="button">Standard</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-section">
+                    <div class="d-title">Post-Mortem & Export</div>
+                    <div class="d-actions">
+                        <button id="btn-postmortem" class="ghost-btn" type="button" disabled>Reveal Diagnosis</button>
+                        <button id="btn-export" class="ghost-btn" type="button" disabled>Export JSON</button>
+                    </div>
+                    <div id="postmortem-box" class="pm-box hidden"></div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>

@@ -31,6 +31,14 @@ HINT_LADDER_RULES: dict[int, str] = {
 }
 
 
+class ChatTurn(BaseModel):
+    """Single prior message in the student-tutor conversation."""
+
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=2_000)
+    hint_level: HintLevel | None = None
+
+
 class InjectionCheckResult(BaseModel):
     is_suspicious: bool = False
     risk_type: InjectionRiskType = "none"
@@ -86,12 +94,14 @@ class CouncilInput(BaseModel):
 
     case_id: str = "live"
     problem: str
-    language: Literal["python", "cpp"]
+    language: str
     statement: str
     student_code: str
     student_message: str
     requested_hint_level: HintLevel = 2
+    tutor_tone: Literal["simple", "standard"] = "simple"
     verification_report: dict[str, Any]
+    chat_history: list[ChatTurn] = Field(default_factory=list)
     extra_forbidden_terms: list[str] = Field(default_factory=list)
     use_spoiler_guard: bool = True
     max_rewrite_attempts: int = Field(default=2, ge=0, le=3)

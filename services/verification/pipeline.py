@@ -22,23 +22,20 @@ from services.verification.harnesses import (
     strip_md_fences,
 )
 
-ORACLE_PRIMARY_MODEL = "google:gemini-helium"
+ORACLE_PRIMARY_MODEL = "groq:openai/gpt-oss-120b"
 ORACLE_FALLBACK_MODELS: list[str] = [
+    "google:gemini-3.5-flash-lite",
     "google:gemini-3.6-flash",
     "google:gemini-3.8-flash",
-    "google:gemini-4-hydrogen",
-    "groq:openai/gpt-oss-120b",
-    "google:gemini-3.5-flash-lite",
+    "google:gemini-helium",
 ]
 
-# Fuzzers start fast on 3.5-flash-lite and escalate to gemini-helium on retry.
+# Fuzzers start fast on 3.5-flash-lite and fall back to Groq 120b before slower Gemini tiers.
 FAST_PRIMARY_MODEL = "google:gemini-3.5-flash-lite"
 FAST_FALLBACK_MODELS: list[str] = [
-    "google:gemini-helium",
+    "groq:openai/gpt-oss-120b",
     "google:gemini-3.6-flash",
     "google:gemini-3.8-flash",
-    "google:gemini-4-hydrogen",
-    "groq:openai/gpt-oss-120b",
     "groq:openai/gpt-oss-20b",
     "groq:qwen/qwen3.8-27b",
 ]
@@ -100,7 +97,7 @@ class OracleStore:
         return len(self._items)
 
 
-def make_oracle_chain(retries: int = 3) -> list[Agent]:
+def make_oracle_chain(retries: int = 2) -> list[Agent]:
     return [
         Agent(
             ORACLE_PRIMARY_MODEL,
@@ -110,22 +107,22 @@ def make_oracle_chain(retries: int = 3) -> list[Agent]:
             capabilities=[ModelFallback(*ORACLE_FALLBACK_MODELS)],
         ),
         Agent(
-            "google:gemini-3.6-flash",
+            "google:gemini-3.5-flash-lite",
             output_type=OracleModule,
             instructions=ORACLE_INSTRUCTIONS,
             retries=retries,
             capabilities=[
                 ModelFallback(
-                    "google:gemini-3.8-flash",
-                    "google:gemini-4-hydrogen",
                     "groq:openai/gpt-oss-120b",
+                    "google:gemini-3.6-flash",
+                    "google:gemini-helium",
                 )
             ],
         ),
     ]
 
 
-def make_fuzzer_chain(retries: int = 3) -> list[Agent]:
+def make_fuzzer_chain(retries: int = 2) -> list[Agent]:
     return [
         Agent(
             FAST_PRIMARY_MODEL,
@@ -135,35 +132,19 @@ def make_fuzzer_chain(retries: int = 3) -> list[Agent]:
             capabilities=[ModelFallback(*FAST_FALLBACK_MODELS)],
         ),
         Agent(
-            "google:gemini-helium",
+            "groq:openai/gpt-oss-120b",
             output_type=FuzzerModule,
             instructions=FUZZER_INSTRUCTIONS,
             retries=retries,
             capabilities=[
                 ModelFallback(
+                    "google:gemini-3.5-flash-lite",
                     "google:gemini-3.6-flash",
-                    "google:gemini-3.8-flash",
-                    "google:gemini-4-hydrogen",
-                    "groq:openai/gpt-oss-120b",
-                )
-            ],
-        ),
-        Agent(
-            "google:gemini-3.6-flash",
-            output_type=FuzzerModule,
-            instructions=FUZZER_INSTRUCTIONS,
-            retries=retries,
-            capabilities=[
-                ModelFallback(
-                    "google:gemini-3.8-flash",
-                    "groq:openai/gpt-oss-120b",
                     "groq:openai/gpt-oss-20b",
-                    "groq:qwen/qwen3.8-27b",
                 )
             ],
         ),
     ]
-
 
 async def get_or_create_oracle(
     problem: str,

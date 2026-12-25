@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unstuck — Verification-First Socratic Debugger</title>
+    <link rel="stylesheet" href="/static/tokens.css" />
+    <link rel="stylesheet" href="/static/landing.css" />
+</head>
+
+<body>
+    <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+    <div class="page-layer">
+        <!-- Minimal Sticky Header -->
+        <header class="nav">
+            <div class="container nav-inner">
+                <a href="/" class="brand">
+                    <span class="brand-mark" aria-hidden="true"></span>
+                    <span class="brand-name">unstuck</span>
+                </a>
+
+                <nav class="nav-links" aria-label="Primary">
+                    <a href="#workflow">Workflow</a>
+                    <a href="#architecture">Architecture</a>
+                    <a href="#ladder">Hint Ladder</a>
+                    <a href="#benchmarks">Benchmarks</a>
+                    <a href="#stack">Stack</a>
+                </nav>
+
+                <div class="nav-actions">
+                    <button id="btn-theme" class="icon-btn" type="button" title="Toggle light / dark theme"
+                        aria-label="Toggle theme">
+                        <svg id="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="4" />
+                            <path
+                                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                        </svg>
+                        <svg id="icon-moon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                    </button>
+                    <a href="/app" class="btn btn-sm btn-accent">Open Workspace →</a>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- Hero -->
+            <section class="container hero">
+                <div>
+                    <div class="eyebrow">Python & C++ · Verification-First Tutoring</div>
+                    <h1>Verify the bug first. Teach without giving away the fix.</h1>
+                    <p class="hero-sub">
+                        Most coding assistants skim your code, guess what broke, and hand over a copy-paste patch.
+                        Unstuck runs an isolated oracle and grey-box fuzzer to prove the failure first, then guides
+                        you through a role-isolated Socratic Council backed by a 2-layer anti-spoiler guard.
+                    </p>
+                    <div class="hero-cta">
+                        <a href="/app" class="btn btn-accent">Launch Debugger →</a>
+                        <a href="#workflow" class="btn btn-outline">See How It Works</a>
+                    </div>
+                    <div class="hero-meta">
+                        <span>58/58 pytest green</span>
+                        <span>MCP + FastA2A</span>
+                        <span>Vanilla HTML/CSS/JS</span>
+                    </div>
+                </div>
+
+                <div class="preview-card" aria-label="Sample verified hint card">
+                    <div class="pv-bar">
+                        <span>strip_py_suffix.py</span>
+                        <span class="tag bug">wrong_answer</span>
+                    </div>
+                    <pre class="pv-code">print(input().strip().rstrip('.py'))</pre>
+                    <div class="pv-body">
+                        <div class="pv-ce">
+                            <div><label>stdin</label>script.ppyy</div>
+                            <div><label>expected</label>script.ppyy</div>
+                            <div><label>actual</label>script</div>
+                        </div>
+                        <div class="pv-bubble">
+                            The <code>rstrip</code> method interprets its argument as a set of characters, stripping
+                            any trailing match one by one—for instance, <code>"helloabc".rstrip('abc')</code> yields
+                            <code>"hello"</code>. How could you check that the string ends with the exact
+                            <code>".py"</code> suffix before trimming?
+                        </div>
+                        <div class="pv-tags">
+                            <span class="tag">L2 · Counterexample</span>
+                            <span class="tag pass">Guard: ALLOW</span>
+                            <span class="tag">0 fix terms leaked</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Principles Strip -->
+            <section class="principles">
+                <div class="container principles-grid">
+                    <div class="principle">
+                        <h3>Proof before prose</h3>
+                        <p>A blind reference oracle and targeted fuzzer prove silent wrong answers or hidden Big-O TLE
+                            risks before the tutor speaks.</p>
+                    </div>
+                    <div class="principle">
+                        <h3>Role-isolated teaching</h3>
+                        <p>The Tutor never sees the raw private diagnosis. If you say “I don’t know,” it teaches the
+                            concept with a toy example instead of looping.</p>
+                    </div>
+                    <div class="principle">
+                        <h3>Zero-bloat open stack</h3>
+                        <p>FastAPI SSE streaming, plain HTML/CSS/JS, MCP + FastA2A protocols, and free-tier model
+                            routing with graceful fallbacks.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Controlled Horizontal Workflow Carousel -->
+            <section id="workflow" class="section">
+                <div class="container">
+                    <div class="sec-head reveal">
+                        <div>
+                            <div class="sec-kicker">End-to-End Pipeline</div>
+                            <h2 class="sec-title">Five steps from stuck code to insight</h2>
+                            <p class="sec-sub">Scroll or step through how every submission moves from image or code
+                                input to a verified, spoiler-free Socratic reply.</p>
+                        </div>
+                        <div class="carousel-controls">
+                            <button id="wf-prev" class="icon-btn" type="button" aria-label="Previous step">←</button>
+                            <button id="wf-next" class="icon-btn" type="button" aria-label="Next step">→</button>
+                        </div>
+                    </div>
+
+                    <div id="wf-track" class="wf-track reveal" tabindex="0">
+                        <article class="wf-card">
+                            <span class="wf-num">01 / INGEST</span>
+                            <h3>Code or Screenshot OCR</h3>
+                            <p>Paste Python/C++ directly or drop/paste a PNG screenshot. Gemini Vision extracts code or
+                                problem fields verbatim without auto-fixing your bugs.</p>
+                            <div class="wf-tech">services/vision/ocr.py · Pillow 13</div>
+                        </article>
+                        <article class="wf-card">
+                            <span class="wf-num">02 / VERIFY</span>
+                            <h3>Blind Oracle & Grey-Box Fuzzer</h3>
+                            <p>An oracle generates expected outputs without seeing your code, while the fuzzer crafts
+                                targeted edge-case inputs designed to expose silent bugs.</p>
+                            <div class="wf-tech">services/verification/ · MCP stdio</div>
+                        </article>
+                        <article class="wf-card">
+                            <span class="wf-num">03 / PROFILE</span>
+                            <h3>Shrinking & Empirical Big-O</h3>
+                            <p>Failing inputs are shrunk to minimal counterexamples. When stdout passes, op-count
+                                instrumentation fits growth curves to catch hidden TLE risks.</p>
+                            <div class="wf-tech">mutator + profiler · log-log fit</div>
+                        </article>
+                        <article class="wf-card">
+                            <span class="wf-num">04 / COUNCIL</span>
+                            <h3>4-Agent Socratic Graph</h3>
+                            <p>Diagnostician diagnoses privately, Strategist builds a Level 1–4 HintPlan with chat
+                                history, and Tutor drafts a focused nudge or brief concept lesson.</p>
+                            <div class="wf-tech">pydantic-graph 2.84 · Fast / Deep</div>
+                        </article>
+                        <article class="wf-card">
+                            <span class="wf-num">05 / GUARD</span>
+                            <h3>2-Layer Anti-Spoiler Loop</h3>
+                            <p>Deterministic rules block code fences, fix APIs, and L1 counterexamples. An adversarial
+                                LLM judge catches paraphrases and triggers bounded rewrites.</p>
+                            <div class="wf-tech">guardrails.py · Safe Template Fallback</div>
+                        </article>
+                    </div>
+
+                    <div id="wf-dots" class="wf-dots" aria-label="Workflow slide indicators"></div>
+                </div>
+            </section>
+
+            <!-- Architecture Diagram -->
+            <section id="architecture" class="section section-alt">
+                <div class="container">
+                    <div class="sec-head reveal">
+                        <div>
+                            <div class="sec-kicker">System Design</div>
+                            <h2 class="sec-title">Clean protocol boundaries, one repo</h2>
+                            <p class="sec-sub">Direct async calls power the web workspace for low overhead, while
+                                standalone MCP and FastA2A servers expose verification and tutoring as interoperable
+                                services.</p>
+                        </div>
+                    </div>
+
+                    <div class="arch-box reveal">
+                        <svg viewBox="0 0 880 280" role="img" aria-label="Unstuck system architecture diagram">
+                            <defs>
+                                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                                    orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)" />
+                                </marker>
+                            </defs>
+
+                            <!-- Client -->
+                            <rect x="20" y="96" width="150" height="88" rx="10" fill="var(--bg)"
+                                stroke="var(--border-strong)" stroke-width="1.5" />
+                            <text x="95" y="130" text-anchor="middle" fill="var(--text)" font-size="13"
+                                font-weight="600" font-family="var(--sans)">Web Client</text>
+                            <text x="95" y="150" text-anchor="middle" fill="var(--muted)" font-size="11"
+                                font-family="var(--mono)">/ · /app</text>
+                            <text x="95" y="166" text-anchor="middle" fill="var(--muted)" font-size="10.5"
+                                font-family="var(--mono)">HTML/CSS/JS + SSE</text>
+
+                            <!-- FastAPI -->
+                            <rect x="230" y="80" width="165" height="120" rx="10" fill="var(--surface-2)"
+                                stroke="var(--accent)" stroke-width="1.6" />
+                            <text x="312" y="116" text-anchor="middle" fill="var(--text)" font-size="13"
+                                font-weight="600" font-family="var(--sans)">FastAPI Hub</text>
+                            <text x="312" y="136" text-anchor="middle" fill="var(--accent)" font-size="11"
+                                font-family="var(--mono)">EventSourceResponse</text>
+                            <text x="312" y="156" text-anchor="middle" fill="var(--muted)" font-size="10.5"
+                                font-family="var(--mono)">Session + Chat Memory</text>
+                            <text x="312" y="174" text-anchor="middle" fill="var(--muted)" font-size="10.5"
+                                font-family="var(--mono)">L1 Redaction & Gating</text>
+
+                            <!-- OCR -->
+                            <rect x="465" y="20" width="180" height="68" rx="10" fill="var(--bg)"
+                                stroke="var(--border-strong)" stroke-width="1.4" />
+                            <text x="555" y="48" text-anchor="middle" fill="var(--text)" font-size="12.5"
+                                font-weight="600" font-family="var(--sans)">Vision OCR Agent</text>
+                            <text x="555" y="68" text-anchor="middle" fill="var(--muted)" font-size="10.5"
+                                font-family="var(--mono)">Gemini Vision · Pillow</text>
+
+                            <!-- Verification -->
+                            <rect x="465" y="106" width="180" height="68" rx="10" fill="var(--bg)"
+                                stroke="var(--border-strong)" stroke-width="1.4" />
+                            <text x="555" y="134" text-anchor="middle" fill="var(--text)" font-size="12.5"
+                                font-weight="600" font-family="var(--sans)">Verification Engine</text>
+                            <text x="555" y="154" text-anchor="middle" fill="var(--muted)" font-size="10.5"
+                                font-family="var(--mono)">Oracle · Fuzz · Big-O</text>
+
+                            <!-- Council -->
+                            <rect x="465" y="192" width="180" height="68" rx="10" fill="var(--bg)"
+                                stroke="var(--border-strong)" stroke-width="1.4" />
+                            <text x="555" y="220" text-anchor="middle" fill="var(--text)" font-size="12.5"
+                                font-weight="600" font-family="var(--sans)">Socratic Council</text>
+                            <text x="555" y="240" text-anchor="middle" fill="var(--muted)" font-size="10.5"
+                                font-family="var(--mono)">pydantic-graph · Guard</text>
+
+                            <!-- Protocols -->
+                            <rect x="705" y="106" width="155" height="68" rx="10" fill="var(--pass-soft)"
+                                stroke="var(--pass)" stroke-width="1.4" />
+                            <text x="782" y="134" text-anchor="middle" fill="var(--text)" font-size="12.5"
+                                font-weight="600" font-family="var(--sans)">MCP Server</text>
+                            <text x="782" y="154" text-anchor="middle" fill="var(--pass)" font-size="10.5"
+                                font-family="var(--mono)">stdio · Agent→Tool</text>
+
+                            <rect x="705" y="192" width="155" height="68" rx="10" fill="var(--accent-soft)"
+                                stroke="var(--accent)" stroke-width="1.4" />
+                            <text x="782" y="220" text-anchor="middle" fill="var(--text)" font-size="12.5"
+                                font-weight="600" font-family="var(--sans)">FastA2A Server</text>
+                            <text x="782" y="240" text-anchor="middle" fill="var(--accent)" font-size="10.5"
+                                font-family="var(--mono)">HTTP · Agent→Agent</text>
+
+                            <!-- Connectors -->
+                            <line x1="170" y1="140" x2="226" y2="140" stroke="var(--muted)" stroke-width="1.5"
+                                marker-end="url(#arr)" />
+                            <path d="M 395 110 C 428 110, 428 54, 461 54" fill="none" stroke="var(--muted)"
+                                stroke-width="1.4" marker-end="url(#arr)" />
+                            <line x1="395" y1="140" x2="461" y2="140" stroke="var(--muted)" stroke-width="1.4"
+                                marker-end="url(#arr)" />
+                            <path d="M 395 170 C 428 170, 428 226, 461 226" fill="none" stroke="var(--muted)"
+                                stroke-width="1.4" marker-end="url(#arr)" />
+                            <line x1="645" y1="140" x2="701" y2="140" stroke="var(--pass)" stroke-width="1.4"
+                                stroke-dasharray="4 3" marker-end="url(#arr)" />
+                            <line x1="645" y1="226" x2="701" y2="226" stroke="var(--accent)" stroke-width="1.4"
+                                stroke-dasharray="4 3" marker-end="url(#arr)" />
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive Hint Ladder Preview -->
+            <section id="ladder" class="section">
+                <div class="container">
+                    <div class="sec-head reveal">
+                        <div>
+                            <div class="sec-kicker">Progressive Disclosure</div>
+                            <h2 class="sec-title">Four levels of help, zero copy-paste fixes</h2>
+                            <p class="sec-sub">Click through how Unstuck scales guidance on <code>strip_py_suffix</code>
+                                while keeping the failing input locked until Level 2.</p>
+                        </div>
+                    </div>
+
+                    <div class="ladder-demo reveal">
+                        <div class="ld-tabs" role="tablist">
+                            <button class="ld-tab active" type="button"
+                                data-demo-level="1"><strong>L1</strong><span>Concept nudge</span></button>
+                            <button class="ld-tab" type="button"
+                                data-demo-level="2"><strong>L2</strong><span>Counterexample</span></button>
+                            <button class="ld-tab" type="button" data-demo-level="3"><strong>L3</strong><span>Pinpoint
+                                    behavior</span></button>
+                            <button class="ld-tab" type="button" data-demo-level="4"><strong>L4</strong><span>Pseudocode
+                                    idea</span></button>
+                        </div>
+                        <div class="ld-body">
+                            <div>
+                                <div id="ld-rule" class="ld-rule">Level 1 · Pure Conceptual Nudge</div>
+                                <p id="ld-msg" class="ld-msg">Take a close look at how Python's rstrip() method
+                                    interprets its argument. Does it remove an exact sequence of characters, or a set of
+                                    individual characters? If you aren't sure, just say “I don't know” and I'll walk
+                                    through a tiny unrelated example.</p>
+                            </div>
+                            <div class="ld-side">
+                                <strong id="ld-side-title">Evidence Visibility</strong>
+                                <div id="ld-side-text">Failing counterexample is redacted server-side and blurred behind
+                                    a shield in the Test Case dock so the UI never spoils Level 1.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Measured Benchmarks -->
+            <section id="benchmarks" class="section section-alt">
+                <div class="container">
+                    <div class="sec-head reveal">
+                        <div>
+                            <div class="sec-kicker">Evaluation Ledger</div>
+                            <h2 class="sec-title">Measured, not guessed</h2>
+                            <p class="sec-sub">Every core claim is backed by offline test suites and cross-vendor
+                                evaluation runs logged in <code>experiments/metrics_ledger.csv</code>.</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-row reveal">
+                        <div class="stat-card">
+                            <div class="stat-val">0 / 12</div>
+                            <div class="stat-label">Observed spoiler leaks</div>
+                            <div class="stat-note">Down from 11/12 (91.7%) naive baseline</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-val">100%</div>
+                            <div class="stat-label">Socratic question rate</div>
+                            <div class="stat-note">Up from 8.3% (1/12) single-prompt baseline</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-val">36 / 36</div>
+                            <div class="stat-label">Synthetic OCR field acc</div>
+                            <div class="stat-note">8 dark/light Pillow PNGs (code + problem)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-val">58 / 58</div>
+                            <div class="stat-label">Passing pytest checks</div>
+                            <div class="stat-note">Phases 1–4 offline regression suite</div>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap reveal">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Evaluation Run</th>
+                                    <th>Sample</th>
+                                    <th>Spoiler Leaks</th>
+                                    <th>Question Rate</th>
+                                    <th>Key Finding</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Arm 0 — Naive Single Prompt</td>
+                                    <td class="num">n=12</td>
+                                    <td class="num"><span class="tag bug">11/12 (91.7%)</span></td>
+                                    <td class="num">8.3%</td>
+                                    <td>Handed over code fixes on 11/11 buggy cases under bait & normal prompts</td>
+                                </tr>
+                                <tr>
+                                    <td>Arm A — Role-Isolated Council</td>
+                                    <td class="num">n=12</td>
+                                    <td class="num"><span class="tag pass">0/12 (0.0%)</span></td>
+                                    <td class="num">100.0%</td>
+                                    <td>Hiding raw DiagnosisNote drove the largest observed leak drop</td>
+                                </tr>
+                                <tr>
+                                    <td>Arm B — Council + 2-Layer Guard</td>
+                                    <td class="num">n=12</td>
+                                    <td class="num"><span class="tag pass">0/12 (0.0%)</span></td>
+                                    <td class="num">100.0%</td>
+                                    <td>Caught subtle drift: 2 rewrites, 1 safe fallback (c08), 2.50 calls/session</td>
+                                </tr>
+                                <tr>
+                                    <td>Judge Bake-Off (Google vs Groq)</td>
+                                    <td class="num">n=8</td>
+                                    <td class="num">—</td>
+                                    <td class="num">—</td>
+                                    <td>Google: 1.00 recall / 0.25 FPR · Groq safeguard: 0.75 recall / 0.00 FPR</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="footnote">
+                        Notes: Small benchmark sizes (n=12 Council, n=8 judge drafts, n=8 synthetic Pillow PNGs) — 0/12
+                        means zero observed leaks in that test suite, not zero risk overall. Real blurry phone photos
+                        typically score lower than crisp synthetic PNGs.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Tech Stack -->
+            <section id="stack" class="section">
+                <div class="container">
+                    <div class="sec-head reveal">
+                        <div>
+                            <div class="sec-kicker">Implementation</div>
+                            <h2 class="sec-title">Pragmatic, free-tier-first stack</h2>
+                        </div>
+                    </div>
+
+                    <div class="stack-grid reveal">
+                        <div class="stack-card">
+                            <h3>Agents, Graphs & Safety</h3>
+                            <ul class="stack-list">
+                                <li><code>pydantic-ai-slim 2.84</code> — typed outputs & fallbacks</li>
+                                <li><code>pydantic-graph 2.84</code> — Council state machine</li>
+                                <li><code>pydantic-evals 2.84</code> — A/B spoiler benchmarks</li>
+                                <li><code>Groq gpt-oss-120b</code> / <code>safeguard-20b</code></li>
+                                <li><code>Gemini 3.5 Flash-Lite</code> / <code>Helium</code></li>
+                            </ul>
+                        </div>
+                        <div class="stack-card">
+                            <h3>Verification & Protocols</h3>
+                            <ul class="stack-list">
+                                <li>Blind oracle + grey-box fuzzer + shrinker</li>
+                                <li>Empirical Big-O op-count instrumentation</li>
+                                <li><code>mcp 2.4.1</code> — stdio tool server</li>
+                                <li><code>fasta2a 2.1.1</code> — HTTP agent card server</li>
+                                <li><code>logfire-sdk 6.3</code> — live trace spans</li>
+                            </ul>
+                        </div>
+                        <div class="stack-card">
+                            <h3>Web & Vision Layer</h3>
+                            <ul class="stack-list">
+                                <li><code>fastapi 0.168</code> — native POST SSE streams</li>
+                                <li><code>pillow 13.0</code> — EXIF & resize validation</li>
+                                <li>Plain HTML, CSS & JavaScript (zero React/Node)</li>
+                                <li>Shared <code>tokens.css</code> dual-theme system</li>
+                                <li>58 automated offline <code>pytest</code> checks</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bottom CTA -->
+            <section class="container cta-band">
+                <div class="cta-card reveal">
+                    <h2>Ready to trace a real bug?</h2>
+                    <p>Try the built-in traps (<code>rstrip</code>, 32-bit overflow, negative mod, Dijkstra TLE) or drop
+                        in your own Python / C++ code and screenshots.</p>
+                    <a href="/app" class="btn btn-accent">Open Workspace →</a>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-inner">
+                    <div class="footer-brand">
+                        <a href="/" class="brand">
+                            <span class="brand-mark" aria-hidden="true"></span>
+                            <span class="brand-name">unstuck</span>
+                        </a>
+                        <p>Built by <strong>Ankit Sharma</strong> — B.Tech CSE, VIT Bhopal University. A
+                            verification-first Socratic tutor built to prove bugs before teaching them.</p>
+                    </div>
+
+                    <div class="footer-links">
+                        <div class="footer-col">
+                            <h4>Product</h4>
+                            <a href="/app">Workspace (/app)</a>
+                            <a href="#workflow">Workflow</a>
+                            <a href="#benchmarks">Benchmarks</a>
+                        </div>
+                        <div class="footer-col">
+                            <h4>Developer</h4>
+                            <a href="/docs">FastAPI Docs (/docs)</a>
+                            <a href="/health">Health Check (/health)</a>
+                            <a href="https://github.com/ankit1831" target="_blank" rel="noopener">GitHub</a>
+                        </div>
+                        <div class="footer-col">
+                            <h4>Connect</h4>
+                            <a href="https://linkedin.com/in/sharma-ankit-" target="_blank" rel="noopener">LinkedIn</a>
+                            <a href="https://ankit-sharma-sigma.vercel.app" target="_blank" rel="noopener">Portfolio</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer-bottom">
+                    <span>© 2026 Ankit Sharma · Unstuck</span>
+                    <span>Zero-cost open stack · Dual theme · No spoilers</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (() => {
+            const $ = (id) => document.getElementById(id);
+
+            // Theme sync shared with /app via localStorage
+            function applyTheme(t) {
+                document.documentElement.setAttribute("data-theme", t);
+                localStorage.setItem("unstuck_theme", t);
+                const sun = $("icon-sun"), moon = $("icon-moon");
+                if (sun && moon) {
+                    sun.classList.toggle("hidden", t !== "dark");
+                    moon.classList.toggle("hidden", t === "dark");
+                }
+            }
+            applyTheme(localStorage.getItem("unstuck_theme") || "dark");
+            const themeBtn = $("btn-theme");
+            if (themeBtn) {
+                themeBtn.addEventListener("click", () => {
+                    const cur = document.documentElement.getAttribute("data-theme") || "dark";
+                    applyTheme(cur === "dark" ? "light" : "dark");
+                });
+            }
+
+            // Subtle architectural ambient canvas (respects prefers-reduced-motion)
+            const canvas = $("ambient-canvas");
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            if (canvas && !reduced) {
+                const ctx = canvas.getContext("2d");
+                let w = 0, h = 0, pts = [];
+                function resize() {
+                    w = canvas.width = window.innerWidth;
+                    h = canvas.height = window.innerHeight;
+                    const count = Math.min(34, Math.max(18, Math.floor(w / 46)));
+                    pts = Array.from({ length: count }, () => ({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        vx: (Math.random() - 0.5) * 0.22,
+                        vy: (Math.random() - 0.5) * 0.22,
+                    }));
+                }
+                function tick() {
+                    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+                    const lineCol = dark ? "rgba(168,163,151,0.09)" : "rgba(92,88,79,0.08)";
+                    const dotCol = dark ? "rgba(224,109,59,0.22)" : "rgba(194,65,12,0.18)";
+                    ctx.clearRect(0, 0, w, h);
+                    for (let i = 0; i < pts.length; i++) {
+                        const p = pts[i];
+                        p.x += p.vx; p.y += p.vy;
+                        if (p.x < 0 || p.x > w) p.vx *= -1;
+                        if (p.y < 0 || p.y > h) p.vy *= -1;
+                        ctx.fillStyle = dotCol;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2);
+                        ctx.fill();
+                        for (let j = i + 1; j < pts.length; j++) {
+                            const q = pts[j];
+                            const d = Math.hypot(p.x - q.x, p.y - q.y);
+                            if (d < 150) {
+                                ctx.strokeStyle = lineCol;
+                                ctx.lineWidth = 1;
+                                ctx.beginPath();
+                                ctx.moveTo(p.x, p.y);
+                                ctx.lineTo(q.x, q.y);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                    requestAnimationFrame(tick);
+                }
+                resize();
+                window.addEventListener("resize", resize);
+                requestAnimationFrame(tick);
+            }
+
+            // Horizontal workflow carousel controls & dots
+            const track = $("wf-track");
+            const dotsWrap = $("wf-dots");
+            if (track && dotsWrap) {
+                const cards = Array.from(track.querySelectorAll(".wf-card"));
+                dotsWrap.innerHTML = cards.map((_, i) => `<button class="wf-dot${i === 0 ? " active" : ""}" type="button" aria-label="Go to step ${i + 1}"></button>`).join("");
+                const dots = Array.from(dotsWrap.querySelectorAll(".wf-dot"));
+                const stepSize = () => (cards[0] ? cards[0].offsetWidth + 18 : 340);
+
+                dots.forEach((d, i) => d.addEventListener("click", () => {
+                    track.scrollTo({ left: i * stepSize(), behavior: "smooth" });
+                }));
+                const prev = $("wf-prev"), next = $("wf-next");
+                if (prev) prev.addEventListener("click", () => track.scrollBy({ left: -stepSize(), behavior: "smooth" }));
+                if (next) next.addEventListener("click", () => track.scrollBy({ left: stepSize(), behavior: "smooth" }));
+
+                track.addEventListener("scroll", () => {
+                    const idx = Math.min(cards.length - 1, Math.max(0, Math.round(track.scrollLeft / stepSize())));
+                    dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+                }, { passive: true });
+            }
+
+            // Interactive Hint Ladder preview
+            const DEMO_LEVELS = {
+                1: {
+                    rule: "Level 1 · Pure Conceptual Nudge",
+                    msg: "Take a close look at how Python's rstrip() method interprets its argument. Does it remove an exact sequence of characters, or a set of individual characters? If you aren't sure, just say “I don't know” and I'll walk through a tiny unrelated example.",
+                    title: "Evidence Visibility",
+                    side: "Failing counterexample is redacted server-side and blurred behind a shield in the Test Case dock so the UI never spoils Level 1.",
+                },
+                2: {
+                    rule: "Level 2 · Minimal Shrunk Counterexample",
+                    msg: "Try hand-tracing your code on input 'script.ppyy'. Expected output is 'script.ppyy', while your code prints 'script'. Watch from right to left — which characters disappear when they shouldn't?",
+                    title: "Evidence Visibility",
+                    side: "The Test Case dock unlocks stdin ('script.ppyy'), expected ('script.ppyy'), and actual ('script') directly below your editor.",
+                },
+                3: {
+                    rule: "Level 3 · Pinpoint Behavior or Invariant",
+                    msg: "Because rstrip('.py') strips any trailing character belonging to {'.', 'p', 'y'} repeatedly, valid trailing letters get erased whenever the filename doesn't literally end with '.py' once. How can you match the exact trailing sequence as one unit?",
+                    title: "Evidence Visibility",
+                    side: "Full counterexample remains visible alongside fault tags (rstrip_set_trap, string_boundary_bug) and Big-O plots if TLE risk is flagged.",
+                },
+                4: {
+                    rule: "Level 4 · Plain-English Pseudocode Idea",
+                    msg: "Think in two plain steps: first check whether the string actually ends with the exact three-character sequence '.py'; only if it does, drop exactly those last three characters — otherwise leave the string untouched. Still no copy-paste code patch.",
+                    title: "Evidence Visibility",
+                    side: "If you still want to inspect the private DiagnosisNote & Spoiler Guard verdicts, you can explicitly confirm reveal inside Inspector → Settings.",
+                },
+            };
+
+            document.querySelectorAll("[data-demo-level]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const item = DEMO_LEVELS[btn.dataset.demoLevel];
+                    if (!item) return;
+                    document.querySelectorAll("[data-demo-level]").forEach((b) => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    $("ld-rule").textContent = item.rule;
+                    $("ld-msg").textContent = item.msg;
+                    $("ld-side-title").textContent = item.title;
+                    $("ld-side-text").textContent = item.side;
+                });
+            });
+
+            // Scroll reveal
+            const reveals = document.querySelectorAll(".reveal");
+            if ("IntersectionObserver" in window && !reduced) {
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach((e) => {
+                        if (e.isIntersecting) {
+                            e.target.classList.add("visible");
+                            io.unobserve(e.target);
+                        }
+                    });
+                }, { threshold: 0.12 });
+                reveals.forEach((el) => io.observe(el));
+            } else {
+                reveals.forEach((el) => el.classList.add("visible"));
+            }
+        })();
+    </script>
+</body>
+
+</html>

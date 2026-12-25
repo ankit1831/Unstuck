@@ -1,0 +1,53 @@
+:root {
+    /* Light Mode — Warm Studio Paper */
+    --bg: #f4f1ea;
+    --surface: #fbf9f5;
+    --surface-2: #ece8df;
+    --border: #dbd5c8;
+    --border-strong: #c8c0b0;
+    --text: #1c1b18;
+    --text-2: #5c584f;
+    --muted: #827d72;
+
+    --accent: #c2410c;
+    /* Burnt terracotta */
+    --accent-soft: #faeae2;
+    --accent-ink: #ffffff;
+
+    --pass: #1f6e5c;
+    /* Deep sage pine */
+    --pass-soft: #e4f1ed;
+    --warn: #b45309;
+    /* Ochre */
+    --warn-soft: #faf0de;
+    --bug: #b91c3c;
+    /* Crimson */
+    --bug-soft: #f9e6ea;
+
+    --sans: "Segoe UI Variable Text", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --display: "Segoe UI Variable Display", "Georgia", "Times New Roman", serif;
+    --mono: "Cascadia Code", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+}
+
+html[data-theme="dark"] {
+    /* Dark Mode — Warm Obsidian Ink */
+    --bg: #141413;
+    --surface: #1b1b19;
+    --surface-2: #242421;
+    --border: #2e2d29;
+    --border-strong: #3f3d37;
+    --text: #f2efe9;
+    --text-2: #a8a397;
+    --muted: #7b766c;
+
+    --accent: #e06d3b;
+    --accent-soft: rgba(224, 109, 59, 0.14);
+    --accent-ink: #141413;
+
+    --pass: #3eb489;
+    --pass-soft: rgba(62, 180, 137, 0.14);
+    --warn: #dca036;
+    --warn-soft: rgba(220, 160, 54, 0.14);
+    --bug: #e56372;
+    --bug-soft: rgba(229, 99, 114, 0.14);
+}

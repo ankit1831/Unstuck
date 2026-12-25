@@ -14,5 +14,13 @@
     "notes": "Checked that input consists of exactly one non-whitespace token on a single line (allowing one trailing newline) with length in [1, 1000], and stripped at most one trailing '.py' suffix.",
     "oracle_model": "gemini-helium",
     "oracle_failed_models": []
+  },
+  {
+    "problem": "custom_problem",
+    "statement": "Analyze the student's code carefully against standard competitive programming correctness.",
+    "python_code": "def validate(raw: str) -> bool:\n    return False\n\n\ndef solve(raw: str) -> str:\n    return \"\"",
+    "notes": "No concrete problem statement, input format, or constraints were provided, so validate() rejects all inputs and solve() returns an empty string.",
+    "oracle_model": "gemini-helium",
+    "oracle_failed_models": []
   }
 ]

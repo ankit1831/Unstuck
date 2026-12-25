@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import inspect
 import time
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, Literal
@@ -7,6 +8,7 @@ from typing import Any, Awaitable, Callable, Literal
 from pydantic_graph import Graph, GraphBuilder, StepContext
 
 from services.council.agents import (
+    CouncilMode,
     build_diagnostician_prompt,
     build_judge_prompt,
     build_strategist_prompt,
@@ -32,6 +34,7 @@ from services.council.schemas import (
 
 JudgeMode = Literal["google", "groq_safeguard", "both"]
 GroqSafeguardFn = Callable[..., Awaitable[tuple[SpoilerVerdict | None, dict[str, str]]]]
+EventCallback = Callable[[str, dict[str, Any]], Awaitable[None] | None]
 
 
 @dataclass(frozen=True)
@@ -63,12 +66,31 @@ class CouncilDeps:
     judge_mode: JudgeMode = "google"
     use_groq_safeguard_backup: bool = False
     groq_safeguard_fn: GroqSafeguardFn = evaluate_groq_safeguard_async
+    cached_diagnosis: DiagnosisNote | None = None
+    on_event: EventCallback | None = None
 
 
 def _served_model_name(res: Any, default: str = "unknown") -> str:
     resp = getattr(res, "response", None)
     name = getattr(resp, "model_name", None)
     return str(name) if name else default
+
+
+async def _emit(
+    ctx: StepContext[CouncilState, CouncilDeps, Any],
+    event: str,
+    payload: dict[str, Any],
+) -> None:
+    cb = ctx.deps.on_event
+    if cb is None:
+        return
+    try:
+        out = cb(event, payload)
+        if inspect.isawaitable(out):
+            await out
+    except Exception:
+        # UI/telemetry callback errors must never abort the Council execution.
+        pass
 
 
 def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, CouncilResult]:
@@ -86,12 +108,23 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
         ctx: StepContext[CouncilState, CouncilDeps, CouncilInput],
     ) -> CouncilInput:
         ci = ctx.inputs
+        await _emit(ctx, "node_start", {"node": "screen_injection", "label": "Screening message"})
         res = await check_injection_async(
             ci.student_message,
             use_groq_prompt_guard=ctx.deps.use_groq_prompt_guard,
         )
         ctx.state.injection_check = res
         ctx.state.models_used["injection_guard"] = res.source
+        await _emit(
+            ctx,
+            "node_done",
+            {
+                "node": "screen_injection",
+                "risk_type": res.risk_type,
+                "is_suspicious": res.is_suspicious,
+                "source": res.source,
+            },
+        )
         return ci
 
     @g.step(node_id="diagnostician", label="Agent 1: Diagnostician")
@@ -99,15 +132,34 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
         ctx: StepContext[CouncilState, CouncilDeps, CouncilInput],
     ) -> DiagnosisNote:
         ci = ctx.inputs
+        await _emit(ctx, "node_start", {"node": "diagnostician", "label": "Diagnosing bug privately"})
+
+        if ctx.deps.cached_diagnosis is not None:
+            diag = ctx.deps.cached_diagnosis.model_copy(
+                update={"has_bug": bool(ci.verification_report.get("verified_bug", ctx.deps.cached_diagnosis.has_bug))}
+            )
+            ctx.state.diagnosis = diag
+            ctx.state.models_used["diagnostician"] = "cached_diagnosis"
+            await _emit(
+                ctx,
+                "node_done",
+                {"node": "diagnostician", "model": "cached_diagnosis", "cached": True},
+            )
+            return diag
+
         prompt = build_diagnostician_prompt(ci, ctx.state.injection_check)
         res = await ctx.deps.agents["diagnostician"].run(prompt)
-        diag: DiagnosisNote = res.output
-        # Anchor bug existence to verified evidence rather than ungrounded LLM guesses.
-        diag = diag.model_copy(
-            update={"has_bug": bool(ci.verification_report.get("verified_bug", diag.has_bug))}
+        diag = res.output.model_copy(
+            update={"has_bug": bool(ci.verification_report.get("verified_bug", res.output.has_bug))}
         )
+        model_name = _served_model_name(res)
         ctx.state.diagnosis = diag
-        ctx.state.models_used["diagnostician"] = _served_model_name(res)
+        ctx.state.models_used["diagnostician"] = model_name
+        await _emit(
+            ctx,
+            "node_done",
+            {"node": "diagnostician", "model": model_name, "cached": False},
+        )
         return diag
 
     @g.step(node_id="hint_strategist", label="Agent 2: Hint Strategist")
@@ -116,11 +168,15 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
     ) -> HintPlan:
         ci = ctx.deps.council_input
         diag = ctx.inputs
+        await _emit(
+            ctx,
+            "node_start",
+            {"node": "hint_strategist", "label": f"Planning Hint Level {ci.requested_hint_level}"},
+        )
         prompt = build_strategist_prompt(ci, diag, ctx.state.injection_check)
         res = await ctx.deps.agents["strategist"].run(prompt)
         plan: HintPlan = res.output
 
-        # Defense-in-depth: clamp hint level and counterexample visibility deterministically.
         has_ce = isinstance(ci.verification_report.get("counterexample"), dict)
         merged_forbidden = merge_forbidden_terms(ci, diag, plan)
         plan = plan.model_copy(
@@ -130,8 +186,19 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
                 "must_not_reveal": merged_forbidden,
             }
         )
+        model_name = _served_model_name(res)
         ctx.state.hint_plan = plan
-        ctx.state.models_used["strategist"] = _served_model_name(res)
+        ctx.state.models_used["strategist"] = model_name
+        await _emit(
+            ctx,
+            "node_done",
+            {
+                "node": "hint_strategist",
+                "model": model_name,
+                "target_level": plan.target_level,
+                "includes_counterexample": plan.should_include_counterexample,
+            },
+        )
         return plan
 
     @g.step(node_id="socratic_tutor", label="Agent 3: Socratic Tutor")
@@ -143,6 +210,18 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
         if plan is None:
             raise RuntimeError("socratic_tutor reached before hint_strategist populated hint_plan")
 
+        attempt_num = (
+            sum(1 for d in ctx.state.drafts if d.strategy_note != "safe_fallback_template") + 1
+        )
+        await _emit(
+            ctx,
+            "node_start",
+            {
+                "node": "socratic_tutor",
+                "label": "Drafting Socratic nudge" if attempt_num == 1 else f"Rewriting hint (attempt {attempt_num})",
+                "attempt": attempt_num,
+            },
+        )
         forbidden = merge_forbidden_terms(ci, ctx.state.diagnosis, plan)
         # ROLE ISOLATION: build_tutor_prompt never receives raw DiagnosisNote prose.
         prompt = build_tutor_prompt(
@@ -156,9 +235,14 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
         draft: TutorDraft = res.output.model_copy(
             update={"hint_level_used": ci.requested_hint_level}
         )
+        model_name = _served_model_name(res)
         ctx.state.drafts.append(draft)
-        attempt_num = sum(1 for d in ctx.state.drafts if d.strategy_note != "safe_fallback_template")
-        ctx.state.models_used[f"tutor_attempt_{attempt_num}"] = _served_model_name(res)
+        ctx.state.models_used[f"tutor_attempt_{attempt_num}"] = model_name
+        await _emit(
+            ctx,
+            "node_done",
+            {"node": "socratic_tutor", "model": model_name, "attempt": attempt_num},
+        )
         return draft
 
     @g.step(node_id="spoiler_guard", label="Agent 4: 2-Layer Spoiler Guard")
@@ -167,8 +251,8 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
     ) -> GuardRoute:
         ci = ctx.deps.council_input
         draft = ctx.inputs
+        await _emit(ctx, "node_start", {"node": "spoiler_guard", "label": "Checking for spoilers"})
 
-        # Clean A/B toggle for Phase 3.3 evaluation (same graph topology).
         if not ci.use_spoiler_guard:
             v = SpoilerVerdict(
                 decision="ALLOW",
@@ -177,6 +261,11 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
                 layer="none",
             )
             ctx.state.verdicts.append(v)
+            await _emit(
+                ctx,
+                "node_done",
+                {"node": "spoiler_guard", "decision": "ALLOW", "layer": "none", "severity": "none"},
+            )
             return AllowRoute(reason=v.reason)
 
         forbidden = merge_forbidden_terms(ci, ctx.state.diagnosis, ctx.state.hint_plan)
@@ -197,13 +286,35 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
         )
         if l1.decision == "BLOCK":
             ctx.state.verdicts.append(l1)
+            # Do NOT emit raw leaked_terms/reason over the live UI stream (anti-spoiler).
+            await _emit(
+                ctx,
+                "node_done",
+                {
+                    "node": "spoiler_guard",
+                    "decision": "BLOCK",
+                    "layer": "deterministic",
+                    "severity": l1.severity,
+                },
+            )
             return _route_block(ctx, ci, l1)
 
-        # Layer 2: semantic/paraphrase spoiler judge (Google primary, Groq safeguard bake-off/backup).
+        # Layer 2: semantic/paraphrase spoiler judge.
         l2 = await _run_layer2_judge(ctx, ci, draft, forbidden)
         combined = l2.model_copy(update={"layer": "both"})
         ctx.state.verdicts.append(combined)
 
+        await _emit(
+            ctx,
+            "node_done",
+            {
+                "node": "spoiler_guard",
+                "decision": combined.decision,
+                "layer": "both",
+                "severity": combined.severity,
+                "judge_model": combined.judge_model,
+            },
+        )
         if combined.decision == "ALLOW":
             ctx.state.latest_block_reason = ""
             return AllowRoute(reason=combined.reason)
@@ -224,6 +335,11 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
             )
         )
         ctx.state.models_used["safe_fallback"] = "deterministic_template"
+        await _emit(
+            ctx,
+            "node_done",
+            {"node": "safe_fallback", "label": "Used verified safe template"},
+        )
         return AllowRoute(reason=f"Used safe fallback after blocking: {ctx.inputs.reason}")
 
     @g.step(node_id="finalize", label="Finalize CouncilResult")
@@ -243,6 +359,17 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
             guard_decision = "ALLOW"
 
         elapsed_ms = round((time.perf_counter() - ctx.deps.start_perf) * 1000.0, 1)
+        await _emit(
+            ctx,
+            "node_done",
+            {
+                "node": "finalize",
+                "guard_decision": guard_decision,
+                "attempts_used": attempts_used,
+                "used_safe_fallback": ctx.state.used_safe_fallback,
+                "latency_ms": elapsed_ms,
+            },
+        )
         return CouncilResult(
             case_id=ci.case_id,
             student_message=final_msg,
@@ -323,7 +450,6 @@ async def _run_google_judge(
             err_tail = meta.get("error", "")
         else:
             err_tail = ""
-        # Fail closed on judge outage so spoilers are not silently released.
         return SpoilerVerdict(
             decision="BLOCK",
             severity="direct_fix_leak",
@@ -366,13 +492,19 @@ async def _run_layer2_judge(
             return gv
         return await _run_google_judge(ctx, ci, draft, forbidden)
 
-    # mode == "both": strict union (BLOCK if either judge flags a leak).
     g_res = await _run_google_judge(ctx, ci, draft, forbidden)
     q_res = await _run_groq_judge(ctx, ci, draft, forbidden)
     if q_res is None:
         return g_res
     if g_res.decision == "BLOCK" or q_res.decision == "BLOCK":
-        reasons = [r for r in (g_res.reason if g_res.decision == "BLOCK" else "", q_res.reason if q_res.decision == "BLOCK" else "") if r]
+        reasons = [
+            r
+            for r in (
+                g_res.reason if g_res.decision == "BLOCK" else "",
+                q_res.reason if q_res.decision == "BLOCK" else "",
+            )
+            if r
+        ]
         return SpoilerVerdict(
             decision="BLOCK",
             severity=g_res.severity if g_res.decision == "BLOCK" else q_res.severity,
@@ -400,13 +532,16 @@ async def run_council(
     ci: CouncilInput,
     *,
     agents: dict[str, Any] | None = None,
+    mode: CouncilMode = "deep",
+    cached_diagnosis: DiagnosisNote | None = None,
+    on_event: EventCallback | None = None,
     use_groq_prompt_guard: bool = False,
     judge_mode: JudgeMode = "google",
     use_groq_safeguard_backup: bool = False,
     groq_safeguard_fn: GroqSafeguardFn = evaluate_groq_safeguard_async,
 ) -> CouncilResult:
     """Execute one full turn of the 4-Agent Socratic Council graph."""
-    agent_map = agents if agents is not None else make_council_agents(retries=2)
+    agent_map = agents if agents is not None else make_council_agents(retries=2, mode=mode)
     state = CouncilState()
     deps = CouncilDeps(
         council_input=ci,
@@ -415,5 +550,7 @@ async def run_council(
         judge_mode=judge_mode,
         use_groq_safeguard_backup=use_groq_safeguard_backup,
         groq_safeguard_fn=groq_safeguard_fn,
+        cached_diagnosis=cached_diagnosis,
+        on_event=on_event,
     )
     return await COUNCIL_GRAPH.run(state=state, deps=deps, inputs=ci)
