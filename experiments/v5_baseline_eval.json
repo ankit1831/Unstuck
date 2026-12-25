@@ -1,0 +1,1074 @@
+{
+  "meta": {
+    "updated_at": "2026-12-26T01:53:34",
+    "include_cpp": false,
+    "v0_role": "fuzzer",
+    "completed": 37,
+    "total_targeted": 37
+  },
+  "rows": [
+    {
+      "id": "v1.0_bs_overflow_01",
+      "problem": "floor_sqrt",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 4521.8,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "runtime_or_compile_error",
+        "verified_bug": true,
+        "verify_tier": "live_sandbox",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "incomplete_syntax"
+        ],
+        "latency_ms": 0.2,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v1.1_py_mut_default_09",
+      "problem": "unique_positives",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 4093.9,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "logic_bug"
+        ],
+        "latency_ms": 3555.8,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v1.1_py_shallow_grid_10",
+      "problem": "mark_single_cell",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 781.1,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": true,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "logic_bug"
+        ],
+        "latency_ms": 1903.1,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v1.1_py_float_div_11",
+      "problem": "half_floor",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 5175.7,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": true,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "float_precision_loss"
+        ],
+        "latency_ms": 2641.8,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v1.1_py_mut_iter_12",
+      "problem": "remove_evens",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 1685.5,
+        "model_used": "openai/gpt-oss-120b",
+        "fallback_count": 1,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "logic_bug"
+        ],
+        "latency_ms": 10411.0,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v1.1_py_rstrip_trap_13",
+      "problem": "strip_py_suffix",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 5287.2,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": true,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "rstrip_set_trap"
+        ],
+        "latency_ms": 9329.5,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v1.1_py_correct_suffix_14",
+      "problem": "strip_py_suffix",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": false,
+        "latency_ms": 3005.8,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "cached_oracle",
+        "oracle_cache_hit": true,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 3147.9,
+        "calls": 0
+      }
+    },
+    {
+      "id": "v1.1_py_correct_grid_15",
+      "problem": "mark_single_cell",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": false,
+        "latency_ms": 5145.4,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "cached_oracle",
+        "oracle_cache_hit": true,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 6030.9,
+        "calls": 0
+      }
+    },
+    {
+      "id": "v1.1_py_correct_div_16",
+      "problem": "half_floor",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": false,
+        "latency_ms": 3571.6,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "cached_oracle",
+        "oracle_cache_hit": true,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 2411.2,
+        "calls": 0
+      }
+    },
+    {
+      "id": "v1.2_py_knapsack_reuse_07",
+      "problem": "knapsack_01",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 959.3,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": true,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "logic_bug"
+        ],
+        "latency_ms": 7086.9,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v1.2_py_dijkstra_stale_relax_08",
+      "problem": "shortest_path",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 5119.3,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": true,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "logic_bug"
+        ],
+        "latency_ms": 3197.6,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v1.2_py_anagram_sum_09",
+      "problem": "is_anagram",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 1766.0,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "logic_bug"
+        ],
+        "latency_ms": 9802.9,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v1.2_py_paren_balance_10",
+      "problem": "valid_brackets",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 1234.1,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": false,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "logic_bug"
+        ],
+        "latency_ms": 4941.7,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v1.2_py_correct_subarray_neg_11",
+      "problem": "longest_subarray_sum_le_k",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 3392.7,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 22859.0,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v1.2_py_correct_dijkstra_12",
+      "problem": "shortest_path",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 3163.7,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "cached_oracle",
+        "oracle_cache_hit": true,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 4718.9,
+        "calls": 0
+      }
+    },
+    {
+      "id": "v5_longest_unique_substring_correct",
+      "problem": "longest_unique_substring",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": false,
+        "latency_ms": 533.6,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 3380.2,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v5_longest_unique_substring_buggy",
+      "problem": "longest_unique_substring",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 971.7,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": false,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "cached_oracle",
+        "oracle_cache_hit": true,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "rstrip_set_trap"
+        ],
+        "latency_ms": 4389.2,
+        "calls": 0
+      }
+    },
+    {
+      "id": "v5_tree_max_depth_correct",
+      "problem": "tree_max_depth",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 1985.9,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 6942.1,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v5_tree_max_depth_buggy",
+      "problem": "tree_max_depth",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 4741.7,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": true,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "cached_oracle",
+        "oracle_cache_hit": true,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "logic_bug"
+        ],
+        "latency_ms": 3616.9,
+        "calls": 0
+      }
+    },
+    {
+      "id": "v5_topo_sort_possible_correct",
+      "problem": "topo_sort_possible",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 2194.5,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": false,
+        "error": "TimeoutError: ",
+        "latency_ms": 44998.3
+      }
+    },
+    {
+      "id": "v5_topo_sort_possible_buggy",
+      "problem": "topo_sort_possible",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 1155.5,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "cached_oracle",
+        "oracle_cache_hit": true,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "logic_bug"
+        ],
+        "latency_ms": 3798.9,
+        "calls": 0
+      }
+    },
+    {
+      "id": "v5_min_window_subarray_ge_correct",
+      "problem": "min_window_subarray_ge",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 12655.3,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 30096.5,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v5_min_window_subarray_ge_buggy",
+      "problem": "min_window_subarray_ge",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 1016.1,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "cached_oracle",
+        "oracle_cache_hit": true,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "logic_bug"
+        ],
+        "latency_ms": 3399.5,
+        "calls": 0
+      }
+    },
+    {
+      "id": "v5_house_robber_correct",
+      "problem": "house_robber",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 2578.7,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 5897.2,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v5_house_robber_buggy",
+      "problem": "house_robber",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 1107.1,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": false,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "cached_oracle",
+        "oracle_cache_hit": true,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "logic_bug"
+        ],
+        "latency_ms": 4760.1,
+        "calls": 0
+      }
+    },
+    {
+      "id": "v5_climb_stairs_ways_correct",
+      "problem": "climb_stairs_ways",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": false,
+        "latency_ms": 943.0,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 2650.5,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v5_climb_stairs_ways_buggy",
+      "problem": "climb_stairs_ways",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 4275.9,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": true,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "cached_oracle",
+        "oracle_cache_hit": true,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "logic_bug"
+        ],
+        "latency_ms": 5556.0,
+        "calls": 0
+      }
+    },
+    {
+      "id": "v5_count_connected_components_correct",
+      "problem": "count_connected_components",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": false,
+        "latency_ms": 4408.4,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 6787.9,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v5_count_connected_components_buggy",
+      "problem": "count_connected_components",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 1332.5,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": false,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "cached_oracle",
+        "oracle_cache_hit": true,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 5892.1,
+        "calls": 0
+      }
+    },
+    {
+      "id": "v5_unicode_palindrome_correct",
+      "problem": "unicode_palindrome",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 8050.5,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 5306.2,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v5_unicode_palindrome_buggy",
+      "problem": "unicode_palindrome",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 2772.4,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": true,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "cached_oracle",
+        "oracle_cache_hit": true,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "rstrip_set_trap"
+        ],
+        "latency_ms": 4287.0,
+        "calls": 0
+      }
+    },
+    {
+      "id": "v5_bsearch_first_ge_correct",
+      "problem": "bsearch_first_ge",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": false,
+        "latency_ms": 564.7,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 5093.4,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v5_bsearch_first_ge_buggy",
+      "problem": "bsearch_first_ge",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 2719.7,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": true,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "cached_oracle",
+        "oracle_cache_hit": true,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "logic_bug"
+        ],
+        "latency_ms": 7082.3,
+        "calls": 0
+      }
+    },
+    {
+      "id": "v5_ship_capacity_bsearch_correct",
+      "problem": "ship_capacity_bsearch",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": false,
+        "error": "TimeoutError: ",
+        "latency_ms": 30071.5,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 3890.0,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v5_ship_capacity_bsearch_buggy",
+      "problem": "ship_capacity_bsearch",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": false,
+        "error": "TimeoutError: ",
+        "latency_ms": 30006.8,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "cached_oracle",
+        "oracle_cache_hit": true,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "logic_bug"
+        ],
+        "latency_ms": 3079.7,
+        "calls": 0
+      }
+    },
+    {
+      "id": "v5_find_any_peak_multi_correct",
+      "problem": "find_any_peak_multi",
+      "language": "python",
+      "label": "correct",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": false,
+        "latency_ms": 869.7,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": null,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "passed",
+        "verified_bug": false,
+        "verify_tier": "parallel_live",
+        "oracle_cache_hit": false,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [],
+        "latency_ms": 42379.6,
+        "calls": 2
+      }
+    },
+    {
+      "id": "v5_find_any_peak_multi_buggy",
+      "problem": "find_any_peak_multi",
+      "language": "python",
+      "label": "buggy",
+      "exec_backend": "local_python",
+      "v0": {
+        "ok": true,
+        "has_bug": true,
+        "latency_ms": 2219.2,
+        "model_used": "gemini-3.5-flash-lite",
+        "fallback_count": 0,
+        "expected_mismatch_vs_code": true,
+        "calls": 1
+      },
+      "p4": {
+        "ok": true,
+        "verdict": "wrong_answer",
+        "verified_bug": true,
+        "verify_tier": "cached_oracle",
+        "oracle_cache_hit": true,
+        "oracle_model": "",
+        "fuzzer_model": "",
+        "fault_tags": [
+          "logic_bug"
+        ],
+        "latency_ms": 2600.1,
+        "calls": 0
+      }
+    }
+  ]
+}

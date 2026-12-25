@@ -27,6 +27,6 @@ ruff
 fasta2a[pydantic-ai]>=2.1,<3
 
 fastapi
-unvicorn
+uvicorn
 pillow
-multipart
+python-multipart>=0.0.35

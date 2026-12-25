@@ -38,7 +38,8 @@
 | **3.4** | 2026-12-25 | Done | `fasta2a 2.1.1` A2A HTTP server wrapping the 4-agent Council + Agent Card + live round-trip | Offline (`n=48`) + live HTTP (`c02`) | `48/48` pytest (after lifespan fix); live `completed`, `guard=ALLOW`, Layer 1 `ALLOW` | Card `3.1 s`; Council `94.0 s` / total `100.5 s` |
 
 
-
+| Phase 4 | 2026-12-25 | Done | Web UI (/ + /app), FastAPI v4.5, OCR, LeetCode adapter, 3-tier speed, 9-lang auto-detect, UX polish | 83/85 pytest (2 g++ skips); OCR n=8 (36 fields); Council n=12 | 36/36 OCR; 0/12 spoiler leaks vs 11/12 naive | 10.73s offline suite (live p50/p95 pending P5) |
+| Phase 5 | 2026-12-26 | Done | Gateway (`services/gateway/`), SQLite exact cache, `v5_0_golden` (68 cases / 40 probs), `gemini-embedding-2` sweep, chaos failover | Python eval (n=37) | P4: 20/21 catch, 0/15 rej (v0: 7/15 rej) | P4: 4739.5 / 24668.4 ms |
 
 
 
@@ -813,29 +814,41 @@ Saved -> D:\vit study\Machine Learning\GEN AI Model\Unstuck\experiments\v2_2_mut
 - **CSV ledger note:** No new row appended to `experiments/metrics_ledger.csv` because Phase `3.4` is an integration round-trip rather than a benchmark sweep. Also corrected Phase `3.3` Arm B `cloud_calls_per_session` from `2.42` to `2.50` (`30/12` calls) and confirmed Arm 0 `c01` was not truncated at 600 chars (`len=436`, `removesuffix_idx=386`).
 - **Interview soundbite:** Completed both protocol boundaries in one ₹0 repo—MCP (`stdio`, Phase `2.5`) for Agent→Tool verification and FastA2A (`HTTP`, Phase `3.4`) for Agent→Agent tutoring—with private diagnosis stripping at the gateway boundary and verified live end-to-end round-trip delivery.
 
-
-## Phase 4 — Web Workspace, LeetCode Support, Speed & UX Polish (Complete — 2026-12-25)
-
-### Delivered
-- **Split UI (`web/`):** Scrollable landing page at `/` (`index.html`, `landing.css`) and 2-pane Socratic workspace at `/app` (`app.html`, `app.css`, `app.js`), sharing dual-theme `tokens.css` (zero React/Node).
-- **FastAPI Hub (`services/api/app.py`, v4.5.0):** Native SSE streaming (`/api/session/stream`), standalone `Run Tests` (`/api/verify`, 0 Council LLM calls), `/api/detect-language`, `/api/infer-problem`, `/api/ocr`, `/api/session/{id}/verification` polling, and gated `/api/session/{id}/postmortem`.
-- **Code-Shape & LeetCode Adapter (`services/verification/leetcode_adapter.py`):** Auto-detects `stdio`, LeetCode `class Solution`, standalone functions (Python + C++), stateful design classes, bare snippets, incomplete drafts, Unicode operator typos (`≤`/`≥`/`≠`/`−`), and reserved C++ keyword function names (e.g., `do`). Auto-wraps JSON-line drivers and injects missing C++ headers in sandbox copies while keeping the original code for the Tutor.
-- **3-Tier Fast Verification & Deploy-Safe Execution:**
-  - `services/sandbox/executor.py`: `UNSTUCK_EXEC_BACKEND=auto|local|remote` (local Python subprocess with stripped env in dev; OnlineCompiler.io in prod or when `g++` is absent).
-  - `services/verification/seed_oracles.py`: 13 curated classic LeetCode oracles (with multi-answer equivalence checks for `twoSum` and `longestPalindrome`).
-  - `services/verification/fast_runner.py`: `seed_bank` → `cached_oracle` → `parallel_live` (concurrent blind Oracle + Fuzzer prefetch).
-  - `services/verification/pipeline.py`: Moved hot-path Oracle/Fuzzer off `gemini-helium` to `groq:openai/gpt-oss-120b` and `google:gemini-3.5-flash-lite`.
-  - Non-blocking L1 background verification with `asyncio.current_task()` identity guards and `asyncio.shield()` await on jump to L2+.
-- **Language Auto-Detection (`services/verification/lang_detect.py`):** Stdlib-only weighted detector across 9 registered languages (`python`, `cpp` runnable; `java`, `javascript`, `typescript`, `c`, `go`, `rust`, `sql` tutor-only) with `Auto-detect` default and mismatch switch banner.
-- **Submission Fingerprint & UX Polish:** SHA-1 `(language, code, statement)` fingerprint invalidating stale verdicts on `lang_changed`/`stmt_changed` while preserving chat history; `Simple` (2–3 sentences, 1 easy question) vs `Standard` tutor tone; relaxed Judge rules for non-algorithmic blockers; Turn-1-only `missing_problem_statement` nagging; debounced entry-method rename detection; `font-variant-ligatures: none;` on editor/test/code blocks.
-
-### Verification
-- `node --check web/app.js`: exit `0` (zero syntax errors; zero missing HTML/JS IDs).
-- Offline `pytest -v`: **83 passed, 2 skipped in 10.73s** (`g++` not installed locally — `test_wrapped_cpp_additive_number_compiles_and_executes_locally` and `test_execute_code_local_cpp_when_available` skipped).
-- Earlier Phase 4 baseline checks recorded in this phase: `36/36` synthetic OCR field accuracy across 8 dark/light Pillow PNGs; `0/12` observed spoiler leaks vs `11/12` naive baseline (`n=12`, `100%` Socratic question rate).
+## Phase 4 — Web Workspace, LeetCode Support, Speed Tiers & Auto-Detect
+- **Date:** 2026-12-25 | **Status:** Done
+- **What we built / changed:**
+  - `web/` (`tokens.css`, `index.html`, `landing.css`, `app.html`, `app.css`, `app.js`): zero-build dual-theme landing page (`/`) and 2-pane Socratic workspace (`/app`) with Test Case dock, L1 lock shield, `Run Tests` button, `New problem` vs `New thread`, OCR upload/paste, `Auto-detect` language selector + mismatch switch banner, `Simple` / `Standard` tone toggle, and `font-variant-ligatures: none;`.
+  - `services/api/app.py` (v4.5.0): SSE streaming (`/api/session/stream`), `/api/verify`, `/api/detect-language`, `/api/infer-problem`, `/api/ocr`, `/api/session/{id}/verification` polling, gated `/api/session/{id}/postmortem`, SHA-1 `(language, code, statement)` fingerprint, and `lang_changed`/`stmt_changed` invalidation preserving chat history.
+  - `services/verification/leetcode_adapter.py`: local pre-checks (unbalanced braces, trailing commas, Unicode `≤`/`≥`/`≠`/`−`, reserved C++ keywords like `do`), auto-wrapping for LeetCode `class Solution` and standalone Python/C++ functions, missing C++ header injection, and `bare_snippet` / `leetcode_design` tutor-only routing.
+  - `services/sandbox/executor.py`, `services/verification/seed_oracles.py`, `services/verification/fast_runner.py`, `services/verification/pipeline.py`: deploy-safe `UNSTUCK_EXEC_BACKEND=auto|local|remote`, 13 curated classic LeetCode seed oracles (with multi-answer `equiv_fn` for `twoSum` and `longestPalindrome`), parallel blind-Oracle + Fuzzer prefetch on `groq:openai/gpt-oss-120b` and `google:gemini-3.5-flash-lite`, and non-blocking L1 background verification.
+  - `services/verification/lang_detect.py`: stdlib weighted detector across 9 registered languages (`python`, `cpp` runnable; 7 tutor-only).
+  - `services/council/{schemas,agents}.py`: widened `language: str`, added `tutor_tone="simple"` (2–3 short sentences, 1 concrete question), relaxed Judge rules on non-algorithmic blockers, and Turn-1-only `missing_problem_statement` nagging.
+  - Tests: `test_phase4_{api,code_shapes,council_modes,lang_and_ux,leetcode_adapter,polish,problem_sync,speed_upgrade}.py`.
+- **Concepts to revise:** Server-Sent Events (SSE) with `asyncio.Queue` keepalives + `asyncio.shield()`/`current_task()` guards for background verification; SHA-1 submission fingerprinting to prevent stale verdicts across edits/language switches; AST vs. regex function-signature extraction and JSON-line driver wrapping; CSS font ligatures (`calt`/`liga`) hiding real ASCII operators.
+- **Why this choice (trade-off):** Built a zero-build custom `<textarea>` workspace + `OnlineCompiler.io` remote backend instead of React/Monaco or running Piston inside local/Render Free RAM, and used a stdlib language detector instead of Pygments/Magika to stay lightweight and avoid extra dependencies. Deferred Ace Editor, Pyodide, CrossHair/Z3, and Bifrost/Phoenix wiring to the bridge step and later phases.
+- **Commands & gotchas:**
+  - `node --check web\app.js` (exit `0`; `81` static JS IDs checked against `83` HTML IDs, `0` missing).
+  - `set "LOGFIRE_IGNORE_NO_CONFIG=1" && .venv\Scripts\python.exe -m pytest -v` → `83 passed, 2 skipped in 10.73s` (`g++` absent locally).
+  - Gotchas hit & fixed: `gemini-helium` in `pipeline.py` hot path caused 45s timeouts; copying C++ code over a preset kept stale Problem statements; `Python -> C++` switch reused stale `SyntaxError`; Cascadia/JetBrains Mono ligatures rendered ASCII `<=`/`!=` as `≤`/`≠`; mid-typing `d`→`do` wiped problem context.
+- **Metrics snapshot:** `83 passed, 2 skipped` offline; `36/36` synthetic OCR field accuracy (8 Pillow PNGs); `0/12` observed spoiler leaks vs `11/12` naive baseline (`n=12`). Latency/mutation/false-rejection ablations pending Jupyter notebooks (see `experiments/metrics_ledger.csv`).
+- **Interview soundbite:** Built a zero-build FastAPI + vanilla JS Socratic tutor supporting raw `stdio`, standalone functions, and LeetCode `class Solution` snippets via a 3-tier verification pipeline (`seed_bank` → cached oracle → parallel blind-oracle/fuzzer prefetch) with SHA-1 submission fingerprinting, 9-language auto-detection, and non-blocking Level 1 SSE tutoring.
 
 
-
+## Phase 5 — Gateway Routing, Exact Cache, Golden Benchmark v5.0 & Baseline Ablation
+- **Date:** 2026-12-26 | **Status:** Done
+- **Decisions locked (framework/model/tool):** Kept Pydantic ecosystem (`services/gateway/` with `UNSTUCK_GATEWAY_MODE=direct|gateway` seam for Pydantic AI Gateway BYOK, no OpenRouter); Logfire tracing; SQLite exact cache (`experiments/gateway_cache.db`) with `tutor_chat` blocked; `gemini-embedding-2` + deterministic constraint guard for cache-sweep analysis only (exact-only stays default in app).
+- **What we built / changed:**
+  - Repo hygiene: fixed `requirements.txt` (`uvicorn`, `python-multipart>=0.0.35`), added `experiments/gateway_cache.db` to `.gitignore`, aligned `Phase 4` summary row to 7 columns.
+  - `services/gateway/` (`__init__.py`, `config.py`, `router.py`, `cache.py`): centralized `ROLE_ROUTING_TABLE`, added `create_routed_agent()`, `gateway_span()`, `SessionCallBudget`, and `GatewayCache` (blocks `tutor_chat`, preserves `<` vs `<=`). Wired `services/council/agents.py`, `services/verification/pipeline.py`, `services/vision/ocr.py`, and `services/api/app.py` (`/health` status + per-session call tracking).
+  - `scripts/build_v5_0_golden.py` & `benchmarks/v5_0_golden/`: consolidated `v1.0`/`v1.1`/`v1.2` + 15 new problems (`68` cases / `40` unique problems), `30` cache pairs (`15` pos / `15` neg), and `25` safety rows (`20` attacks / `5` benign).
+  - `scripts/eval_phase5_suite.py`: resumable `baseline`, `cache-sweep`, and `chaos` failover runner + `tests/test_phase5_gateway.py` and `tests/test_phase5_benchmark.py`.
+- **Concepts to revise:** Hybrid semantic + deterministic constraint guards vs pure embedding cosine similarity; tail latency (`p95`) vs false-rejection trade-offs; `ModelFallback` failover and per-session call budgets.
+- **Why this choice (trade-off):** Skipped running a separate Bifrost container to keep Render Free / Windows deploys simple; kept semantic caching out of live routing after `cp_neg_11` (`0.9675` cosine) proved pure embeddings collide on CP boundaries.
+- **Commands & gotchas:**
+  - `set "LOGFIRE_IGNORE_NO_CONFIG=1" && .venv\Scripts\python.exe -m pytest tests\test_phase5_benchmark.py tests\test_phase5_gateway.py -v` (`10 passed`).
+  - `.venv\Scripts\python.exe scripts\eval_phase5_suite.py cache-sweep` / `chaos` / `baseline --limit 12 --resume` (clear `LOGFIRE_IGNORE_NO_CONFIG` in CMD so Logfire stays enabled; note `res.usage` property deprecation warning in the eval script).
+- **Metrics snapshot:** Baseline Python (`n=37`): `V0` `20/20` catch, `7/15` (`46.7%`) false rejections, `p50=2578.7ms`, `p95=6116.2ms`, `2` timeouts; `P4` `20/21` (`95.2%`) catch, `0/15` (`0.0%`) false rejections, `p50=4739.5ms`, `p95=24668.4ms`, `1` timeout (`v5_topo_sort_possible_correct`), `1` weak-fuzz miss (`v5_count_connected_components_buggy`). Cache sweep: `0/15` guard FP at `0.85` (`0.533` recall). Chaos: Groq key failure fell back to `gemini-3.5-flash-lite` in `6279.5ms`.
+- **Interview soundbite:** Centralized model routing, budget caps, and exact SQLite caching behind a gateway seam, then proved on a 37-case Python benchmark that single-prompt LLMs falsely rejected `46.7%` of valid solutions vs `0%` for sandboxed verification—and that pure semantic caching collides on `<`/`<=` boundaries without deterministic constraint guards.
 
 
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from typing import Any, Literal
-
+from services.gateway import ROLE_ROUTING_TABLE, create_routed_agent
 from pydantic_ai import Agent
 from pydantic_ai.capabilities import ModelFallback
 
@@ -18,7 +18,7 @@ from services.council.schemas import (
 )
 
 CouncilMode = Literal["fast", "deep"]
-
+'''
 # Deep mode lineup (strongest reasoning first; Google-first free tier).
 DIAGNOSTICIAN_MODEL = "google:gemini-helium"
 DIAGNOSTICIAN_FALLBACKS = (
@@ -73,7 +73,27 @@ JUDGE_FALLBACKS = (
     "google:gemini-3.6-flash",
     "google:gemini-3.8-flash",
 )
+'''
+DIAGNOSTICIAN_MODEL = ROLE_ROUTING_TABLE["diagnostician_deep"].primary
+DIAGNOSTICIAN_FALLBACKS = ROLE_ROUTING_TABLE["diagnostician_deep"].fallbacks
 
+STRATEGIST_MODEL = ROLE_ROUTING_TABLE["strategist_deep"].primary
+STRATEGIST_FALLBACKS = ROLE_ROUTING_TABLE["strategist_deep"].fallbacks
+
+DIAGNOSTICIAN_FAST_MODEL = ROLE_ROUTING_TABLE["diagnostician_fast"].primary
+DIAGNOSTICIAN_FAST_FALLBACKS = ROLE_ROUTING_TABLE["diagnostician_fast"].fallbacks
+
+STRATEGIST_FAST_MODEL = ROLE_ROUTING_TABLE["strategist_fast"].primary
+STRATEGIST_FAST_FALLBACKS = ROLE_ROUTING_TABLE["strategist_fast"].fallbacks
+
+TUTOR_FAST_MODEL = ROLE_ROUTING_TABLE["tutor_fast"].primary
+TUTOR_FAST_FALLBACKS = ROLE_ROUTING_TABLE["tutor_fast"].fallbacks
+
+TUTOR_MODEL = ROLE_ROUTING_TABLE["tutor_deep"].primary
+TUTOR_FALLBACKS = ROLE_ROUTING_TABLE["tutor_deep"].fallbacks
+
+JUDGE_MODEL = ROLE_ROUTING_TABLE["judge"].primary
+JUDGE_FALLBACKS = ROLE_ROUTING_TABLE["judge"].fallbacks
 _CONFUSION_RE = re.compile(
     r"\b(?:i\s+don'?t\s+know|dont\s+know|idk|no\s+idea|not\s+sure|confused|"
     r"what\s+(?:does|is)|explain|how\s+does|unaware|clueless|lost|stuck|"
@@ -168,46 +188,37 @@ def make_council_agents(
     retries: int = 2,
     mode: CouncilMode = "deep",
 ) -> dict[str, Agent[Any, Any]]:
-    """Build the 4 role-isolated Pydantic AI agents in Fast (Groq-first) or Deep (Gemini Helium) mode."""
     if mode == "fast":
-        diag_model, diag_fb = DIAGNOSTICIAN_FAST_MODEL, DIAGNOSTICIAN_FAST_FALLBACKS
-        strat_model, strat_fb = STRATEGIST_FAST_MODEL, STRATEGIST_FAST_FALLBACKS
-        tutor_model, tutor_fb = TUTOR_FAST_MODEL, TUTOR_FAST_FALLBACKS
+        diag_role, strat_role, tutor_role = "diagnostician_fast", "strategist_fast", "tutor_fast"
     elif mode == "deep":
-        diag_model, diag_fb = DIAGNOSTICIAN_MODEL, DIAGNOSTICIAN_FALLBACKS
-        strat_model, strat_fb = STRATEGIST_MODEL, STRATEGIST_FALLBACKS
-        tutor_model, tutor_fb = TUTOR_MODEL, TUTOR_FALLBACKS
+        diag_role, strat_role, tutor_role = "diagnostician_deep", "strategist_deep", "tutor_deep"
     else:
         raise ValueError(f"Unsupported council mode {mode!r}; expected 'fast' or 'deep'")
 
     return {
-        "diagnostician": Agent(
-            diag_model,
+        "diagnostician": create_routed_agent(
+            diag_role,
             output_type=DiagnosisNote,
             instructions=DIAGNOSTICIAN_INSTRUCTIONS,
             retries=retries,
-            capabilities=[ModelFallback(*diag_fb)],
         ),
-        "strategist": Agent(
-            strat_model,
+        "strategist": create_routed_agent(
+            strat_role,
             output_type=HintPlan,
             instructions=STRATEGIST_INSTRUCTIONS,
             retries=retries,
-            capabilities=[ModelFallback(*strat_fb)],
         ),
-        "tutor": Agent(
-            tutor_model,
+        "tutor": create_routed_agent(
+            tutor_role,
             output_type=TutorDraft,
             instructions=TUTOR_INSTRUCTIONS,
             retries=retries,
-            capabilities=[ModelFallback(*tutor_fb)],
         ),
-        "judge": Agent(
-            JUDGE_MODEL,
+        "judge": create_routed_agent(
+            "judge",
             output_type=SpoilerVerdict,
             instructions=JUDGE_INSTRUCTIONS,
             retries=retries,
-            capabilities=[ModelFallback(*JUDGE_FALLBACKS)],
         ),
     }
 

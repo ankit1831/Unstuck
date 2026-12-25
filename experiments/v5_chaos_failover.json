@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "output": "Two Sum",
+  "latency_ms": 6279.5,
+  "served_by_model": "gemini-3.5-flash-lite",
+  "failed_models": [
+    "openai/gpt-oss-120b"
+  ],
+  "fallback_count": 1,
+  "failover_triggered": true
+}

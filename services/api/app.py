@@ -17,7 +17,13 @@ from typing import Any, Awaitable, Callable, Literal
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-
+from services.gateway import (
+    SessionCallBudget,
+    create_routed_agent,
+    gateway_span,
+    get_default_cache,
+    get_gateway_status,
+)
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -170,6 +176,7 @@ class SessionRecord:
     pending_verify_task: asyncio.Task[None] | None = None
     verify_source: str = "none"
     fingerprint: str = ""
+    call_budget: SessionCallBudget = field(default_factory=SessionCallBudget)
 
 
 class SessionStore:
@@ -212,38 +219,57 @@ _INFER_INSTRUCTIONS = (
 )
 
 
+_GENERIC_METHOD_NAMES = frozenset(
+    {"solve", "calc", "foo", "bar", "main", "helper", "dfs", "bfs", "run", "func", "fn"}
+)
+
+
 def _make_infer_agent() -> Agent[Any, InferredProblem]:
-    return Agent(
-        "groq:openai/gpt-oss-120b",
+    return create_routed_agent(
+        "infer_problem",
         output_type=InferredProblem,
         instructions=_INFER_INSTRUCTIONS,
         retries=1,
-        capabilities=[ModelFallback("google:gemini-3.5-flash-lite", "google:gemini-3.6-flash")],
     )
 
 
-async def default_infer_problem(
-    language: str,
-    code: str,
-    method_name: str,
-) -> dict[str, Any]:
+async def default_infer_problem(language: str, code: str, method_name: str) -> dict[str, Any]:
+    clean_method = method_name.strip()
+    cacheable = clean_method.lower() not in _GENERIC_METHOD_NAMES
+    cache_key = f"{language}::{clean_method}"
+    cache = get_default_cache()
+    if cacheable:
+        hit = cache.get("infer_problem", cache_key)
+        if hit is not None:
+            with gateway_span(
+                "unstuck.gateway.infer_problem",
+                role="infer_problem",
+                cache_hit=True,
+                language=language,
+            ):
+                return hit
+
     agent = _make_infer_agent()
-    prompt = (
-        f"Language: {language}\n"
-        f"Entry method: {method_name}\n"
-        f"Code:\n{code[:4000]}\n"
-    )
-    res = await asyncio.wait_for(agent.run(prompt), timeout=INFER_TIMEOUT_S)
+    prompt = f"Language: {language}\nEntry method: {clean_method}\nCode:\n{code[:4000]}\n"
+    with gateway_span(
+        "unstuck.gateway.infer_problem",
+        role="infer_problem",
+        cache_hit=False,
+        language=language,
+    ):
+        res = await asyncio.wait_for(agent.run(prompt), timeout=INFER_TIMEOUT_S)
     out: InferredProblem = res.output
-    slug = re.sub(r"[^a-z0-9]+", "_", (out.problem_id or out.title or method_name).lower()).strip("_")[:48]
-    return {
+    slug = re.sub(r"[^a-z0-9]+", "_", (out.problem_id or out.title or clean_method).lower()).strip("_")[:48]
+    payload = {
         "confident": bool(out.confident and out.statement.strip()),
-        "problem_id": slug or f"lc_{method_name.lower()}",
-        "title": out.title.strip() or method_name,
+        "problem_id": slug or f"lc_{clean_method.lower()}",
+        "title": out.title.strip() or clean_method,
         "statement": out.statement.strip(),
     }
-
-
+    if cacheable and payload["confident"]:
+        model_used = str(getattr(getattr(res, "response", None), "model_name", "") or "")
+        cache.set("infer_problem", cache_key, payload, model_used=model_used)
+    return payload
 def _norm_code(text: str) -> str:
     return (text or "").replace("\r\n", "\n").replace("\r", "\n").strip()
 
@@ -437,6 +463,7 @@ def create_app(
             "ui_ready": has_app or has_index,
             "landing_ready": has_index,
             "app_ready": has_app or has_index,
+            "gateway": get_gateway_status()
         }
 
     @app.get("/api/presets")
@@ -695,6 +722,18 @@ def create_app(
                         "history_turns": len(prior_history),
                     },
                 )
+                if council_fn is None and rec.call_budget.remaining_calls <= 0:
+                    await _push(
+                        "error",
+                        {
+                            "message": (
+                                f"Session LLM call limit reached ({rec.call_budget.calls_used}/"
+                                f"{rec.call_budget.max_calls}). Start a new problem/thread to continue."
+                            ),
+                            "session_id": rec.session_id,
+                        },
+                    )
+                    return
 
                 # Step 0 (only when Problem tab is blank & code is a complete runnable class Solution):
                 # infer standard LeetCode problem statement once without web search.
@@ -1053,7 +1092,17 @@ def create_app(
                 if council_fn is None:
                     kwargs["agents"] = _get_council_agents(req.mode)
 
-                council_res = await council_impl(ci, **kwargs)
+                with gateway_span(
+                    "unstuck.council",
+                    session_id=rec.session_id,
+                    mode=req.mode,
+                    hint_level=req.requested_hint_level,
+                    verify_tier=verify_source,
+                    language=effective_lang,
+                ):
+                    council_res = await council_impl(ci, **kwargs)
+                if council_fn is None:
+                    rec.call_budget.record(calls=max(1, council_res.attempts_used + 2))
                 if council_res.diagnosis_private is not None:
                     rec.diagnosis_private = council_res.diagnosis_private
                 rec.max_hint_level_seen = max(rec.max_hint_level_seen, req.requested_hint_level)
@@ -1114,6 +1163,7 @@ def create_app(
                         "counterexample_locked": ce_locked,
                         "hint": public_hint,
                         "max_hint_level_seen": rec.max_hint_level_seen,
+                        "llm_calls_used": rec.call_budget.calls_used
                     },
                 )
             except Exception as exc:

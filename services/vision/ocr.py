@@ -4,11 +4,10 @@ import io
 import re
 import time
 from typing import Any, Literal
-
+from services.gateway import ROLE_ROUTING_TABLE, create_routed_agent, gateway_span
 from PIL import Image, ImageOps
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, BinaryContent
-from pydantic_ai.capabilities import ModelFallback
 
 OCRKind = Literal["code", "problem"]
 
@@ -20,13 +19,16 @@ FORMAT_TO_MEDIA_TYPE: dict[str, str] = {
     "JPEG": "image/jpeg",
     "WEBP": "image/webp",
 }
-
+'''
 OCR_PRIMARY_MODEL = "google:gemini-3.5-flash-lite"
 OCR_FALLBACKS = (
     "google:gemini-3.6-flash",
     "google:gemini-3.8-flash",
     "google:gemini-helium",
 )
+'''
+OCR_PRIMARY_MODEL = ROLE_ROUTING_TABLE["ocr"].primary
+OCR_FALLBACK_MODELS = list(ROLE_ROUTING_TABLE["ocr"].fallbacks)
 
 CODE_OCR_INSTRUCTIONS = (
     "You are a literal code OCR transcriber for a competitive programming debugger.\n"
@@ -153,19 +155,17 @@ def preprocess_image(image_bytes: bytes) -> tuple[bytes, str, int, int, list[str
 def make_ocr_agents(retries: int = 2) -> dict[str, Agent[Any, Any]]:
     """Build Gemini Vision extraction agents (no deprecated Gemini 3 sampling knobs)."""
     return {
-        "code": Agent(
-            OCR_PRIMARY_MODEL,
+        "code": create_routed_agent(
+            "ocr",
             output_type=CodeExtraction,
             instructions=CODE_OCR_INSTRUCTIONS,
             retries=retries,
-            capabilities=[ModelFallback(*OCR_FALLBACKS)],
         ),
-        "problem": Agent(
-            OCR_PRIMARY_MODEL,
+        "problem": create_routed_agent(
+            "ocr",
             output_type=ProblemExtraction,
             instructions=PROBLEM_OCR_INSTRUCTIONS,
             retries=retries,
-            capabilities=[ModelFallback(*OCR_FALLBACKS)],
         ),
     }
 
@@ -195,9 +195,10 @@ async def extract_from_image(
         if kind == "code"
         else "Extract the structured competitive programming problem statement and visible samples from this screenshot."
     )
-    res = await agent_map[kind].run(
-        [prompt_text, BinaryContent(data=processed, media_type=media_type)]
-    )
+    with gateway_span("unstuck.gateway.ocr", role="ocr", kind=kind):
+        res = await agent_map[kind].run(
+            [prompt_text, BinaryContent(data=processed, media_type=media_type)]
+        )
     latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
     model_used = _served_model_name(res)
 

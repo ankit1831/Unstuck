@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from pydantic_ai import Agent
 from pydantic_ai.capabilities import ModelFallback
 from pydantic_ai.exceptions import ToolRetriesExceeded
-
+from services.gateway import ROLE_ROUTING_TABLE, create_routed_agent, extract_fallback_meta, gateway_span
 from services.sandbox.onlinecompiler import classify_result, run_code_with_retry
 from services.verification.harnesses import (
     FUZZER_HARNESS,
@@ -21,7 +21,7 @@ from services.verification.harnesses import (
     safe_parse_json_line,
     strip_md_fences,
 )
-
+'''
 ORACLE_PRIMARY_MODEL = "groq:openai/gpt-oss-120b"
 ORACLE_FALLBACK_MODELS: list[str] = [
     "google:gemini-3.5-flash-lite",
@@ -39,7 +39,12 @@ FAST_FALLBACK_MODELS: list[str] = [
     "groq:openai/gpt-oss-20b",
     "groq:qwen/qwen3.8-27b",
 ]
+'''
+ORACLE_PRIMARY_MODEL = ROLE_ROUTING_TABLE["oracle"].primary
+ORACLE_FALLBACK_MODELS: list[str] = list(ROLE_ROUTING_TABLE["oracle"].fallbacks)
 
+FAST_PRIMARY_MODEL = ROLE_ROUTING_TABLE["fuzzer"].primary
+FAST_FALLBACK_MODELS: list[str] = list(ROLE_ROUTING_TABLE["fuzzer"].fallbacks)
 
 class OracleModule(BaseModel):
     python_code: str = Field(
@@ -99,50 +104,34 @@ class OracleStore:
 
 def make_oracle_chain(retries: int = 2) -> list[Agent]:
     return [
-        Agent(
-            ORACLE_PRIMARY_MODEL,
+        create_routed_agent(
+            "oracle",
             output_type=OracleModule,
             instructions=ORACLE_INSTRUCTIONS,
             retries=retries,
-            capabilities=[ModelFallback(*ORACLE_FALLBACK_MODELS)],
         ),
-        Agent(
-            "google:gemini-3.5-flash-lite",
+        create_routed_agent(
+            "oracle_secondary",
             output_type=OracleModule,
             instructions=ORACLE_INSTRUCTIONS,
             retries=retries,
-            capabilities=[
-                ModelFallback(
-                    "groq:openai/gpt-oss-120b",
-                    "google:gemini-3.6-flash",
-                    "google:gemini-helium",
-                )
-            ],
         ),
     ]
 
 
 def make_fuzzer_chain(retries: int = 2) -> list[Agent]:
     return [
-        Agent(
-            FAST_PRIMARY_MODEL,
+        create_routed_agent(
+            "fuzzer",
             output_type=FuzzerModule,
             instructions=FUZZER_INSTRUCTIONS,
             retries=retries,
-            capabilities=[ModelFallback(*FAST_FALLBACK_MODELS)],
         ),
-        Agent(
-            "groq:openai/gpt-oss-120b",
+        create_routed_agent(
+            "fuzzer_secondary",
             output_type=FuzzerModule,
             instructions=FUZZER_INSTRUCTIONS,
             retries=retries,
-            capabilities=[
-                ModelFallback(
-                    "google:gemini-3.5-flash-lite",
-                    "google:gemini-3.6-flash",
-                    "groq:openai/gpt-oss-20b",
-                )
-            ],
         ),
     ]
 
@@ -168,7 +157,8 @@ async def get_or_create_oracle(
                 "Return valid Python defining top-level `validate(raw)` and `solve(raw)`."
             )
         try:
-            res = await agent.run(prompt)
+            with gateway_span("unstuck.gateway.oracle", role="oracle", attempt=attempt_idx, problem=problem):
+                res = await agent.run(prompt)
         except ToolRetriesExceeded as exc:
             last_err = f"ToolRetriesExceeded: {exc}"
             errors.append(f"attempt {attempt_idx}: {last_err}")
@@ -297,7 +287,8 @@ async def verify_submission(
 
         t0 = time.perf_counter()
         try:
-            res = await agent.run(prompt)
+            with gateway_span("unstuck.gateway.fuzzer", role="fuzzer", attempt=attempt_idx, problem=problem, language=language):
+                res = await agent.run(prompt)
         except ToolRetriesExceeded as exc:
             llm_ms += (time.perf_counter() - t0) * 1000
             last_kind = "fuzzer_schema_failed"
