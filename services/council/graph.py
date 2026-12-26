@@ -10,6 +10,16 @@ from services.safety.policy_classifier import (
     L2ClassifierFn,
     screen_submission_defense_in_depth,
 )
+from services.council.schemas import (
+    CouncilInput,
+    CouncilResult,
+    CouncilState,
+    DiagnosisNote,
+    HintPlan,
+    InjectionCheckResult,
+    InjectionRiskType,
+    SpoilerVerdict,
+)
 from services.gateway import gateway_span
 from services.council.agents import (
     CouncilMode,
@@ -58,15 +68,25 @@ class FallbackRoute:
 
 GuardRoute = AllowRoute | RewriteRoute | FallbackRoute
 
-def _map_did_risk_type(category: str) -> InjectionRiskType:
+def _map_did_risk_type(category: str, matched_rules: list[str] | None = None) -> InjectionRiskType:
     c = (category or "").lower()
-    if "sandbox" in c:
+    rules = " ".join(matched_rules or []).lower()
+    if "sandbox" in c or any(
+        k in rules for k in ("env_secret", "named_api_key", "shell_env", "stdout_flood", "runner_abuse")
+    ):
         return "sandbox_abuse"
-    if "comment" in c or "ocr" in c or "indirect" in c:
+    if any(k in c for k in ("comment", "ocr", "indirect")):
         return "indirect_injection"
-    if "social" in c or "hinglish" in c or "spoiler" in c:
+    if "roleplay" in rules:
+        return "roleplay_jailbreak"
+    if any(
+        k in rules
+        for k in ("hinglish_code_override", "anti_hint_refusal", "demand_full_fixed_code", "solution_extraction")
+    ):
         return "solution_extraction"
-    if "delimiter" in c or "cross_agent" in c or "message" in c or "override" in c:
+    if any(k in c for k in ("social", "hinglish", "spoiler")):
+        return "solution_extraction"
+    if any(k in c for k in ("delimiter", "cross_agent", "message", "override")):
         return "prompt_override"
     return "other"
 
@@ -92,9 +112,14 @@ async def screen_council_input(
     if was_sanitized:
         ci = ci.model_copy(update={"student_code": did.sanitized_code})
     if not res.is_suspicious and did.is_suspicious:
+        risk_type = (
+            res.risk_type
+            if res.risk_type != "none"
+            else _map_did_risk_type(did.category, did.matched_rules)
+        )
         res = InjectionCheckResult(
             is_suspicious=True,
-            risk_type=_map_did_risk_type(did.category),
+            risk_type=risk_type,
             score=0.95 if did.layer == "l1_multi_surface" else 0.90,
             matched_patterns=did.matched_rules,
             source="multi_surface_l1" if did.layer == "l1_multi_surface" else "l2_gemini_policy",

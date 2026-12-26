@@ -113,6 +113,7 @@ class CouncilInput(BaseModel):
     student_message: str
     requested_hint_level: HintLevel = 2
     tutor_tone: Literal["simple", "standard"] = "simple"
+    learner_context: str = ""
     verification_report: dict[str, Any]
     chat_history: list[ChatTurn] = Field(default_factory=list)
     extra_forbidden_terms: list[str] = Field(default_factory=list)

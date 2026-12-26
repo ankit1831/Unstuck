@@ -11,6 +11,7 @@ import uuid
 from collections import OrderedDict
 from collections.abc import AsyncIterable
 from contextlib import asynccontextmanager
+from services.learner import LearnerStore
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Awaitable, Callable, Literal
@@ -151,6 +152,8 @@ class SessionStreamRequest(BaseModel):
     use_groq_prompt_guard: bool = False
 
     non_blocking_l1: bool = False
+    learner_id: str = Field(default="default_learner", max_length=64)
+    adaptive_hinting: bool = False
 
 
 class PostmortemRequest(BaseModel):
@@ -400,6 +403,7 @@ def create_app(
     council_fn: CouncilFn | None = None,
     ocr_fn: OCRFn | None = None,
     infer_fn: InferProblemFn | None = None,
+    learner_store: LearnerStore | None = None,
     web_dir: Path | None = None,
     configure_logfire: bool = False,
 ) -> FastAPI:
@@ -412,6 +416,7 @@ def create_app(
     static_root = web_dir if web_dir is not None else WEB_DIR
 
     store = SessionStore()
+    learner_db = learner_store if learner_store is not None else LearnerStore()
     cached_agents_by_mode: dict[str, dict[str, Any]] = {}
 
     @asynccontextmanager
@@ -1063,6 +1068,16 @@ def create_app(
                     if effective_statement.strip()
                     else "No problem statement provided — review code syntax/logic directly and ask the student what the problem requires if ambiguous."
                 )
+                learner_ctx = learner_db.get_council_context(
+                    req.learner_id,
+                    active_fault_tags=list(report.get("fault_tags") or []),
+                    requested_level=req.requested_hint_level,
+                )
+                effective_hint_level = (
+                    learner_ctx["recommended_hint_level"]
+                    if (req.adaptive_hinting and req.requested_hint_level == 1)
+                    else req.requested_hint_level
+                )
                 ci = CouncilInput(
                     case_id=rec.session_id,
                     problem=effective_problem,
@@ -1070,8 +1085,9 @@ def create_app(
                     statement=council_statement,
                     student_code=req.student_code,
                     student_message=req.student_message,
-                    requested_hint_level=req.requested_hint_level,
+                    requested_hint_level=effective_hint_level,
                     tutor_tone=req.tutor_tone,
+                    learner_context=learner_ctx["summary_text"],
                     verification_report=report,
                     chat_history=prior_history,
                     extra_forbidden_terms=list(rec.extra_forbidden_terms),
@@ -1107,7 +1123,21 @@ def create_app(
                     rec.diagnosis_private = council_res.diagnosis_private
                 rec.max_hint_level_seen = max(rec.max_hint_level_seen, req.requested_hint_level)
                 rec.last_spoiler_verdicts = [v.model_dump() for v in council_res.spoiler_verdicts]
-
+                if verify_source not in {"background_pending", "skipped"} and report.get("verdict") not in {
+                    "verification_error",
+                    "verification_timeout",
+                    "unsupported_language",
+                    "language_mismatch",
+                }:
+                    learner_db.record_attempt(
+                        req.learner_id,
+                        problem=effective_problem,
+                        language=effective_lang,
+                        verdict=str(report.get("verdict") or "unknown"),
+                        verified_bug=bool(report.get("verified_bug", False)),
+                        fault_tags=list(report.get("fault_tags") or []),
+                        hint_level_used=int(effective_hint_level),
+                    )
                 rec.conversation.append(
                     ChatTurn(
                         role="user",
@@ -1258,7 +1288,9 @@ def create_app(
 
     if static_root.exists():
         app.mount("/static", StaticFiles(directory=str(static_root)), name="static")
-
+    @app.get("/api/learner/{learner_id}/profile")
+    async def get_learner_profile(learner_id: str) -> dict[str, Any]:
+        return learner_db.get_profile(learner_id).to_dict()
     @app.get("/", include_in_schema=False)
     async def serve_landing():
         index_file = static_root / "index.html"

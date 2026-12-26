@@ -1,0 +1,45 @@
+{
+  "ablation_a_paired_hinting": {
+    "static_l1": {
+      "policy": "static_l1",
+      "sessions": 600,
+      "buggy_sessions": 284,
+      "avg_turns_buggy": 1.5704,
+      "avg_turns_all": 1.27,
+      "wasted_l1_turns": 57,
+      "adaptive_l2_starts": 0,
+      "avg_store_op_ms": 29.889,
+      "avg_context_tokens": 0.0
+    },
+    "adaptive_bkt": {
+      "policy": "adaptive_bkt",
+      "sessions": 600,
+      "buggy_sessions": 285,
+      "avg_turns_buggy": 1.5158,
+      "avg_turns_all": 1.245,
+      "wasted_l1_turns": 43,
+      "adaptive_l2_starts": 61,
+      "avg_store_op_ms": 13.378,
+      "avg_context_tokens": 45.9
+    },
+    "buggy_turns_saved_pct": 3.48,
+    "wasted_l1_drop_pct": 24.56
+  },
+  "ablation_b_curriculum": {
+    "random_practice": {
+      "policy": "random_practice",
+      "initial_weakest_skill": 0.1517,
+      "final_weakest_skill": 0.3591,
+      "weakest_skill_gain": 0.2073,
+      "concepts_below_0_50_remaining": 33
+    },
+    "spaced_review": {
+      "policy": "spaced_review",
+      "initial_weakest_skill": 0.1426,
+      "final_weakest_skill": 0.4758,
+      "weakest_skill_gain": 0.3332,
+      "concepts_below_0_50_remaining": 19
+    },
+    "weakest_skill_gain_delta": 0.1259
+  }
+}

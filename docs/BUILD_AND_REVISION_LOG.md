@@ -44,7 +44,7 @@
 | **Phase 6** | 2026-12-26 | Done | Hypothesis property-based verifier + Groq/Gemini consensus (sample-I/O guard) + Tree-sitter C++ AST mutator + sandbox/OCR stress | `v5_0_new` Python (`n=11` pairs), `py_mut=57`, `cpp_mut=128`, `ocr=4` | Hyp `11/11` / `0/11`; Cons `10/10` / `0/10` (`1` `AMBIGUOUS_SPEC`); Mut `55/57` (`0` stillborn) | Hyp `p50 1153.2 ms`; Cons `p50 8003.9 ms` (`0` LLM calls on mut) |
 | **Phase 7** | 2026-12-26 | Done | Multi-surface L1 guard (`services/safety/`) + L2 Gemini policy classifier + comment redaction wired into Council + 2-round red-team bake-off | Golden (`n=25`), R1 Unseen (`n=16`), R2 Held-Out (`n=16`) | Golden `25%->100%`; R1 `0%->100%`; R2 `16.7%->50%(L1)->100%(DiD)`; **`0%` FPR** across all 3 | L1 avg `0.245 ms` (`0` LLM calls); L2 on-demand |
 
-
+| **Phase 8** | 2026-12-27 | Done | SQLite BKT + recency-decay Learner Store (`services/learner/`) + Council `<learner_profile>` injection + `/api/learner/{id}/profile` + paired A/B simulations | Offline cohort sim (`n=600` sessions × 2 ablations) | Wasted L1 `-24.56%` (`57->43`); Buggy turns `-3.48%`; Spaced-review weak gain `+0.333` vs `+0.207` (`<0.50` concepts `33->19`) | SQLite avg `13.4 ms` (`0` extra LLM calls, `45.9` ctx tok) |
 
 
 
@@ -897,8 +897,24 @@ Saved -> D:\vit study\Machine Learning\GEN AI Model\Unstuck\experiments\v2_2_mut
   - Latency & offline suite: L1 avg `0.245 ms`; full offline pytest suite green (`118 passed, 2 skipped`).
 - **Interview soundbite:** Proved empirically across 57 golden and unseen red-team cases that deterministic regexes overfit (`100%` seen → `50%` held-out) and 86M Prompt Guard misses domain-specific sandbox/cross-agent attacks (`40%` recall), then shipped a Defense-in-Depth guard (`0.25 ms` L1 multi-surface filter + comment sanitizer wired into the Council + L2 Gemini policy classifier) achieving `100%` recall and `0%` FPR on held-out adversarial prompts.
 
-
-
+## Phase 8 — Learner Modeling (BKT + Decay) & Adaptive Hinting
+- **Date:** 2026-12-27 | **Status:** Done
+- **What we built / changed:**
+  - `services/learner/bkt.py`: Pure-Python Bayesian Knowledge Tracing (`bkt_update`) with hint-level credit weighting (`L1: 1.00, L2: 0.45, L3: 0.25, L4: 0.10`), 21-day half-life exponential recency decay (`decay_mastery`), canonical `fault_tags -> concept` mapping, adaptive starting-hint recommender (`recommend_hint_level`), and `<520`-char spoiler-free `format_learner_context()`.
+  - `services/learner/store.py`: WAL-mode SQLite `LearnerStore` (`learners`, `attempts`, `concept_mastery`) with automatic connection cleanup, recurring-trap detection (`consecutive_fails >= 2`), and spaced-review priority queues.
+  - `services/council/{schemas,agents,graph}.py` & `services/api/app.py`: Added `CouncilInput.learner_context`, injected `<learner_profile>` into Strategist and Tutor prompts (preserving raw `DiagnosisNote` isolation), added `learner_id` + `adaptive_hinting` to `/api/session/stream`, logged verified attempts automatically, and exposed `GET /api/learner/{learner_id}/profile`.
+  - Evals & tests: `scripts/eval_phase8_adaptive.py`, `tests/test_phase8_{learner,council_prompts,api_learner}.py`.
+- **Concepts to revise:** Bayesian Knowledge Tracing (prior/slip/guess/learn) + exponential forgetting curves; hint-weighted mastery updates (preventing assisted L2–L4 passes from prematurely clearing weak concepts); unconfounded A/B simulation design (separating hinting efficiency from curriculum difficulty).
+- **Why this choice (trade-off):** Chose interpretable SQLite BKT + recency decay (`0` extra LLM calls, `~46` context tokens) over neural DKT or external DBs so mastery updates stay deterministic, unit-testable, and ₹0 on Render Free.
+- **Commands & gotchas:**
+  - Python's `with sqlite3.connect(...)` commits transactions without closing handles, triggering Windows `WinError 32` during temp-dir cleanup; fixed with an explicit `@contextmanager` calling `conn.close()`.
+  - Initial simulation confounded adaptive hinting with harder spaced-review problem selection (`-0.44%` turns); splitting into paired Ablation A + curriculum Ablation B and tightening L2–L4 credit weights isolated real gains.
+  - Fixed Phase 7 `risk_type` mapping in `services/council/graph.py` so existing `solution_extraction` tags from Phase 3 aren't overwritten as `prompt_override`.
+- **Metrics snapshot:**
+  - Ablation A (Paired Stream Hinting, `n=600`, `0` LLM calls): `wasted_l1_turns` `57 -> 43` (**`-24.56%`**), `avg_turns_buggy` `1.570 -> 1.516` (**`-3.48%`**), `avg_context_tokens=45.9`, `avg_store_op_ms=13.378 ms`.
+  - Ablation B (Spaced-Review vs. Random Curriculum, `n=600`): weakest-concept skill gain **`+0.333`** vs `+0.207` (**`+0.1259`** delta), concepts remaining `< 0.50` dropped `33 -> 19` (**`-42.4%`**).
+  - Offline `pytest` suite: **`126 passed, 2 skipped`**.
+- **Interview soundbite:** Built a deterministic SQLite BKT + recency-decay learner model keyed on verified `fault_tags` and wired `<learner_profile>` into the Socratic Council at `0` extra LLM calls (`~46` tokens, `13 ms` SQLite ops)—cutting wasted Level 1 turns by `24.6%` on paired streams and raising weakest-concept mastery gain by `+0.126` under spaced review.
 
 
 

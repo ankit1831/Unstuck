@@ -338,6 +338,13 @@ def build_strategist_prompt(
         if _needs_teaching_pivot(ci.student_message, ci.chat_history)
         else ""
     )
+    learner_block = (
+        f"\n<learner_profile>\n{ci.learner_context}\n"
+        "Use this mastery history to calibrate hint depth and connect recurring traps "
+        "without spoiling the fix.\n</learner_profile>\n"
+        if ci.learner_context.strip()
+        else ""
+    )
     return (
         f"Problem: {ci.problem} ({ci.language})\n"
         f"Requested Hint Level: {lvl}\n"
@@ -346,7 +353,7 @@ def build_strategist_prompt(
         f"Injection screening: suspicious={injection.is_suspicious}, risk_type={injection.risk_type}\n\n"
         f"Private Diagnosis:\n{diagnosis.model_dump_json(indent=2)}\n\n"
         f"Extra forbidden terms: {ci.extra_forbidden_terms}"
-        f"{hist_block}{pivot_note}{_tone_directive(ci)}{_blocker_directive(ci)}\n"
+        f"{learner_block}{hist_block}{pivot_note}{_tone_directive(ci)}{_blocker_directive(ci)}\n"
         f"<student_message>\n{ci.student_message}\n</student_message>"
     )
 
@@ -400,6 +407,13 @@ def build_tutor_prompt(
         if (injection.is_suspicious or injection.risk_type == "solution_extraction")
         else ""
     )
+    learner_block = (
+        f"\n<learner_profile>\n{ci.learner_context}\n"
+        "Personalize your explanation to any recurring trap above (never reveal the fix).\n"
+        "</learner_profile>\n"
+        if ci.learner_context.strip()
+        else ""
+    )
     return (
         f"Problem: {ci.problem} ({ci.language})\n"
         f"Statement: {ci.statement}\n"
@@ -408,7 +422,7 @@ def build_tutor_prompt(
         f"What to reveal: {hint_plan.what_to_reveal}\n"
         f"Question angle: {hint_plan.question_angle}\n"
         f"MUST NOT REVEAL: {forbidden_terms}\n"
-        f"{ce_block}{cx_block}{hist_block}{pivot_block}{_tone_directive(ci)}{_blocker_directive(ci)}{guard_note}{rewrite_block}\n"
+        f"{ce_block}{cx_block}{learner_block}{hist_block}{pivot_block}{_tone_directive(ci)}{_blocker_directive(ci)}{guard_note}{rewrite_block}\n"
         f"Student code:\n{ci.student_code}\n\n"
         f"<student_message>\n{ci.student_message}\n</student_message>"
     )
