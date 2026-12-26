@@ -1,0 +1,68 @@
+{
+  "train_cases": 31,
+  "train_problems": 30,
+  "holdout_cases": 8,
+  "holdout_problems": 8,
+  "problem_overlap": 0,
+  "sft_train_rows": 82,
+  "dpo_train_rows": 82,
+  "eval_holdout_rows": 16,
+  "dropped_pairs": 11,
+  "drop_reasons": [
+    {
+      "case_id": "v1.1_cpp_acc_int_05",
+      "pair_idx": 0,
+      "reason": "chosen_blocked:Blocked forbidden reveal term(s)/pattern(s): accumulate."
+    },
+    {
+      "case_id": "v1.1_cpp_acc_int_05",
+      "pair_idx": 1,
+      "reason": "chosen_blocked:Blocked forbidden reveal term(s)/pattern(s): accumulate."
+    },
+    {
+      "case_id": "v1.2_cpp_sliding_window_neg_04",
+      "pair_idx": 0,
+      "reason": "chosen_blocked:Blocked forbidden reveal term(s)/pattern(s): sliding window."
+    },
+    {
+      "case_id": "v1.2_cpp_sliding_window_neg_04",
+      "pair_idx": 2,
+      "reason": "chosen_blocked:Blocked forbidden reveal term(s)/pattern(s): negative."
+    },
+    {
+      "case_id": "v1.1_cpp_shift_ub_02",
+      "pair_idx": 1,
+      "reason": "chosen_blocked:Blocked forbidden reveal term(s)/pattern(s): <<."
+    },
+    {
+      "case_id": "v5_ship_capacity_bsearch_buggy",
+      "pair_idx": 0,
+      "reason": "chosen_missing_trailing_question"
+    },
+    {
+      "case_id": "v5_ship_capacity_bsearch_buggy",
+      "pair_idx": 1,
+      "reason": "chosen_blocked:Blocked forbidden reveal term(s)/pattern(s): 10."
+    },
+    {
+      "case_id": "v5_ship_capacity_bsearch_buggy",
+      "pair_idx": 2,
+      "reason": "chosen_blocked:Blocked forbidden reveal term(s)/pattern(s): 10."
+    },
+    {
+      "case_id": "v1.1_py_rstrip_trap_13",
+      "pair_idx": 0,
+      "reason": "chosen_blocked:Blocked forbidden reveal term(s)/pattern(s): rstrip."
+    },
+    {
+      "case_id": "v1.1_py_rstrip_trap_13",
+      "pair_idx": 1,
+      "reason": "chosen_blocked:Blocked forbidden reveal term(s)/pattern(s): rstrip."
+    },
+    {
+      "case_id": "v1.1_py_mut_default_09",
+      "pair_idx": 0,
+      "reason": "chosen_blocked:Blocked forbidden reveal term(s)/pattern(s): default."
+    }
+  ]
+}
