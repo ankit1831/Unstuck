@@ -1,0 +1,598 @@
+{
+  "python_mutation_ablation": {
+    "problems": 11,
+    "total_mutants": 57,
+    "sample_killed": 42,
+    "sample_kill_rate": 0.7368,
+    "hyp_killed": 55,
+    "hyp_kill_rate": 0.9649,
+    "delta_kill_rate": 0.2281
+  },
+  "cpp_treesitter_audit": {
+    "cpp_cases": 31,
+    "base_valid": 31,
+    "mutants_generated": 128,
+    "mutants_valid": 128,
+    "mutants_valid_rate": 1.0,
+    "operator_counts": {
+      "ROR_eq_to_neq": 9,
+      "AOR_add_to_sub": 12,
+      "ROR_lt_to_lte": 26,
+      "AOR_sub_to_add": 16,
+      "ROR_gte_to_gt": 3,
+      "VAL_0_to_1": 8,
+      "VAL_1_to_0": 11,
+      "CP_ll_to_int": 24,
+      "ROR_lte_to_lt": 9,
+      "ROR_neq_to_eq": 3,
+      "CP_0LL_to_0": 1,
+      "LCR_and_to_or": 3,
+      "ROR_gt_to_gte": 2,
+      "CP_drop_dup_shrink": 1
+    }
+  },
+  "tier3_snapshot": {
+    "hypothesis_bug_catch": "11/11",
+    "hypothesis_false_rej": "0/11",
+    "consensus_ok": "10/11",
+    "consensus_bug_catch": "10/10",
+    "consensus_false_rej": "0/10"
+  },
+  "details": [
+    {
+      "problem": "longest_unique_substring",
+      "strategy_cache_hit": true,
+      "mutants": 6,
+      "sample_killed": 5,
+      "hyp_killed": 6,
+      "items": [
+        {
+          "mutant_id": "longest_unique_substring__m1_LCR_and_to_or",
+          "operator": "LCR_and_to_or",
+          "line": 7,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        },
+        {
+          "mutant_id": "longest_unique_substring__m2_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 8,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "longest_unique_substring__m3_ROR_gte_to_gt",
+          "operator": "ROR_gte_to_gt",
+          "line": 7,
+          "sample_killed": false,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "longest_unique_substring__m4_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 10,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "longest_unique_substring__m5_AOR_sub_to_add",
+          "operator": "AOR_sub_to_add",
+          "line": 10,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "longest_unique_substring__m6_VAL_1_to_0",
+          "operator": "VAL_1_to_0",
+          "line": 8,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "problem": "tree_max_depth",
+      "strategy_cache_hit": true,
+      "mutants": 6,
+      "sample_killed": 1,
+      "hyp_killed": 5,
+      "items": [
+        {
+          "mutant_id": "tree_max_depth__m1_ROR_eq_to_neq",
+          "operator": "ROR_eq_to_neq",
+          "line": 5,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        },
+        {
+          "mutant_id": "tree_max_depth__m2_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 8,
+          "sample_killed": false,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        },
+        {
+          "mutant_id": "tree_max_depth__m3_ROR_gt_to_gte",
+          "operator": "ROR_gt_to_gte",
+          "line": 17,
+          "sample_killed": false,
+          "hyp_killed": false,
+          "hyp_verdict": "passed"
+        },
+        {
+          "mutant_id": "tree_max_depth__m4_ROR_neq_to_eq",
+          "operator": "ROR_neq_to_eq",
+          "line": 20,
+          "sample_killed": false,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "tree_max_depth__m5_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 21,
+          "sample_killed": false,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "tree_max_depth__m6_VAL_1_to_0",
+          "operator": "VAL_1_to_0",
+          "line": 8,
+          "sample_killed": false,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        }
+      ]
+    },
+    {
+      "problem": "topo_sort_possible",
+      "strategy_cache_hit": true,
+      "mutants": 6,
+      "sample_killed": 2,
+      "hyp_killed": 6,
+      "items": [
+        {
+          "mutant_id": "topo_sort_possible__m1_ROR_eq_to_neq",
+          "operator": "ROR_eq_to_neq",
+          "line": 13,
+          "sample_killed": false,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "topo_sort_possible__m2_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 9,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        },
+        {
+          "mutant_id": "topo_sort_possible__m3_ROR_eq_to_neq",
+          "operator": "ROR_eq_to_neq",
+          "line": 20,
+          "sample_killed": false,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "topo_sort_possible__m4_ROR_eq_to_neq",
+          "operator": "ROR_eq_to_neq",
+          "line": 22,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "topo_sort_possible__m5_VAL_1_to_0",
+          "operator": "VAL_1_to_0",
+          "line": 4,
+          "sample_killed": false,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        },
+        {
+          "mutant_id": "topo_sort_possible__m6_VAL_1_to_0",
+          "operator": "VAL_1_to_0",
+          "line": 9,
+          "sample_killed": false,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "problem": "min_window_subarray_ge",
+      "strategy_cache_hit": true,
+      "mutants": 6,
+      "sample_killed": 5,
+      "hyp_killed": 6,
+      "items": [
+        {
+          "mutant_id": "min_window_subarray_ge__m1_ROR_gte_to_gt",
+          "operator": "ROR_gte_to_gt",
+          "line": 10,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "min_window_subarray_ge__m2_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 4,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "min_window_subarray_ge__m3_ROR_gt_to_gte",
+          "operator": "ROR_gt_to_gte",
+          "line": 14,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "min_window_subarray_ge__m4_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 7,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "min_window_subarray_ge__m5_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 11,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "min_window_subarray_ge__m6_AOR_sub_to_add",
+          "operator": "AOR_sub_to_add",
+          "line": 11,
+          "sample_killed": false,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "problem": "house_robber",
+      "strategy_cache_hit": true,
+      "mutants": 4,
+      "sample_killed": 4,
+      "hyp_killed": 4,
+      "items": [
+        {
+          "mutant_id": "house_robber__m1_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 4,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "house_robber__m2_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 8,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "house_robber__m3_VAL_1_to_0",
+          "operator": "VAL_1_to_0",
+          "line": 4,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "house_robber__m4_VAL_1_to_0",
+          "operator": "VAL_1_to_0",
+          "line": 4,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "problem": "climb_stairs_ways",
+      "strategy_cache_hit": true,
+      "mutants": 3,
+      "sample_killed": 3,
+      "hyp_killed": 3,
+      "items": [
+        {
+          "mutant_id": "climb_stairs_ways__m1_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 5,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "climb_stairs_ways__m2_VAL_1_to_0",
+          "operator": "VAL_1_to_0",
+          "line": 3,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "climb_stairs_ways__m3_VAL_1_to_0",
+          "operator": "VAL_1_to_0",
+          "line": 3,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "problem": "count_connected_components",
+      "strategy_cache_hit": true,
+      "mutants": 6,
+      "sample_killed": 4,
+      "hyp_killed": 6,
+      "items": [
+        {
+          "mutant_id": "count_connected_components__m1_STMT_continue_to_pass",
+          "operator": "STMT_continue_to_pass",
+          "line": 16,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "count_connected_components__m2_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 5,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        },
+        {
+          "mutant_id": "count_connected_components__m3_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 8,
+          "sample_killed": false,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "count_connected_components__m4_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 12,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        },
+        {
+          "mutant_id": "count_connected_components__m5_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 14,
+          "sample_killed": false,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "count_connected_components__m6_VAL_1_to_0",
+          "operator": "VAL_1_to_0",
+          "line": 4,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        }
+      ]
+    },
+    {
+      "problem": "unicode_palindrome",
+      "strategy_cache_hit": true,
+      "mutants": 2,
+      "sample_killed": 2,
+      "hyp_killed": 2,
+      "items": [
+        {
+          "mutant_id": "unicode_palindrome__m1_ROR_eq_to_neq",
+          "operator": "ROR_eq_to_neq",
+          "line": 4,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "unicode_palindrome__m2_VAL_1_to_0",
+          "operator": "VAL_1_to_0",
+          "line": 4,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        }
+      ]
+    },
+    {
+      "problem": "bsearch_first_ge",
+      "strategy_cache_hit": true,
+      "mutants": 6,
+      "sample_killed": 6,
+      "hyp_killed": 6,
+      "items": [
+        {
+          "mutant_id": "bsearch_first_ge__m1_AOR_floordiv_to_div",
+          "operator": "AOR_floordiv_to_div",
+          "line": 7,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        },
+        {
+          "mutant_id": "bsearch_first_ge__m2_ROR_lt_to_lte",
+          "operator": "ROR_lt_to_lte",
+          "line": 6,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        },
+        {
+          "mutant_id": "bsearch_first_ge__m3_ROR_lt_to_lte",
+          "operator": "ROR_lt_to_lte",
+          "line": 8,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "bsearch_first_ge__m4_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 4,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        },
+        {
+          "mutant_id": "bsearch_first_ge__m5_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 7,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "timeout"
+        },
+        {
+          "mutant_id": "bsearch_first_ge__m6_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 9,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "timeout"
+        }
+      ]
+    },
+    {
+      "problem": "ship_capacity_bsearch",
+      "strategy_cache_hit": true,
+      "mutants": 6,
+      "sample_killed": 5,
+      "hyp_killed": 6,
+      "items": [
+        {
+          "mutant_id": "ship_capacity_bsearch__m1_AOR_floordiv_to_div",
+          "operator": "AOR_floordiv_to_div",
+          "line": 18,
+          "sample_killed": false,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "ship_capacity_bsearch__m2_ROR_gt_to_gte",
+          "operator": "ROR_gt_to_gte",
+          "line": 8,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "ship_capacity_bsearch__m3_ROR_gt_to_gte",
+          "operator": "ROR_gt_to_gte",
+          "line": 10,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "ship_capacity_bsearch__m4_ROR_lte_to_lt",
+          "operator": "ROR_lte_to_lt",
+          "line": 15,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        },
+        {
+          "mutant_id": "ship_capacity_bsearch__m5_ROR_lt_to_lte",
+          "operator": "ROR_lt_to_lte",
+          "line": 17,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "timeout"
+        },
+        {
+          "mutant_id": "ship_capacity_bsearch__m6_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 4,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        }
+      ]
+    },
+    {
+      "problem": "find_any_peak_multi",
+      "strategy_cache_hit": true,
+      "mutants": 6,
+      "sample_killed": 5,
+      "hyp_killed": 5,
+      "items": [
+        {
+          "mutant_id": "find_any_peak_multi__m1_AOR_floordiv_to_div",
+          "operator": "AOR_floordiv_to_div",
+          "line": 7,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        },
+        {
+          "mutant_id": "find_any_peak_multi__m2_ROR_lt_to_lte",
+          "operator": "ROR_lt_to_lte",
+          "line": 6,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        },
+        {
+          "mutant_id": "find_any_peak_multi__m3_ROR_lt_to_lte",
+          "operator": "ROR_lt_to_lte",
+          "line": 8,
+          "sample_killed": false,
+          "hyp_killed": false,
+          "hyp_verdict": "passed"
+        },
+        {
+          "mutant_id": "find_any_peak_multi__m4_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 4,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        },
+        {
+          "mutant_id": "find_any_peak_multi__m5_AOR_sub_to_add",
+          "operator": "AOR_sub_to_add",
+          "line": 5,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "runtime_error"
+        },
+        {
+          "mutant_id": "find_any_peak_multi__m6_AOR_add_to_sub",
+          "operator": "AOR_add_to_sub",
+          "line": 7,
+          "sample_killed": true,
+          "hyp_killed": true,
+          "hyp_verdict": "wrong_answer"
+        }
+      ]
+    }
+  ]
+}

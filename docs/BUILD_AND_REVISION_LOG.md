@@ -41,6 +41,7 @@
 | Phase 4 | 2026-12-25 | Done | Web UI (/ + /app), FastAPI v4.5, OCR, LeetCode adapter, 3-tier speed, 9-lang auto-detect, UX polish | 83/85 pytest (2 g++ skips); OCR n=8 (36 fields); Council n=12 | 36/36 OCR; 0/12 spoiler leaks vs 11/12 naive | 10.73s offline suite (live p50/p95 pending P5) |
 | Phase 5 | 2026-12-26 | Done | Gateway (`services/gateway/`), SQLite exact cache, `v5_0_golden` (68 cases / 40 probs), `gemini-embedding-2` sweep, chaos failover | Python eval (n=37) | P4: 20/21 catch, 0/15 rej (v0: 7/15 rej) | P4: 4739.5 / 24668.4 ms |
 
+| **Phase 6** | 2026-12-26 | Done | Hypothesis property-based verifier + Groq/Gemini consensus (sample-I/O guard) + Tree-sitter C++ AST mutator + sandbox/OCR stress | `v5_0_new` Python (`n=11` pairs), `py_mut=57`, `cpp_mut=128`, `ocr=4` | Hyp `11/11` / `0/11`; Cons `10/10` / `0/10` (`1` `AMBIGUOUS_SPEC`); Mut `55/57` (`0` stillborn) | Hyp `p50 1153.2 ms`; Cons `p50 8003.9 ms` (`0` LLM calls on mut) |
 
 
 
@@ -851,7 +852,30 @@ Saved -> D:\vit study\Machine Learning\GEN AI Model\Unstuck\experiments\v2_2_mut
 - **Interview soundbite:** Centralized model routing, budget caps, and exact SQLite caching behind a gateway seam, then proved on a 37-case Python benchmark that single-prompt LLMs falsely rejected `46.7%` of valid solutions vs `0%` for sandboxed verification—and that pure semantic caching collides on `<`/`<=` boundaries without deterministic constraint guards.
 
 
-
+## Phase 6 — Deep Verification, Multi-Solver Consensus & Tree-sitter AST
+- **Date:** 2026-12-26 | **Status:** Done
+- **What we built / changed:**
+  - `services/verification/deep_hypothesis.py`: AST-validated, dry-run-checked Hypothesis strategy generation (`output_type=str`), SQLite caching (`gateway_cache.db`), deterministic shrinking, UTF-8 subprocess isolation (`encoding="utf-8", errors="replace"`), step-limit / timeout / env-secret stripping, AST `_has_one_arg_solve` check, and `run_python_sample_check()` sample-I/O format guard.
+  - `services/verification/consensus.py` & `services/gateway/config.py`: Provider-isolated dual-oracle consensus (`oracle_solver_a`: `groq:openai/gpt-oss-120b`, `oracle_solver_b`: `google:gemini-3.5-flash-lite`) cross-checking 60 Hypothesis inputs, anchored on `sample_stdin` / `sample_expected` to prevent correlated I/O-order assumptions.
+  - `services/verification/ast_utils.py` & `services/verification/mutator.py`: Tree-sitter Python/C++ syntax precheck (`check_syntax` via `has_error`) and byte-offset C++ AST mutation discovery (`find_cpp_mutation_sites`), skipping `#include`, comments, templates, and `cout <<`/`cin >>`.
+  - Evals, notebook & tests: `scripts/eval_phase6_hypothesis.py`, `scripts/eval_phase6_consensus.py`, `scripts/eval_phase6_mutation_ablation.py`, `scripts/eval_phase6_ocr_stress.py`, `notebooks/06_verifier_ablations.ipynb`, `tests/test_phase6_{hypothesis,consensus,treesitter_and_sample_guard,sandbox_stress}.py`.
+- **Concepts to revise:** Property-based testing + counterexample shrinking (Hypothesis); correlated vs. independent failures in multi-solver consensus; Tree-sitter byte-offset AST slicing vs. fragile regex; equivalent mutants (`>`→`>=` on max tracking, `<`→`<=` on multi-peak).
+- **Why this choice (trade-off):** Kept Hypothesis + Consensus as the deep offline/verification tier while preserving Phase 5's fast path for low-latency live chat; anchored blind oracles on `sample_stdin` / `sample_expected` rather than student code so consensus stays blind to student bugs while locking the stdin contract.
+- **Commands & gotchas:**
+  - `st.sampled_from([])` crashed when Hypothesis generated `n=1` (`count_connected_components`); fixed via prompt rules + 12-example `_dry_run_strategy()` before caching.
+  - `Unknown tool name: 'json'` on `hypothesis_gen` fixed by switching from Pydantic `BaseModel` structured output to plain `output_type=str`.
+  - Windows `cp1252` `UnicodeEncodeError` (`\u2264` in strategy comment) fixed with `encoding="utf-8", errors="replace"` on both `subprocess.run()` calls.
+  - 0-arg `def solve():` triggered `TypeError` under `"def solve(" in oracle_code`; replaced with AST `_has_one_arg_solve()`.
+  - Correlated I/O-order assumption (`ship_capacity_bsearch`: all 3 LLM calls guessed `n -> weights -> D` instead of `n D -> weights`) fixed by passing `sample_stdin` / `sample_expected`.
+  - `longest_unique_substring` returned `AMBIGUOUS_SPEC` on `'\r\n'` (one solver used `.rstrip('\n')` → `'1'`, the other `.strip()` → `'0'`).
+  - `eval_phase6_ocr_stress.py` initially scored `sim=0.04` because `OCRResult` nests payloads under `code_extraction` / `problem_extraction`.
+- **Metrics snapshot:**
+  - Offline suite: `108 passed, 2 skipped` (`5/5` sandbox stress tests: infinite loop step-limit, C-level `sleep` timeout, stdout flood abort, recursion bomb `RecursionError`, env-secret stripping).
+  - Tier 3a Deep Hypothesis (golden oracle, 11 `v5_0_new` Python problems): `11/11` catch (`100.0%`), `0/11` false rejections (`0.0%`), `p50=1153.2 ms` (fixed Phase 5's graph miss and 45 s timeout).
+  - Tier 3b Multi-Solver Consensus (no golden oracle): `10/11` `CONSENSUS_OK` → `10/10` catch (`100.0%`), `0/10` false rejections (`0.0%`), `p50=8003.9 ms`; `1/11` honest `AMBIGUOUS_SPEC` on `\r\n`.
+  - Tier 4 Mutation & Tree-sitter: Python kill rate `42/57` (`73.7%`, sample-only) → `55/57` (`96.5%`, `+22.8%`; `55/55` non-equivalent). C++ Tree-sitter: `31/31` base valid, `128/128` valid mutants (`0` stillborn).
+  - Degraded phone-photo OCR stress (`v6_ocr_stress.json`): `avg_sim=0.9989` on code (`py_bsearch_tilt_blur=1.0000`, `cpp_graph_glare=0.9966`, `py_sliding_combined_phone=1.0000`), `5/5` problem token recall under JPEG crush, Tree-sitter caught 1-char C++ glare glitch (`ast_valid=2/3`).
+- **Interview soundbite:** Closed Phase 5's graph miss and 45 s timeout by pairing Hypothesis property-based shrinking (`11/11` catch, `0/11` false rej, `1.15 s` p50) with provider-isolated Groq/Gemini consensus anchored on sample I/O (`10/10` catch, `0/10` false rej, flagging a real `\r\n` edge case as `AMBIGUOUS_SPEC`) and Tree-sitter C++ AST mutations (`128/128` valid mutants, `+22.8%` Python mutation kill jump).
 
 
 

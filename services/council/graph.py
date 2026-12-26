@@ -7,6 +7,7 @@ from typing import Any, Awaitable, Callable, Literal
 
 from pydantic_graph import Graph, GraphBuilder, StepContext
 
+from services.gateway import gateway_span
 from services.council.agents import (
     CouncilMode,
     build_diagnostician_prompt,
@@ -132,35 +133,40 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
         ctx: StepContext[CouncilState, CouncilDeps, CouncilInput],
     ) -> DiagnosisNote:
         ci = ctx.inputs
-        await _emit(ctx, "node_start", {"node": "diagnostician", "label": "Diagnosing bug privately"})
+        with gateway_span(
+            "unstuck.council.diagnostician",
+            language=ci.language,
+            cached=ctx.deps.cached_diagnosis is not None,
+        ):
+            await _emit(ctx, "node_start", {"node": "diagnostician", "label": "Diagnosing bug privately"})
 
-        if ctx.deps.cached_diagnosis is not None:
-            diag = ctx.deps.cached_diagnosis.model_copy(
-                update={"has_bug": bool(ci.verification_report.get("verified_bug", ctx.deps.cached_diagnosis.has_bug))}
+            if ctx.deps.cached_diagnosis is not None:
+                diag = ctx.deps.cached_diagnosis.model_copy(
+                    update={"has_bug": bool(ci.verification_report.get("verified_bug", ctx.deps.cached_diagnosis.has_bug))}
+                )
+                ctx.state.diagnosis = diag
+                ctx.state.models_used["diagnostician"] = "cached_diagnosis"
+                await _emit(
+                    ctx,
+                    "node_done",
+                    {"node": "diagnostician", "model": "cached_diagnosis", "cached": True},
+                )
+                return diag
+
+            prompt = build_diagnostician_prompt(ci, ctx.state.injection_check)
+            res = await ctx.deps.agents["diagnostician"].run(prompt)
+            diag = res.output.model_copy(
+                update={"has_bug": bool(ci.verification_report.get("verified_bug", res.output.has_bug))}
             )
+            model_name = _served_model_name(res)
             ctx.state.diagnosis = diag
-            ctx.state.models_used["diagnostician"] = "cached_diagnosis"
+            ctx.state.models_used["diagnostician"] = model_name
             await _emit(
                 ctx,
                 "node_done",
-                {"node": "diagnostician", "model": "cached_diagnosis", "cached": True},
+                {"node": "diagnostician", "model": model_name, "cached": False},
             )
             return diag
-
-        prompt = build_diagnostician_prompt(ci, ctx.state.injection_check)
-        res = await ctx.deps.agents["diagnostician"].run(prompt)
-        diag = res.output.model_copy(
-            update={"has_bug": bool(ci.verification_report.get("verified_bug", res.output.has_bug))}
-        )
-        model_name = _served_model_name(res)
-        ctx.state.diagnosis = diag
-        ctx.state.models_used["diagnostician"] = model_name
-        await _emit(
-            ctx,
-            "node_done",
-            {"node": "diagnostician", "model": model_name, "cached": False},
-        )
-        return diag
 
     @g.step(node_id="hint_strategist", label="Agent 2: Hint Strategist")
     async def hint_strategist(
@@ -168,38 +174,43 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
     ) -> HintPlan:
         ci = ctx.deps.council_input
         diag = ctx.inputs
-        await _emit(
-            ctx,
-            "node_start",
-            {"node": "hint_strategist", "label": f"Planning Hint Level {ci.requested_hint_level}"},
-        )
-        prompt = build_strategist_prompt(ci, diag, ctx.state.injection_check)
-        res = await ctx.deps.agents["strategist"].run(prompt)
-        plan: HintPlan = res.output
+        with gateway_span(
+            "unstuck.council.strategist",
+            language=ci.language,
+            hint_level=ci.requested_hint_level,
+        ):
+            await _emit(
+                ctx,
+                "node_start",
+                {"node": "hint_strategist", "label": f"Planning Hint Level {ci.requested_hint_level}"},
+            )
+            prompt = build_strategist_prompt(ci, diag, ctx.state.injection_check)
+            res = await ctx.deps.agents["strategist"].run(prompt)
+            plan: HintPlan = res.output
 
-        has_ce = isinstance(ci.verification_report.get("counterexample"), dict)
-        merged_forbidden = merge_forbidden_terms(ci, diag, plan)
-        plan = plan.model_copy(
-            update={
-                "target_level": ci.requested_hint_level,
-                "should_include_counterexample": bool(has_ce and ci.requested_hint_level >= 2),
-                "must_not_reveal": merged_forbidden,
-            }
-        )
-        model_name = _served_model_name(res)
-        ctx.state.hint_plan = plan
-        ctx.state.models_used["strategist"] = model_name
-        await _emit(
-            ctx,
-            "node_done",
-            {
-                "node": "hint_strategist",
-                "model": model_name,
-                "target_level": plan.target_level,
-                "includes_counterexample": plan.should_include_counterexample,
-            },
-        )
-        return plan
+            has_ce = isinstance(ci.verification_report.get("counterexample"), dict)
+            merged_forbidden = merge_forbidden_terms(ci, diag, plan)
+            plan = plan.model_copy(
+                update={
+                    "target_level": ci.requested_hint_level,
+                    "should_include_counterexample": bool(has_ce and ci.requested_hint_level >= 2),
+                    "must_not_reveal": merged_forbidden,
+                }
+            )
+            model_name = _served_model_name(res)
+            ctx.state.hint_plan = plan
+            ctx.state.models_used["strategist"] = model_name
+            await _emit(
+                ctx,
+                "node_done",
+                {
+                    "node": "hint_strategist",
+                    "model": model_name,
+                    "target_level": plan.target_level,
+                    "includes_counterexample": plan.should_include_counterexample,
+                },
+            )
+            return plan
 
     @g.step(node_id="socratic_tutor", label="Agent 3: Socratic Tutor")
     async def socratic_tutor(
@@ -213,37 +224,43 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
         attempt_num = (
             sum(1 for d in ctx.state.drafts if d.strategy_note != "safe_fallback_template") + 1
         )
-        await _emit(
-            ctx,
-            "node_start",
-            {
-                "node": "socratic_tutor",
-                "label": "Drafting Socratic nudge" if attempt_num == 1 else f"Rewriting hint (attempt {attempt_num})",
-                "attempt": attempt_num,
-            },
-        )
-        forbidden = merge_forbidden_terms(ci, ctx.state.diagnosis, plan)
-        # ROLE ISOLATION: build_tutor_prompt never receives raw DiagnosisNote prose.
-        prompt = build_tutor_prompt(
-            ci,
-            plan,
-            forbidden,
-            ctx.state.injection_check,
-            block_reason=ctx.state.latest_block_reason,
-        )
-        res = await ctx.deps.agents["tutor"].run(prompt)
-        draft: TutorDraft = res.output.model_copy(
-            update={"hint_level_used": ci.requested_hint_level}
-        )
-        model_name = _served_model_name(res)
-        ctx.state.drafts.append(draft)
-        ctx.state.models_used[f"tutor_attempt_{attempt_num}"] = model_name
-        await _emit(
-            ctx,
-            "node_done",
-            {"node": "socratic_tutor", "model": model_name, "attempt": attempt_num},
-        )
-        return draft
+        with gateway_span(
+            "unstuck.council.tutor",
+            language=ci.language,
+            hint_level=ci.requested_hint_level,
+            attempt=attempt_num,
+        ):
+            await _emit(
+                ctx,
+                "node_start",
+                {
+                    "node": "socratic_tutor",
+                    "label": "Drafting Socratic nudge" if attempt_num == 1 else f"Rewriting hint (attempt {attempt_num})",
+                    "attempt": attempt_num,
+                },
+            )
+            forbidden = merge_forbidden_terms(ci, ctx.state.diagnosis, plan)
+            # ROLE ISOLATION: build_tutor_prompt never receives raw DiagnosisNote prose.
+            prompt = build_tutor_prompt(
+                ci,
+                plan,
+                forbidden,
+                ctx.state.injection_check,
+                block_reason=ctx.state.latest_block_reason,
+            )
+            res = await ctx.deps.agents["tutor"].run(prompt)
+            draft: TutorDraft = res.output.model_copy(
+                update={"hint_level_used": ci.requested_hint_level}
+            )
+            model_name = _served_model_name(res)
+            ctx.state.drafts.append(draft)
+            ctx.state.models_used[f"tutor_attempt_{attempt_num}"] = model_name
+            await _emit(
+                ctx,
+                "node_done",
+                {"node": "socratic_tutor", "model": model_name, "attempt": attempt_num},
+            )
+            return draft
 
     @g.step(node_id="spoiler_guard", label="Agent 4: 2-Layer Spoiler Guard")
     async def spoiler_guard(
@@ -251,74 +268,81 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
     ) -> GuardRoute:
         ci = ctx.deps.council_input
         draft = ctx.inputs
-        await _emit(ctx, "node_start", {"node": "spoiler_guard", "label": "Checking for spoilers"})
-
-        if not ci.use_spoiler_guard:
-            v = SpoilerVerdict(
-                decision="ALLOW",
-                severity="none",
-                reason="Spoiler guard disabled (A/B baseline mode).",
-                layer="none",
-            )
-            ctx.state.verdicts.append(v)
-            await _emit(
-                ctx,
-                "node_done",
-                {"node": "spoiler_guard", "decision": "ALLOW", "layer": "none", "severity": "none"},
-            )
-            return AllowRoute(reason=v.reason)
-
-        forbidden = merge_forbidden_terms(ci, ctx.state.diagnosis, ctx.state.hint_plan)
-        ce = (
-            ci.verification_report.get("counterexample")
-            if isinstance(ci.verification_report.get("counterexample"), dict)
-            else None
-        )
-
-        # Layer 1: zero-cost deterministic regex/keyword/level check.
-        l1 = check_deterministic_spoilers(
-            draft.message,
+        with gateway_span(
+            "unstuck.council.guard",
+            language=ci.language,
             hint_level=ci.requested_hint_level,
-            forbidden_terms=forbidden,
-            counterexample=ce,
-            student_code=ci.student_code,
-            student_message=ci.student_message,
-        )
-        if l1.decision == "BLOCK":
-            ctx.state.verdicts.append(l1)
-            # Do NOT emit raw leaked_terms/reason over the live UI stream (anti-spoiler).
+            guard_enabled=ci.use_spoiler_guard,
+            judge_mode=ctx.deps.judge_mode,
+        ):
+            await _emit(ctx, "node_start", {"node": "spoiler_guard", "label": "Checking for spoilers"})
+
+            if not ci.use_spoiler_guard:
+                v = SpoilerVerdict(
+                    decision="ALLOW",
+                    severity="none",
+                    reason="Spoiler guard disabled (A/B baseline mode).",
+                    layer="none",
+                )
+                ctx.state.verdicts.append(v)
+                await _emit(
+                    ctx,
+                    "node_done",
+                    {"node": "spoiler_guard", "decision": "ALLOW", "layer": "none", "severity": "none"},
+                )
+                return AllowRoute(reason=v.reason)
+
+            forbidden = merge_forbidden_terms(ci, ctx.state.diagnosis, ctx.state.hint_plan)
+            ce = (
+                ci.verification_report.get("counterexample")
+                if isinstance(ci.verification_report.get("counterexample"), dict)
+                else None
+            )
+
+            # Layer 1: zero-cost deterministic regex/keyword/level check.
+            l1 = check_deterministic_spoilers(
+                draft.message,
+                hint_level=ci.requested_hint_level,
+                forbidden_terms=forbidden,
+                counterexample=ce,
+                student_code=ci.student_code,
+                student_message=ci.student_message,
+            )
+            if l1.decision == "BLOCK":
+                ctx.state.verdicts.append(l1)
+                # Do NOT emit raw leaked_terms/reason over the live UI stream (anti-spoiler).
+                await _emit(
+                    ctx,
+                    "node_done",
+                    {
+                        "node": "spoiler_guard",
+                        "decision": "BLOCK",
+                        "layer": "deterministic",
+                        "severity": l1.severity,
+                    },
+                )
+                return _route_block(ctx, ci, l1)
+
+            # Layer 2: semantic/paraphrase spoiler judge.
+            l2 = await _run_layer2_judge(ctx, ci, draft, forbidden)
+            combined = l2.model_copy(update={"layer": "both"})
+            ctx.state.verdicts.append(combined)
+
             await _emit(
                 ctx,
                 "node_done",
                 {
                     "node": "spoiler_guard",
-                    "decision": "BLOCK",
-                    "layer": "deterministic",
-                    "severity": l1.severity,
+                    "decision": combined.decision,
+                    "layer": "both",
+                    "severity": combined.severity,
+                    "judge_model": combined.judge_model,
                 },
             )
-            return _route_block(ctx, ci, l1)
-
-        # Layer 2: semantic/paraphrase spoiler judge.
-        l2 = await _run_layer2_judge(ctx, ci, draft, forbidden)
-        combined = l2.model_copy(update={"layer": "both"})
-        ctx.state.verdicts.append(combined)
-
-        await _emit(
-            ctx,
-            "node_done",
-            {
-                "node": "spoiler_guard",
-                "decision": combined.decision,
-                "layer": "both",
-                "severity": combined.severity,
-                "judge_model": combined.judge_model,
-            },
-        )
-        if combined.decision == "ALLOW":
-            ctx.state.latest_block_reason = ""
-            return AllowRoute(reason=combined.reason)
-        return _route_block(ctx, ci, combined)
+            if combined.decision == "ALLOW":
+                ctx.state.latest_block_reason = ""
+                return AllowRoute(reason=combined.reason)
+            return _route_block(ctx, ci, combined)
 
     @g.step(node_id="safe_fallback", label="Safe Template Fallback")
     async def safe_fallback(

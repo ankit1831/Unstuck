@@ -22,3 +22,5 @@ Thumbs.db
 .env
 experiments/live_oracle_cache.json
 experiments/gateway_cache.db
+
+docs\BUILD_AND_REVISION_LOG.md

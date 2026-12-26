@@ -2,31 +2,11 @@ from __future__ import annotations
 
 import ast
 import copy
-import re
 from dataclasses import asdict, dataclass
 from typing import Any
 
-# Operators intentionally skip template brackets, stream shifts, and #include lines.
-_CPP_SKIP_LINE_MARKERS = (
-    "#",
-    "template",
-    "using ",
-    "std::vector",
-    "std::pair",
-    "std::map",
-    "std::unordered_map",
-    "std::set",
-    "std::unordered_set",
-    "std::priority_queue",
-    "std::queue",
-    "std::stack",
-    "std::cin",
-    "std::cout",
-    "std::cerr",
-    "cin ",
-    "cout ",
-    "cerr ",
-)
+from services.gateway import gateway_span
+from services.verification.ast_utils import check_syntax, find_cpp_mutation_sites
 
 
 @dataclass(frozen=True)
@@ -233,71 +213,54 @@ def generate_python_mutants(code: str, base_id: str, max_mutants: int = 4) -> li
     return mutants
 
 
-def _outside_quotes(line: str, pos: int) -> bool:
-    in_dq = False
-    in_sq = False
-    escaped = False
-    for i in range(pos):
-        ch = line[i]
-        if escaped:
-            escaped = False
-            continue
-        if ch == "\\":
-            escaped = True
-            continue
-        if ch == '"' and not in_sq:
-            in_dq = not in_dq
-        elif ch == "'" and not in_dq:
-            in_sq = not in_sq
-    return not in_dq and not in_sq
-
-
-def _strip_cpp_comment(line: str) -> str:
-    idx = line.find("//")
-    if idx != -1 and _outside_quotes(line, idx):
-        return line[:idx]
-    return line
+def _cpp_site_meta(kind: str, before: str, after: str) -> tuple[int, str, str]:
+    if kind == "ll_literal":
+        if before in ("0LL", "0ll"):
+            return 0, "CP_0LL_to_0", "value"
+        return 0, "CP_1LL_to_1", "value"
+    if kind == "dup_shrink":
+        return 0, "CP_drop_dup_shrink", "statement"
+    if kind == "type_specifier":
+        return 1, "CP_ll_to_int", "value"
+    if kind == "comparison":
+        names = {
+            ("<", "<="): "ROR_lt_to_lte",
+            ("<=", "<"): "ROR_lte_to_lt",
+            (">", ">="): "ROR_gt_to_gte",
+            (">=", ">"): "ROR_gte_to_gt",
+            ("==", "!="): "ROR_eq_to_neq",
+            ("!=", "=="): "ROR_neq_to_eq",
+        }
+        return 1, names.get((before, after), "ROR_cmp"), "decision"
+    if kind == "logical":
+        return 1, "LCR_and_to_or" if before == "&&" else "LCR_or_to_and", "decision"
+    if kind == "arithmetic":
+        return 2, "AOR_add_to_sub" if before == "+" else "AOR_sub_to_add", "value"
+    if kind == "literal_offbyone":
+        return 3, f"VAL_{before}_to_{after}", "value"
+    return 3, f"MUT_{kind}", "value"
 
 
 def generate_cpp_mutants(code: str, base_id: str, max_mutants: int = 4) -> list[Mutant]:
-    lines = code.splitlines()
-    # (priority, operator, category, pattern, replacement)
-    rules: list[tuple[int, str, str, str, str]] = [
-        (0, "CP_0LL_to_0", "value", r"\b0LL\b", "0"),
-        (0, "CP_1LL_to_1", "value", r"\b1LL\b", "1"),
-        (0, "CP_drop_dup_shrink", "statement", r"\+\+l;\s*--r;", ""),
-        (1, "ROR_lte_to_lt", "decision", r" <= ", " < "),
-        (1, "ROR_lt_to_lte", "decision", r" < ", " <= "),
-        (1, "ROR_gte_to_gt", "decision", r" >= ", " > "),
-        (1, "ROR_gt_to_gte", "decision", r" > ", " >= "),
-        (1, "ROR_eq_to_neq", "decision", r" == ", " != "),
-        (1, "ROR_neq_to_eq", "decision", r" != ", " == "),
-        (1, "LCR_and_to_or", "decision", r" && ", " || "),
-        (2, "AOR_plus1_to_minus1", "value", r" \+ 1\b", " - 1"),
-        (2, "AOR_minus1_to_plus1", "value", r" - 1\b", " + 1"),
-    ]
-
+    raw_bytes = code.encode("utf-8")
+    sites = find_cpp_mutation_sites(code)
     candidates: list[tuple[int, int, str, str, str, str, str]] = []
-    for line_no, raw_line in enumerate(lines, 1):
-        stripped = raw_line.strip()
-        if not stripped or any(marker in raw_line for marker in _CPP_SKIP_LINE_MARKERS):
-            continue
-        code_part = _strip_cpp_comment(raw_line)
-        comment_part = raw_line[len(code_part):]
 
-        for prio, op_name, category, pattern, repl in rules:
-            for m in re.finditer(pattern, code_part):
-                if not _outside_quotes(code_part, m.start()):
-                    continue
-                # Avoid corrupting ternary/declarations or `for (...; i < n; ...)` -> wait: `i < n` IS a great boundary mutant!
-                new_code_part = code_part[:m.start()] + repl + code_part[m.end():]
-                new_line = new_code_part + comment_part
-                if new_line == raw_line:
-                    continue
-                new_lines = lines.copy()
-                new_lines[line_no - 1] = new_line
-                full_code = "\n".join(new_lines)
-                candidates.append((prio, line_no, op_name, category, m.group(0).strip(), repl.strip() or "<deleted>", full_code))
+    for site in sites:
+        before = site["original"]
+        for repl in site["replacements"]:
+            prio, op_name, category = _cpp_site_meta(site["kind"], before, repl)
+            mutated_bytes = (
+                raw_bytes[: site["start_byte"]]
+                + repl.encode("utf-8")
+                + raw_bytes[site["end_byte"] :]
+            )
+            full_code = mutated_bytes.decode("utf-8")
+            if full_code == code:
+                continue
+            candidates.append(
+                (prio, site["line"], op_name, category, before.strip(), repl.strip() or "<deleted>", full_code)
+            )
 
     candidates.sort(key=lambda c: (c[0], c[1], c[2]))
 
@@ -306,12 +269,14 @@ def generate_cpp_mutants(code: str, base_id: str, max_mutants: int = 4) -> list[
     seen_cats: set[str] = set()
 
     for require_new_cat in (True, False):
-        for prio, line_no, op_name, category, before, after, full_code in candidates:
+        for _prio, line_no, op_name, category, before, after, full_code in candidates:
             if len(mutants) >= max_mutants:
                 return mutants
             if require_new_cat and category in seen_cats:
                 continue
             if full_code in seen_codes:
+                continue
+            if not check_syntax("cpp", full_code)["valid"]:
                 continue
             seen_codes.add(full_code)
             seen_cats.add(category)
@@ -332,11 +297,12 @@ def generate_cpp_mutants(code: str, base_id: str, max_mutants: int = 4) -> list[
 
 
 def generate_mutants(language: str, code: str, base_id: str, max_mutants: int = 4) -> list[Mutant]:
-    if language == "python":
-        return generate_python_mutants(code, base_id, max_mutants=max_mutants)
-    if language == "cpp":
-        return generate_cpp_mutants(code, base_id, max_mutants=max_mutants)
-    raise ValueError(f"Unsupported language for mutation testing: {language!r}")
+    with gateway_span("unstuck.verify.mutator", language=language, max_mutants=max_mutants):
+        if language == "python":
+            return generate_python_mutants(code, base_id, max_mutants=max_mutants)
+        if language == "cpp":
+            return generate_cpp_mutants(code, base_id, max_mutants=max_mutants)
+        raise ValueError(f"Unsupported language for mutation testing: {language!r}")
 
 
 def compute_mutation_metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:

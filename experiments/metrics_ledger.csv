@@ -18,6 +18,7 @@ timestamp,phase,config_id,bug_catch_rate,mutation_kill_rate,false_rejection_rate
 2026-12-24T20:05:31+00:00,phase4.2,v4_2_gemini_vision_ocr,,,,1.0000,,,2940.6,22220.2,,1.00,n=8 Pillow PNGs (4 code dark/light + 4 problem); fields=36/36; code_exact=1.0000; avg_code_sim=1.0000; prob_field_acc=1.0000
 2026-12-25,phase-4,unstuck_v4_5_local,,,,1.0,0.0,,,,,,83 passed / 2 skipped offline; 36/36 synthetic OCR; 0/12 spoiler leaks vs 11/12 naive; mutation/latency/false_rej pending notebooks
 2026-12-26,phase-5,gateway_v5_golden_py37,0.952,,0.000,,0.000,,4739.5,24668.4,,1.17,v0: 20/20 catch (100%) 7/15 false_rej (46.7%) p50=2578.7ms p95=6116.2ms; P4: 20/21 catch (95.2%) 0/15 false_rej (0.0%) 1 timeout; cache guard 0/15 FP at 0.85 (recall 0.533); chaos failover ok (6279.5ms)
+2026-12-26,phase-6,deep_verify_v6_hyp_consensus_ts,1.000,0.965,0.000,0.9989,,,1153.2,,,,Hyp(golden): 11/11 catch 0/11 FR p50=1153.2ms; Consensus(Groq+Gemini+sample_guard): 10/11 OK 10/10 catch 0/10 FR p50=8003.9ms (1 AMBIGUOUS_SPEC on \r\n); Py mut: 42/57->55/57 (55/55 non-equiv); C++ Tree-sitter: 128/128 valid; Stress: 5/5; Degraded OCR: avg_sim=0.9989 ast_valid=2/3
 
 
 

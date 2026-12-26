@@ -142,6 +142,25 @@ ROLE_ROUTING_TABLE: dict[str, RoleRoute] = {
         ),
         description="Layer 2 adversarial spoiler judge.",
     ),
+    "hypothesis_gen": RoleRoute(
+        primary="groq:openai/gpt-oss-120b",
+        fallbacks=(
+            "google:gemini-3.5-flash-lite",
+            "google:gemini-3.6-flash",
+            "google:gemini-3.8-flash",
+        ),
+        description="Generates deterministic Hypothesis @st.composite stdin strategies for deep verification.",
+    ),
+    "oracle_solver_a": RoleRoute(
+        primary="groq:openai/gpt-oss-120b",
+        fallbacks=("groq:llama-3.3-70b-versatile",),
+        description="Independent Groq oracle solver for multi-solver consensus.",
+    ),
+    "oracle_solver_b": RoleRoute(
+        primary="google:gemini-3.5-flash-lite",
+        fallbacks=("google:gemini-3.6-flash", "google:gemini-3.8-flash"),
+        description="Independent Gemini oracle solver for multi-solver consensus.",
+    ),
 }
 
 

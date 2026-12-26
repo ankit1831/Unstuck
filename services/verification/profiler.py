@@ -7,6 +7,8 @@ from typing import Any, Callable
 
 import numpy as np
 
+from services.gateway import gateway_span
+
 OPS_MARKER = "__UNSTUCK_OPS__"
 _OPS_RE = re.compile(rf"{OPS_MARKER}=(\d+)")
 
@@ -306,11 +308,12 @@ def instrument_cpp_op_counter(code: str) -> tuple[str, int]:
 
 
 def instrument_op_counter(language: str, code: str) -> tuple[str, int]:
-    if language == "python":
-        return instrument_python_op_counter(code)
-    if language == "cpp":
-        return instrument_cpp_op_counter(code)
-    raise ValueError(f"Unsupported language for profiling: {language!r}")
+    with gateway_span("unstuck.verify.profiler", stage="instrument", language=language):
+        if language == "python":
+            return instrument_python_op_counter(code)
+        if language == "cpp":
+            return instrument_cpp_op_counter(code)
+        raise ValueError(f"Unsupported language for profiling: {language!r}")
 
 
 def fit_complexity(
@@ -320,83 +323,89 @@ def fit_complexity(
     ops_budget: float = 100_000_000.0,
 ) -> ComplexityProfile:
     """Fit 1-parameter growth curves in log-space to avoid overfitting higher Big-O classes."""
-    if len(sizes) != len(ops) or len(sizes) < 3:
-        raise ValueError("Need at least 3 paired (size, ops) observations")
+    with gateway_span(
+        "unstuck.verify.profiler",
+        stage="fit",
+        sample_count=len(sizes),
+        max_n=max_n,
+    ):
+        if len(sizes) != len(ops) or len(sizes) < 3:
+            raise ValueError("Need at least 3 paired (size, ops) observations")
 
-    pairs = sorted((int(s), int(o)) for s, o in zip(sizes, ops) if int(s) >= 2)
-    if len(pairs) < 3:
-        raise ValueError("Need at least 3 observations with size >= 2")
+        pairs = sorted((int(s), int(o)) for s, o in zip(sizes, ops) if int(s) >= 2)
+        if len(pairs) < 3:
+            raise ValueError("Need at least 3 observations with size >= 2")
 
-    s_list = [p[0] for p in pairs]
-    o_list = [p[1] for p in pairs]
-    n_arr = np.array(s_list, dtype=np.float64)
-    y_arr = np.array(o_list, dtype=np.float64)
-    y_pos = np.maximum(y_arr, 1.0)
+        s_list = [p[0] for p in pairs]
+        o_list = [p[1] for p in pairs]
+        n_arr = np.array(s_list, dtype=np.float64)
+        y_arr = np.array(o_list, dtype=np.float64)
+        y_pos = np.maximum(y_arr, 1.0)
 
-    # Detect flat O(1) growth before comparing increasing curves.
-    y_mean = float(np.mean(y_pos))
-    rel_spread = float((np.max(y_pos) - np.min(y_pos)) / max(y_mean, 1.0))
-    ratio = float(np.max(y_pos) / max(np.min(y_pos), 1.0))
-    if np.max(y_arr) <= 0 or (rel_spread < 0.15 and ratio < 1.25):
-        proj = float(np.median(y_pos))
+        # Detect flat O(1) growth before comparing increasing curves.
+        y_mean = float(np.mean(y_pos))
+        rel_spread = float((np.max(y_pos) - np.min(y_pos)) / max(y_mean, 1.0))
+        ratio = float(np.max(y_pos) / max(np.min(y_pos), 1.0))
+        if np.max(y_arr) <= 0 or (rel_spread < 0.15 and ratio < 1.25):
+            proj = float(np.median(y_pos))
+            return ComplexityProfile(
+                predicted_big_o="O(1)",
+                r2_score=1.0,
+                log_rmse=0.0,
+                empirical_slope=0.0,
+                scale_constant=proj,
+                max_n=int(max_n),
+                projected_ops=round(proj, 1),
+                ops_budget=float(ops_budget),
+                tle_risk=bool(proj > ops_budget),
+                sizes=s_list,
+                ops=o_list,
+                all_scores={"O(1)": {"log_rmse": 0.0, "r2": 1.0, "scale": round(proj, 4)}},
+            )
+
+        ss_tot = float(np.sum((y_pos - y_mean) ** 2))
+        scores: dict[str, dict[str, float]] = {}
+        best_label = ""
+        best_rmse = float("inf")
+        best_r2 = 0.0
+        best_c = 1.0
+        best_fn: Callable[[np.ndarray], np.ndarray] = _COMPLEXITY_FNS[1][1]
+
+        for label, fn in _COMPLEXITY_FNS:
+            f_vals = np.maximum(fn(n_arr), 1e-12)
+            log_ratios = np.log(y_pos / f_vals)
+            log_mu = float(np.mean(log_ratios))
+            c = float(np.exp(log_mu))
+            log_rmse = float(np.sqrt(np.mean((log_ratios - log_mu) ** 2)))
+            preds = c * f_vals
+            ss_res = float(np.sum((y_pos - preds) ** 2))
+            r2 = 1.0 - (ss_res / ss_tot) if ss_tot > 0 else 1.0
+            scores[label] = {
+                "log_rmse": round(log_rmse, 5),
+                "r2": round(r2, 5),
+                "scale": round(c, 6),
+            }
+            if log_rmse < best_rmse:
+                best_rmse = log_rmse
+                best_label = label
+                best_r2 = r2
+                best_c = c
+                best_fn = fn
+
+        emp_slope = float(np.polyfit(np.log(n_arr), np.log(y_pos), 1)[0])
+        projected = float(best_c * best_fn(np.array([float(max_n)], dtype=np.float64))[0])
+
         return ComplexityProfile(
-            predicted_big_o="O(1)",
-            r2_score=1.0,
-            log_rmse=0.0,
-            empirical_slope=0.0,
-            scale_constant=proj,
+            predicted_big_o=best_label,
+            r2_score=round(best_r2, 5),
+            log_rmse=round(best_rmse, 5),
+            empirical_slope=round(emp_slope, 4),
+            scale_constant=round(best_c, 6),
             max_n=int(max_n),
-            projected_ops=round(proj, 1),
+            projected_ops=round(projected, 1),
             ops_budget=float(ops_budget),
-            tle_risk=bool(proj > ops_budget),
+            tle_risk=bool(projected > ops_budget),
             sizes=s_list,
             ops=o_list,
-            all_scores={"O(1)": {"log_rmse": 0.0, "r2": 1.0, "scale": round(proj, 4)}},
+            all_scores=scores,
         )
-
-    ss_tot = float(np.sum((y_pos - y_mean) ** 2))
-    scores: dict[str, dict[str, float]] = {}
-    best_label = ""
-    best_rmse = float("inf")
-    best_r2 = 0.0
-    best_c = 1.0
-    best_fn: Callable[[np.ndarray], np.ndarray] = _COMPLEXITY_FNS[1][1]
-
-    for label, fn in _COMPLEXITY_FNS:
-        f_vals = np.maximum(fn(n_arr), 1e-12)
-        log_ratios = np.log(y_pos / f_vals)
-        log_mu = float(np.mean(log_ratios))
-        c = float(np.exp(log_mu))
-        log_rmse = float(np.sqrt(np.mean((log_ratios - log_mu) ** 2)))
-        preds = c * f_vals
-        ss_res = float(np.sum((y_pos - preds) ** 2))
-        r2 = 1.0 - (ss_res / ss_tot) if ss_tot > 0 else 1.0
-        scores[label] = {
-            "log_rmse": round(log_rmse, 5),
-            "r2": round(r2, 5),
-            "scale": round(c, 6),
-        }
-        if log_rmse < best_rmse:
-            best_rmse = log_rmse
-            best_label = label
-            best_r2 = r2
-            best_c = c
-            best_fn = fn
-
-    emp_slope = float(np.polyfit(np.log(n_arr), np.log(y_pos), 1)[0])
-    projected = float(best_c * best_fn(np.array([float(max_n)], dtype=np.float64))[0])
-
-    return ComplexityProfile(
-        predicted_big_o=best_label,
-        r2_score=round(best_r2, 5),
-        log_rmse=round(best_rmse, 5),
-        empirical_slope=round(emp_slope, 4),
-        scale_constant=round(best_c, 6),
-        max_n=int(max_n),
-        projected_ops=round(projected, 1),
-        ops_budget=float(ops_budget),
-        tle_risk=bool(projected > ops_budget),
-        sizes=s_list,
-        ops=o_list,
-        all_scores=scores,
-    )

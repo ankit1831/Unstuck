@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+from services.gateway import gateway_span
 from services.sandbox.onlinecompiler import run_code_with_retry
 
 MAX_OUTPUT_CHARS = 65_536
@@ -181,10 +182,11 @@ def execute_code(
 ) -> dict[str, Any]:
     """Execute code locally in dev or via OnlineCompiler in production (`UNSTUCK_EXEC_BACKEND`)."""
     backend = resolve_exec_backend(language)
-    if backend == "local_python":
-        return _run_local_python(code, stdin, time_limit)
-    if backend == "local_cpp":
-        return _run_local_cpp(code, stdin, time_limit)
-    res = dict(remote_runner(language, code, stdin=stdin, time_limit=time_limit))
-    res.setdefault("backend", "remote_onlinecompiler")
-    return res
+    with gateway_span("unstuck.sandbox.exec", language=language, backend=backend):
+        if backend == "local_python":
+            return _run_local_python(code, stdin, time_limit)
+        if backend == "local_cpp":
+            return _run_local_cpp(code, stdin, time_limit)
+        res = dict(remote_runner(language, code, stdin=stdin, time_limit=time_limit))
+        res.setdefault("backend", "remote_onlinecompiler")
+        return res

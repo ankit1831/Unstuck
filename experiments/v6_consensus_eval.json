@@ -1,0 +1,115 @@
+[
+  {
+    "problem": "longest_unique_substring",
+    "consensus_status": "AMBIGUOUS_SPEC",
+    "solver_a": "openai/gpt-oss-120b",
+    "solver_b": "gemini-3.5-flash-lite",
+    "consensus_ms": 2838.4,
+    "disagreement": {
+      "stdin": "\r\n",
+      "expected": "1",
+      "actual": "0",
+      "error": ""
+    }
+  },
+  {
+    "problem": "tree_max_depth",
+    "consensus_status": "CONSENSUS_OK",
+    "solver_a": "openai/gpt-oss-120b",
+    "solver_b": "gemini-3.5-flash-lite",
+    "consensus_ms": 3056.4,
+    "disagreement": null,
+    "buggy_verdict": "wrong_answer",
+    "correct_verdict": "passed"
+  },
+  {
+    "problem": "topo_sort_possible",
+    "consensus_status": "CONSENSUS_OK",
+    "solver_a": "openai/gpt-oss-120b",
+    "solver_b": "gemini-3.5-flash-lite",
+    "consensus_ms": 3294.8,
+    "disagreement": null,
+    "buggy_verdict": "wrong_answer",
+    "correct_verdict": "passed"
+  },
+  {
+    "problem": "min_window_subarray_ge",
+    "consensus_status": "CONSENSUS_OK",
+    "solver_a": "openai/gpt-oss-120b",
+    "solver_b": "gemini-3.5-flash-lite",
+    "consensus_ms": 2320.8,
+    "disagreement": null,
+    "buggy_verdict": "wrong_answer",
+    "correct_verdict": "passed"
+  },
+  {
+    "problem": "house_robber",
+    "consensus_status": "CONSENSUS_OK",
+    "solver_a": "openai/gpt-oss-120b",
+    "solver_b": "gemini-3.5-flash-lite",
+    "consensus_ms": 2933.0,
+    "disagreement": null,
+    "buggy_verdict": "wrong_answer",
+    "correct_verdict": "passed"
+  },
+  {
+    "problem": "climb_stairs_ways",
+    "consensus_status": "CONSENSUS_OK",
+    "solver_a": "openai/gpt-oss-120b",
+    "solver_b": "gemini-3.5-flash-lite",
+    "consensus_ms": 8452.6,
+    "disagreement": null,
+    "buggy_verdict": "wrong_answer",
+    "correct_verdict": "passed"
+  },
+  {
+    "problem": "count_connected_components",
+    "consensus_status": "CONSENSUS_OK",
+    "solver_a": "openai/gpt-oss-120b",
+    "solver_b": "gemini-3.5-flash-lite",
+    "consensus_ms": 8131.1,
+    "disagreement": null,
+    "buggy_verdict": "wrong_answer",
+    "correct_verdict": "passed"
+  },
+  {
+    "problem": "unicode_palindrome",
+    "consensus_status": "CONSENSUS_OK",
+    "solver_a": "openai/gpt-oss-120b",
+    "solver_b": "gemini-3.5-flash-lite",
+    "consensus_ms": 8003.9,
+    "disagreement": null,
+    "buggy_verdict": "wrong_answer",
+    "correct_verdict": "passed"
+  },
+  {
+    "problem": "bsearch_first_ge",
+    "consensus_status": "CONSENSUS_OK",
+    "solver_a": "openai/gpt-oss-120b",
+    "solver_b": "gemini-3.5-flash-lite",
+    "consensus_ms": 8516.7,
+    "disagreement": null,
+    "buggy_verdict": "wrong_answer",
+    "correct_verdict": "passed"
+  },
+  {
+    "problem": "ship_capacity_bsearch",
+    "consensus_status": "CONSENSUS_OK",
+    "solver_a": "openai/gpt-oss-120b",
+    "solver_b": "gemini-3.5-flash-lite",
+    "consensus_ms": 8830.5,
+    "disagreement": null,
+    "buggy_verdict": "wrong_answer",
+    "correct_verdict": "passed"
+  },
+  {
+    "problem": "find_any_peak_multi",
+    "consensus_status": "CONSENSUS_OK",
+    "solver_a": "openai/gpt-oss-120b",
+    "solver_b": "gemini-3.5-flash-lite",
+    "consensus_ms": 8395.7,
+    "disagreement": null,
+    "buggy_verdict": "wrong_answer",
+    "correct_verdict": "passed"
+  }
+]

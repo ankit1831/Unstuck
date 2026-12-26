@@ -1,0 +1,50 @@
+[
+  {
+    "id": "py_bsearch_tilt_blur",
+    "kind": "code",
+    "language": "python",
+    "degradation": "tilt_blur",
+    "bytes": 78741,
+    "elapsed_ms": 21906.0,
+    "char_sim": 1.0,
+    "ast_valid": true,
+    "token_recall": null,
+    "model_used": "gemini-3.6-flash"
+  },
+  {
+    "id": "cpp_graph_glare",
+    "kind": "code",
+    "language": "cpp",
+    "degradation": "glare",
+    "bytes": 49714,
+    "elapsed_ms": 27129.9,
+    "char_sim": 0.9966,
+    "ast_valid": false,
+    "token_recall": null,
+    "model_used": "gemini-3.6-flash"
+  },
+  {
+    "id": "prob_ship_jpeg_crush",
+    "kind": "problem",
+    "language": "text",
+    "degradation": "jpeg_crush",
+    "bytes": 9658,
+    "elapsed_ms": 3245.6,
+    "char_sim": 0.4711,
+    "ast_valid": null,
+    "token_recall": 1.0,
+    "model_used": "gemini-3.5-flash-lite"
+  },
+  {
+    "id": "py_sliding_combined_phone",
+    "kind": "code",
+    "language": "python",
+    "degradation": "combined_phone",
+    "bytes": 14764,
+    "elapsed_ms": 21397.2,
+    "char_sim": 1.0,
+    "ast_valid": true,
+    "token_recall": null,
+    "model_used": "gemini-3.6-flash"
+  }
+]
