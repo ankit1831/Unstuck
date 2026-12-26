@@ -348,7 +348,11 @@ def main() -> None:
     work_dir = Path(args.work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
 
-    use_bf16 = bool(torch.cuda.is_available() and torch.cuda.is_bf16_supported())
+    use_bf16 = bool(
+        torch.cuda.is_available()
+        and torch.cuda.get_device_capability(0)[0] >= 8
+        and torch.cuda.is_bf16_supported()
+    )   
     gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU"
     print(f"Device: {gpu_name} | bf16={use_bf16} | model={args.model_id} | work_dir={work_dir}")
 

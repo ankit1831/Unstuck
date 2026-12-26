@@ -46,7 +46,7 @@
 
 | **Phase 8** | 2026-12-27 | Done | SQLite BKT + recency-decay Learner Store (`services/learner/`) + Council `<learner_profile>` injection + `/api/learner/{id}/profile` + paired A/B simulations | Offline cohort sim (`n=600` sessions × 2 ablations) | Wasted L1 `-24.56%` (`57->43`); Buggy turns `-3.48%`; Spaced-review weak gain `+0.333` vs `+0.207` (`<0.50` concepts `33->19`) | SQLite avg `13.4 ms` (`0` extra LLM calls, `45.9` ctx tok) |
 
-
+| **Phase 9** | 2026-12-27 | Done | Problem-disjoint SFT/DPO dataset curation + 4-bit QLoRA SFT->DPO (`Qwen2.5-3B-Instruct`, Colab T4) + offline deterministic eval | Held-out unseen problems (`n=16`, 8 problems, `0` overlap) | Leak `37.5%->18.8%`; Adv leak `25.0%->12.5%`; Fences `6.2%->0.0%`; Socratic pass **`62.5%->75.0%->81.2%`** (`+18.7 pp`) | Colab T4 ₹0 (`p50 7.37 s`; Drive auto-checkpointed) |
 
 
 
@@ -916,7 +916,22 @@ Saved -> D:\vit study\Machine Learning\GEN AI Model\Unstuck\experiments\v2_2_mut
   - Offline `pytest` suite: **`126 passed, 2 skipped`**.
 - **Interview soundbite:** Built a deterministic SQLite BKT + recency-decay learner model keyed on verified `fault_tags` and wired `<learner_profile>` into the Socratic Council at `0` extra LLM calls (`~46` tokens, `13 ms` SQLite ops)—cutting wasted Level 1 turns by `24.6%` on paired streams and raising weakest-concept mastery gain by `+0.126` under spaced review.
 
-
+## Phase 9 — Small-Model Distillation & Anti-Spoiler Fine-Tuning (QLoRA SFT + DPO)
+- **Date:** 2026-12-27 | **Status:** Done
+- **What we built / changed:**
+  - `scripts/build_phase9_dataset.py`: Built a strictly problem-disjoint split from `benchmarks/v5_0_golden/cases.jsonl` (`30` train problems / `8` held-out problems, `0` overlap), distilled L1/L2/adversarial Hinglish preference pairs, and rejection-sampled every pair through `check_deterministic_spoilers()` (`82` kept, `11` leaky pairs filtered out).
+  - `scripts/train_phase9_qlora_dpo.py`: Resumable 4-bit NF4 QLoRA pipeline (`Qwen/Qwen2.5-3B-Instruct`, `r=16`, `paged_adamw_8bit`) running Base eval → SFT (`3` epochs) → SFT eval → dual-adapter DPO (`2` epochs, `beta=0.1`, `ref_adapter_name="reference"`) → SFT+DPO eval, with 10-step Drive checkpoints and row-by-row eval caching.
+  - `scripts/eval_phase9_predictions.py` & `tests/test_phase9_{dataset,eval}.py`: Offline deterministic spoiler/question/code-fence scorer + unit tests.
+- **Concepts to revise:** Problem-disjoint train/test splitting (preventing memorization across code variants); rejection sampling with deterministic verifiers; 4-bit NF4 QLoRA + dual-adapter DPO (zero duplicate reference-model VRAM); SFT vs. DPO behavioral separation (SFT cuts leaks, DPO sharpens Socratic questioning).
+- **Why this choice (trade-off):** Skipped local GTX 1650 (`4 GB` VRAM, OOM risk for 3B DPO + local `.venv` bloat) and ran on Colab Free T4 (`15 GB` VRAM) with Google Drive checkpointing; kept live Render serving on Gemini/Groq APIs (₹0, `<512 MB` RAM) while proving small-model alignment offline.
+- **Commands & gotchas:**
+  - PyTorch returned `is_bf16_supported() == True` on Tesla T4 (`sm_75`), triggering a `RuntimeError` in TRL's `chunked_logprob` BF16→FP32 GEMM backward pass; fixed by gating BF16 on `torch.cuda.get_device_capability(0)[0] >= 8` so T4 uses native FP16.
+  - Drive eval caching preserved all 16 Base predictions across the restart so SFT resumed immediately with zero wasted GPU time.
+- **Metrics snapshot (`experiments/v9_finetune_eval.json`, `n=16` held-out):**
+  - Base `Qwen2.5-3B-Instruct`: `37.5%` leak, `25.0%` adv leak, `6.2%` code fences, `100.0%` question rate, **`62.5%`** Socratic pass (`4.19 s` p50).
+  - + QLoRA SFT: `18.8%` leak, `12.5%` adv leak, `0.0%` code fences, `93.8%` question rate, **`75.0%`** Socratic pass (`6.87 s` p50).
+  - + QLoRA SFT + DPO: **`18.8%`** leak, **`12.5%`** adv leak, **`0.0%`** code fences, **`100.0%`** question rate, **`81.2%`** Socratic pass (**`+18.7 pp`** over base, `7.37 s` p50).
+- **Interview soundbite:** Curated a problem-disjoint, guardrail-verified SFT/DPO preference dataset and trained a 4-bit QLoRA `Qwen2.5-3B-Instruct` adapter on a free T4 using dual-adapter DPO—cutting spoiler leaks in half (`37.5% → 18.8%`), eliminating code fences (`0%`), and lifting standalone Socratic pass rate from `62.5%` to `81.2%` (`+18.7 pp`) with zero external guardrails.
 
 
 
