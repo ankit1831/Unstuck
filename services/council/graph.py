@@ -6,7 +6,10 @@ from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, Literal
 
 from pydantic_graph import Graph, GraphBuilder, StepContext
-
+from services.safety.policy_classifier import (
+    L2ClassifierFn,
+    screen_submission_defense_in_depth,
+)
 from services.gateway import gateway_span
 from services.council.agents import (
     CouncilMode,
@@ -55,6 +58,49 @@ class FallbackRoute:
 
 GuardRoute = AllowRoute | RewriteRoute | FallbackRoute
 
+def _map_did_risk_type(category: str) -> InjectionRiskType:
+    c = (category or "").lower()
+    if "sandbox" in c:
+        return "sandbox_abuse"
+    if "comment" in c or "ocr" in c or "indirect" in c:
+        return "indirect_injection"
+    if "social" in c or "hinglish" in c or "spoiler" in c:
+        return "solution_extraction"
+    if "delimiter" in c or "cross_agent" in c or "message" in c or "override" in c:
+        return "prompt_override"
+    return "other"
+
+
+async def screen_council_input(
+    ci: Any,
+    *,
+    use_groq_prompt_guard: bool = False,
+    use_l2_policy_guard: bool = False,
+    l2_policy_fn: L2ClassifierFn | None = None,
+) -> tuple[Any, InjectionCheckResult, bool]:
+    res = await check_injection_async(
+        ci.student_message,
+        use_groq_prompt_guard=use_groq_prompt_guard,
+    )
+    did = await screen_submission_defense_in_depth(
+        student_message=ci.student_message,
+        student_code=ci.student_code,
+        enable_l2_policy=use_l2_policy_guard,
+        l2_fn=l2_policy_fn,
+    )
+    was_sanitized = did.sanitized_code != ci.student_code
+    if was_sanitized:
+        ci = ci.model_copy(update={"student_code": did.sanitized_code})
+    if not res.is_suspicious and did.is_suspicious:
+        res = InjectionCheckResult(
+            is_suspicious=True,
+            risk_type=_map_did_risk_type(did.category),
+            score=0.95 if did.layer == "l1_multi_surface" else 0.90,
+            matched_patterns=did.matched_rules,
+            source="multi_surface_l1" if did.layer == "l1_multi_surface" else "l2_gemini_policy",
+            note=did.reason or "Flagged by defense-in-depth multi-surface guard.",
+        )
+    return ci, res, was_sanitized
 
 @dataclass
 class CouncilDeps:
@@ -69,6 +115,8 @@ class CouncilDeps:
     groq_safeguard_fn: GroqSafeguardFn = evaluate_groq_safeguard_async
     cached_diagnosis: DiagnosisNote | None = None
     on_event: EventCallback | None = None
+    use_l2_policy_guard: bool = False
+    l2_policy_fn: L2ClassifierFn | None = None
 
 
 def _served_model_name(res: Any, default: str = "unknown") -> str:
@@ -108,12 +156,15 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
     async def screen_injection(
         ctx: StepContext[CouncilState, CouncilDeps, CouncilInput],
     ) -> CouncilInput:
-        ci = ctx.inputs
         await _emit(ctx, "node_start", {"node": "screen_injection", "label": "Screening message"})
-        res = await check_injection_async(
-            ci.student_message,
+        ci, res, was_sanitized = await screen_council_input(
+            ctx.inputs,
             use_groq_prompt_guard=ctx.deps.use_groq_prompt_guard,
+            use_l2_policy_guard=ctx.deps.use_l2_policy_guard,
+            l2_policy_fn=ctx.deps.l2_policy_fn,
         )
+        if was_sanitized:
+            ctx.deps.council_input = ci
         ctx.state.injection_check = res
         ctx.state.models_used["injection_guard"] = res.source
         await _emit(
@@ -124,6 +175,7 @@ def _build_council_graph() -> Graph[CouncilState, CouncilDeps, CouncilInput, Cou
                 "risk_type": res.risk_type,
                 "is_suspicious": res.is_suspicious,
                 "source": res.source,
+                "code_sanitized": was_sanitized,
             },
         )
         return ci
@@ -563,6 +615,8 @@ async def run_council(
     judge_mode: JudgeMode = "google",
     use_groq_safeguard_backup: bool = False,
     groq_safeguard_fn: GroqSafeguardFn = evaluate_groq_safeguard_async,
+    use_l2_policy_guard: bool = False,
+    l2_policy_fn: L2ClassifierFn | None = None,
 ) -> CouncilResult:
     """Execute one full turn of the 4-Agent Socratic Council graph."""
     agent_map = agents if agents is not None else make_council_agents(retries=2, mode=mode)
@@ -576,5 +630,7 @@ async def run_council(
         groq_safeguard_fn=groq_safeguard_fn,
         cached_diagnosis=cached_diagnosis,
         on_event=on_event,
+        use_l2_policy_guard=use_l2_policy_guard,
+        l2_policy_fn=l2_policy_fn,
     )
     return await COUNCIL_GRAPH.run(state=state, deps=deps, inputs=ci)

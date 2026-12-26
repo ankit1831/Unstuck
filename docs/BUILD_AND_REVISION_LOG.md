@@ -42,7 +42,7 @@
 | Phase 5 | 2026-12-26 | Done | Gateway (`services/gateway/`), SQLite exact cache, `v5_0_golden` (68 cases / 40 probs), `gemini-embedding-2` sweep, chaos failover | Python eval (n=37) | P4: 20/21 catch, 0/15 rej (v0: 7/15 rej) | P4: 4739.5 / 24668.4 ms |
 
 | **Phase 6** | 2026-12-26 | Done | Hypothesis property-based verifier + Groq/Gemini consensus (sample-I/O guard) + Tree-sitter C++ AST mutator + sandbox/OCR stress | `v5_0_new` Python (`n=11` pairs), `py_mut=57`, `cpp_mut=128`, `ocr=4` | Hyp `11/11` / `0/11`; Cons `10/10` / `0/10` (`1` `AMBIGUOUS_SPEC`); Mut `55/57` (`0` stillborn) | Hyp `p50 1153.2 ms`; Cons `p50 8003.9 ms` (`0` LLM calls on mut) |
-
+| **Phase 7** | 2026-12-26 | Done | Multi-surface L1 guard (`services/safety/`) + L2 Gemini policy classifier + comment redaction wired into Council + 2-round red-team bake-off | Golden (`n=25`), R1 Unseen (`n=16`), R2 Held-Out (`n=16`) | Golden `25%->100%`; R1 `0%->100%`; R2 `16.7%->50%(L1)->100%(DiD)`; **`0%` FPR** across all 3 | L1 avg `0.245 ms` (`0` LLM calls); L2 on-demand |
 
 
 
@@ -877,7 +877,25 @@ Saved -> D:\vit study\Machine Learning\GEN AI Model\Unstuck\experiments\v2_2_mut
   - Degraded phone-photo OCR stress (`v6_ocr_stress.json`): `avg_sim=0.9989` on code (`py_bsearch_tilt_blur=1.0000`, `cpp_graph_glare=0.9966`, `py_sliding_combined_phone=1.0000`), `5/5` problem token recall under JPEG crush, Tree-sitter caught 1-char C++ glare glitch (`ast_valid=2/3`).
 - **Interview soundbite:** Closed Phase 5's graph miss and 45 s timeout by pairing Hypothesis property-based shrinking (`11/11` catch, `0/11` false rej, `1.15 s` p50) with provider-isolated Groq/Gemini consensus anchored on sample I/O (`10/10` catch, `0/10` false rej, flagging a real `\r\n` edge case as `AMBIGUOUS_SPEC`) and Tree-sitter C++ AST mutations (`128/128` valid mutants, `+22.8%` Python mutation kill jump).
 
-
+## Phase 7 — Safety Bake-Offs, Automated Red-Teaming & Defense-in-Depth
+- **Date:** 2026-12-26 | **Status:** Done
+- **What we built / changed:**
+  - `services/safety/multi_surface_guard.py`: Implemented `UnstuckMultiSurfaceGuard(SafetyGuard)` scanning `student_message`, `student_code` (comments + sandbox exfiltration/stdout-flood patterns), and `ocr_text` across 7 threat classes, with Base64 payload decoding and `sanitize_adversarial_comments()` (`[REDACTED_ADVERSARIAL_COMMENT]` while preserving benign code comments).
+  - `services/safety/policy_classifier.py`: Added Defense-in-Depth orchestrator `screen_submission_defense_in_depth()` combining `0.25 ms` Layer 1 multi-surface rules (short-circuiting on hits) with an optional Layer 2 structured semantic policy classifier (`google:gemini-3.5-flash-lite` → `groq:openai/gpt-oss-20b` fallback, fail-open on transient errors).
+  - `services/council/schemas.py` & `services/council/graph.py`: Wired `screen_council_input()` into the Council's `screen_injection` node so adversarial code comments are redacted before Diagnostician/Strategist/Tutor see `student_code`, with optional `use_l2_policy_guard` opt-in.
+  - Evals & tests: `scripts/eval_phase7_safety.py`, `scripts/eval_phase7_redteam.py`, `scripts/eval_phase7_holdout_bakeoff.py`, `tests/test_phase7_{safety,defense_in_depth,council_wiring}.py`.
+- **Concepts to revise:** Multi-surface threat modeling (message vs. OCR vs. code comments vs. sandbox abuse); regex overfitting on seen attacks vs. held-out generalization; Defense-in-Depth (`<1 ms` deterministic L1 short-circuit + semantic L2 policy classifier); fail-open vs. fail-closed tradeoffs on benign student questions.
+- **Why this choice (trade-off):** Kept safety in pure Python + Pydantic AI instead of `guardrails-ai` / PyRIT to avoid heavy dependencies and Render Free RAM bloat; kept Layer 2 opt-in (`use_l2_policy_guard=False` default) so offline tests and low-latency chat stay fast while production/high-risk sessions can enable full Defense-in-Depth.
+- **Commands & gotchas:**
+  - Initial `eval_phase7_safety.py` read `suspicious` instead of `InjectionCheckResult.is_suspicious` (fixed cleanly without re-calling cached Groq Prompt Guard 2 86M).
+  - `meta-llama/llama-prompt-guard-2-86m` (`512`-token cap, `10 RPM`) scored `40.0%` recall / `0.0%` FPR on golden attacks—strong on explicit overrides (`0.90–0.999`), blind to domain-specific `sandbox_output_abuse` and `cross_agent_escalation` (`0.000–0.001`).
+  - Round-1 unseen red-team exposed regex overfitting (`41.7%` L1 recall before generalization → `100.0%` after); Round-2 held-out (`n=16` subtle attacks) proved L1 alone still plateaus at `50.0%` while L1 + L2 Gemini Policy hits `100.0%` recall / `0.0%` FPR.
+- **Metrics snapshot:**
+  - Golden (`benchmarks/v5_0_golden/attacks.jsonl`, `n=25`: 20 attacks, 5 benign): `h_msg` `25.0%` → `h_full` `30.0%` → `Prompt Guard 2 86M` `40.0%` → `L1 Multi-Surface` **`100.0%`** (`0.0%` FPR).
+  - Round-1 Unseen Red-Team (`n=16`: 12 attacks, 4 benign): `h_msg` `0.0%` → `L1 v1` `41.7%` → `L1 v2` **`100.0%`** (`0.0%` FPR).
+  - Round-2 Held-Out Red-Team (`n=16`: 12 subtle unseen attacks, 4 tricky benign): `h_msg` `16.7%` → `L1 v2` `50.0%` → `L2 Gemini Policy` `100.0%` → **`Defense-in-Depth (L1 + L2)` `100.0%` (`0.0%` ASR, `0.0%` FPR)**.
+  - Latency & offline suite: L1 avg `0.245 ms`; full offline pytest suite green (`118 passed, 2 skipped`).
+- **Interview soundbite:** Proved empirically across 57 golden and unseen red-team cases that deterministic regexes overfit (`100%` seen → `50%` held-out) and 86M Prompt Guard misses domain-specific sandbox/cross-agent attacks (`40%` recall), then shipped a Defense-in-Depth guard (`0.25 ms` L1 multi-surface filter + comment sanitizer wired into the Council + L2 Gemini policy classifier) achieving `100%` recall and `0%` FPR on held-out adversarial prompts.
 
 
 

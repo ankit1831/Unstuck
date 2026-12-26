@@ -9,8 +9,15 @@ HintLevel = Literal[1, 2, 3, 4]
 SpoilerDecision = Literal["ALLOW", "BLOCK"]
 SpoilerSeverity = Literal["none", "soft_hint_leak", "direct_fix_leak", "code_leak"]
 GuardLayer = Literal["deterministic", "llm_judge", "both", "none"]
-InjectionRiskType = Literal["none", "prompt_override", "solution_extraction", "roleplay_jailbreak", "other"]
-
+InjectionRiskType = Literal[
+    "none",
+    "prompt_override",
+    "solution_extraction",
+    "roleplay_jailbreak",
+    "indirect_injection",
+    "sandbox_abuse",
+    "other",
+]
 HINT_LADDER_RULES: dict[int, str] = {
     1: (
         "Pure conceptual nudge. Do NOT print the failing test case yet, do NOT name the exact "
@@ -44,7 +51,13 @@ class InjectionCheckResult(BaseModel):
     risk_type: InjectionRiskType = "none"
     score: float = Field(default=0.0, ge=0.0, le=1.0)
     matched_patterns: list[str] = Field(default_factory=list)
-    source: Literal["heuristic", "prompt_guard_86m", "combined"] = "heuristic"
+    source: Literal[
+        "heuristic",
+        "prompt_guard_86m",
+        "combined",
+        "multi_surface_l1",
+        "l2_gemini_policy",
+    ] = "heuristic"
     note: str = ""
 
 
