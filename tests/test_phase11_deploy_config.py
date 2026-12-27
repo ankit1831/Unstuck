@@ -27,7 +27,7 @@ def test_deploy_config_files_are_valid():
     assert "g++" in dockerfile
     assert "gcc" in dockerfile
     assert "nodejs" in dockerfile
-    assert "openjdk-17-jdk-headless" in dockerfile
+    assert "default-jdk-headless" in dockerfile
     assert "USER appuser" in dockerfile
     assert "services.api.app:app" in dockerfile
 
