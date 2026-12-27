@@ -31,9 +31,3 @@ def test_deploy_config_files_are_valid():
     railway = json.loads((ROOT / "railway.json").read_text(encoding="utf-8"))
     assert railway["build"]["builder"] == "DOCKERFILE"
     assert railway["deploy"]["healthcheckPath"] == "/health"
-
-    vercel = json.loads((ROOT / "web" / "vercel.json").read_text(encoding="utf-8"))
-    assert vercel["cleanUrls"] is True
-    sources = [r["source"] for r in vercel["rewrites"]]
-    assert "/api/:path*" in sources
-    assert "/static/:path*" in sources

@@ -49,7 +49,7 @@
 | **Phase 9** | 2026-12-27 | Done | Problem-disjoint SFT/DPO dataset curation + 4-bit QLoRA SFT->DPO (`Qwen2.5-3B-Instruct`, Colab T4) + offline deterministic eval | Held-out unseen problems (`n=16`, 8 problems, `0` overlap) | Leak `37.5%->18.8%`; Adv leak `25.0%->12.5%`; Fences `6.2%->0.0%`; Socratic pass **`62.5%->75.0%->81.2%`** (`+18.7 pp`) | Colab T4 ₹0 (`p50 7.37 s`; Drive auto-checkpointed) |
 
 | **Phase 10** | 2026-12-27 | Done | Public HF adapter publish + SQLite PBKDF2/HMAC auth + two-tab `/dashboard` (My Learning & System/Evals) + `/app` wiring + `9/9` Release Gate + GitHub Actions CI | Offline Release Gate + full `pytest` suite | `9/9` Gate READY (`0%` leak, `100%` DiD recall, `0%` FPR, `81.2%` DPO pass); **`134 passed, 2 skipped`** | Pure HTML/CSS/JS + stdlib auth (`0` extra deps, ₹0 CI) |
-
+| **Phase 11** | 2026-12-27 | Done | Hardened `Dockerfile` (`python:3.12-slim` + `g++`, non-root `appuser`), `/data` persistent volume hook, `railway.json`, GHCR gated CI/CD, live cloud smoke test & production `README.md` | Live production URL + CI/CD pipeline | `6/6` live smoke checks PASS (`/health` Python+C++, auth `/data` persistence, SSE Council); `9/9` Gate READY; CI + GHCR green | Railway Free (`$5/mo` usage credits, `0.5 GB` volume, ₹0) |
 
 
 
@@ -946,4 +946,23 @@ Saved -> D:\vit study\Machine Learning\GEN AI Model\Unstuck\experiments\v2_2_mut
 - **Metrics snapshot:** Release Gate **`9/9 READY`**; full offline `pytest` suite **`134 passed, 2 skipped`**.
 - **Interview soundbite:** Turned Unstuck's 9 phases of experiments and BKT learner tracking into a dual-view analytics product (personalized learner readiness/stuck diagnostics + system-wide LLMOps eval dashboard) guarded by a 9-check CI release gate and a publicly published QLoRA DPO adapter.
 
-
+## Phase 11 — Production Containerization, Persistent Cloud Launch & Live Smoke Verification
+- **Date:** 2026-12-27 | **Status:** Done
+- **What we built / changed:**
+  - `services/learner/store.py`: Added `resolve_default_db_path()` honoring `UNSTUCK_DB_PATH` and `RAILWAY_VOLUME_MOUNT_PATH` so SQLite (`learner_state.db`) persists user accounts and BKT mastery states across container restarts on Railway's mounted `/data` volume.
+  - `Dockerfile`, `.dockerignore`, & `railway.json`: Hardened `python:3.12-slim` image bundled with `g++` for C++ sandbox compilation, non-root `appuser` (`uid 10001`), runtime volume permission handoff (`setpriv`), built-in `/health` `HEALTHCHECK`, dynamic `$PORT` binding, and Railway config-as-code.
+  - `requirements.txt` & `services/council/a2a_server.py`: Fixed keyless Linux CI failures caught by GitHub Actions (deferred Pydantic AI model resolution at import time + synced missing `hypothesis`, `tree-sitter`, `tree-sitter-cpp`, and `tree-sitter-python` packages).
+  - `.github/workflows/ci.yml`: Upgraded CI/CD so `build-and-push-image` builds and pushes versioned production containers to GitHub Container Registry (`ghcr.io/ankit1831/unstuck:latest` + commit SHA) only after all `136` tests and the `9/9` Release Gate pass.
+  - `scripts/smoke_phase11_live.py` & `tests/test_phase11_deploy_config.py`: Automated 6-point live production smoke verifier + deployment config unit tests.
+  - `web/index.html`, `README.md`, & `docs/RESUME_AND_INTERVIEW_BRIEF.md`: Updated live hero metrics, generated benchmark impact SVG charts, added Mermaid architecture diagrams, and compiled an ATS-aligned resume & interview brief.
+- **Concepts to revise:** Non-root container security + mounted volume ownership handoff (`RAILWAY_RUN_UID=0` → `chown` → `setpriv`); gated CI/CD container promotion (`test-and-gate` → GHCR); zero-dependency production smoke testing against live SSE streams.
+- **Why this choice (trade-off):** Deployed full-stack directly on Railway Free (`$5/mo` usage credits, `0.5 GB` persistent volume, ₹0) instead of splitting frontend/backend across Vercel + Railway — avoiding an extra proxy hop on SSE streaming and keeping one self-contained Docker service with zero cold-config drift.
+- **Metrics snapshot (`experiments/v11_live_smoke.json` against `https://unstuck-production-d9b6154c.up.railway.app`):**
+  - `GET /health`: HTTP `200` (`538.7 ms`, `runnable=['cpp', 'python']`).
+  - `GET /`, `/app`, `/dashboard`: all HTTP `200` HTML (`1368.2 ms`).
+  - `GET /api/metrics/overview`: HTTP `200` (`460.4 ms`, `4` headline gains).
+  - `POST /api/auth/register` + `GET /api/auth/me`: HTTP `200` (`799.3 ms`, persisted to `/data`).
+  - `GET /api/learner/{id}/dashboard`: HTTP `200` (`382.0 ms`).
+  - `POST /api/session/stream` (`rstrip_trap`): HTTP `200` (`4637.4 ms`, `15` SSE events, `guard=ALLOW`, `215`-char Socratic hint).
+  - Overall: **`6/6` live smoke PASS**, **`9/9` Release Gate READY**, **`136 passed, 2 skipped`**.
+- **Interview soundbite:** Containerized Unstuck's Python/C++ verification sandbox and 4-agent Socratic Council into a hardened non-root Docker image gated by GitHub Actions CI (`136` tests + `9/9` ML release gate → GHCR) and shipped live on Railway with persistent `/data` SQLite storage and `6/6` verified live SSE smoke checks at ₹0.

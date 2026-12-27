@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 490" width="1120" height="490" role="img" aria-label="Verification Evolution: Bug Catch vs False Rejection">
+  <title>Verification Evolution: Bug Catch vs False Rejection</title>
+  <defs><style>text { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace; }</style></defs>
+  <rect x="0" y="0" width="1120" height="490" rx="16" fill="#141413" stroke="#2e2d29"/>
+  <text x="40" y="42" font-size="21" font-weight="700" fill="#f2efe9">Verification Journey (Phase 0.3 → Phase 6)</text>
+  <text x="40" y="63" font-size="12" fill="#9c9a92">Bug Catch Rate vs. False Rejection Rate across increasingly hard benchmarks (v1.0 → v1.1 → v1.2 → v5.0 golden)</text>
+  <rect x="939" y="24" width="141" height="28" rx="14" fill="#3eb489" fill-opacity="0.16" stroke="#3eb489" stroke-opacity="0.5"/>
+  <text x="1009.5" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#3eb489">0% False Rej (v6)</text>
+  <line x1="40" y1="78" x2="1080" y2="78" stroke="#2e2d29"/>
+  <rect x="40" y="96" width="1040" height="355" rx="12" fill="#1b1b19" stroke="#2e2d29"/>
+  <text x="60" y="122" font-size="14.5" font-weight="700" fill="#f2efe9">Bug Catch Rate (%) vs. False Rejection Rate (%)</text>
+  <text x="60" y="140" font-size="11" fill="#9c9a92">Notice how v1.2 blind mental-math and v5.0 single-prompt LLM both spike ~47–50% false rejections, while differential verification holds 0.0%.</text>
+  <rect x="760" y="114" width="12" height="12" rx="3" fill="#3eb489"/>
+  <text x="778" y="124" font-size="11.5" fill="#f2efe9">Bug Catch Rate (higher = better)</text>
+  <rect x="760" y="134" width="12" height="12" rx="3" fill="#b91c3c"/>
+  <text x="778" y="144" font-size="11.5" fill="#f2efe9">False Rejection Rate (lower = better)</text>
+  <line x1="92" y1="376.0" x2="1040" y2="376.0" stroke="#262521"/>
+  <text x="82" y="380.0" text-anchor="end" class="mono" font-size="10.5" fill="#9c9a92">0%</text>
+  <line x1="92" y1="326.0" x2="1040" y2="326.0" stroke="#262521"/>
+  <text x="82" y="330.0" text-anchor="end" class="mono" font-size="10.5" fill="#9c9a92">25%</text>
+  <line x1="92" y1="276.0" x2="1040" y2="276.0" stroke="#262521"/>
+  <text x="82" y="280.0" text-anchor="end" class="mono" font-size="10.5" fill="#9c9a92">50%</text>
+  <line x1="92" y1="226.0" x2="1040" y2="226.0" stroke="#262521"/>
+  <text x="82" y="230.0" text-anchor="end" class="mono" font-size="10.5" fill="#9c9a92">75%</text>
+  <line x1="92" y1="176.0" x2="1040" y2="176.0" stroke="#262521"/>
+  <text x="82" y="180.0" text-anchor="end" class="mono" font-size="10.5" fill="#9c9a92">100%</text>
+  <rect x="111.4" y="176.0" width="26" height="200.0" rx="4" fill="#3eb489"/>
+  <text x="124.4" y="170.0" text-anchor="middle" class="mono" font-size="9" fill="#3eb489">100</text>
+  <rect x="141.4" y="373.5" width="26" height="2.5" rx="4" fill="#b91c3c" fill-opacity="0.35"/>
+  <text x="139.4" y="394" text-anchor="middle" font-size="10.5" fill="#f2efe9">v0.3</text>
+  <text x="139.4" y="407" text-anchor="middle" font-size="10.5" fill="#9c9a92">Bifrost</text>
+  <rect x="206.2" y="276.0" width="26" height="100.0" rx="4" fill="#3eb489"/>
+  <text x="219.2" y="270.0" text-anchor="middle" class="mono" font-size="9" fill="#3eb489">50</text>
+  <rect x="236.2" y="276.0" width="26" height="100.0" rx="4" fill="#b91c3c" fill-opacity="1.0"/>
+  <text x="249.2" y="270.0" text-anchor="middle" class="mono" font-size="9" fill="#b91c3c">50</text>
+  <text x="234.2" y="394" text-anchor="middle" font-size="10.5" fill="#f2efe9">v1.2</text>
+  <text x="234.2" y="407" text-anchor="middle" font-size="10.5" fill="#9c9a92">Blind LLM</text>
+  <rect x="301.0" y="198.2" width="26" height="177.8" rx="4" fill="#3eb489"/>
+  <text x="314.0" y="192.2" text-anchor="middle" class="mono" font-size="9" fill="#3eb489">89</text>
+  <rect x="331.0" y="373.5" width="26" height="2.5" rx="4" fill="#b91c3c" fill-opacity="0.35"/>
+  <text x="329.0" y="394" text-anchor="middle" font-size="10.5" fill="#f2efe9">v1.3</text>
+  <text x="329.0" y="407" text-anchor="middle" font-size="10.5" fill="#9c9a92">Diff Test</text>
+  <rect x="395.8" y="196.0" width="26" height="180.0" rx="4" fill="#3eb489"/>
+  <text x="408.8" y="190.0" text-anchor="middle" class="mono" font-size="9" fill="#3eb489">90</text>
+  <rect x="425.8" y="373.5" width="26" height="2.5" rx="4" fill="#b91c3c" fill-opacity="0.35"/>
+  <text x="423.8" y="394" text-anchor="middle" font-size="10.5" fill="#f2efe9">v1.4</text>
+  <text x="423.8" y="407" text-anchor="middle" font-size="10.5" fill="#9c9a92">Batched</text>
+  <rect x="490.6" y="301.0" width="26" height="75.0" rx="4" fill="#3eb489"/>
+  <text x="503.6" y="295.0" text-anchor="middle" class="mono" font-size="9" fill="#3eb489">38</text>
+  <rect x="520.6" y="373.5" width="26" height="2.5" rx="4" fill="#b91c3c" fill-opacity="0.35"/>
+  <text x="518.6" y="394" text-anchor="middle" font-size="10.5" fill="#f2efe9">v1.5</text>
+  <text x="518.6" y="407" text-anchor="middle" font-size="10.5" fill="#9c9a92">v1.2 Hard</text>
+  <rect x="585.4" y="176.0" width="26" height="200.0" rx="4" fill="#3eb489"/>
+  <text x="598.4" y="170.0" text-anchor="middle" class="mono" font-size="9" fill="#3eb489">100</text>
+  <rect x="615.4" y="373.5" width="26" height="2.5" rx="4" fill="#b91c3c" fill-opacity="0.35"/>
+  <text x="613.4" y="394" text-anchor="middle" font-size="10.5" fill="#f2efe9">v1.6</text>
+  <text x="613.4" y="407" text-anchor="middle" font-size="10.5" fill="#9c9a92">AST+Tgt</text>
+  <rect x="680.2" y="176.0" width="26" height="200.0" rx="4" fill="#3eb489"/>
+  <text x="693.2" y="170.0" text-anchor="middle" class="mono" font-size="9" fill="#3eb489">100</text>
+  <rect x="710.2" y="282.6" width="26" height="93.4" rx="4" fill="#b91c3c" fill-opacity="1.0"/>
+  <text x="723.2" y="276.6" text-anchor="middle" class="mono" font-size="9" fill="#b91c3c">47</text>
+  <text x="708.2" y="394" text-anchor="middle" font-size="10.5" fill="#f2efe9">v5.0</text>
+  <text x="708.2" y="407" text-anchor="middle" font-size="10.5" fill="#9c9a92">V0 Prompt</text>
+  <rect x="775.0" y="185.6" width="26" height="190.4" rx="4" fill="#3eb489"/>
+  <text x="788.0" y="179.6" text-anchor="middle" class="mono" font-size="9" fill="#3eb489">95</text>
+  <rect x="805.0" y="373.5" width="26" height="2.5" rx="4" fill="#b91c3c" fill-opacity="0.35"/>
+  <text x="803.0" y="394" text-anchor="middle" font-size="10.5" fill="#f2efe9">v5.0</text>
+  <text x="803.0" y="407" text-anchor="middle" font-size="10.5" fill="#9c9a92">P4 Verif</text>
+  <rect x="869.8" y="176.0" width="26" height="200.0" rx="4" fill="#3eb489"/>
+  <text x="882.8" y="170.0" text-anchor="middle" class="mono" font-size="9" fill="#3eb489">100</text>
+  <rect x="899.8" y="373.5" width="26" height="2.5" rx="4" fill="#b91c3c" fill-opacity="0.35"/>
+  <text x="897.8" y="394" text-anchor="middle" font-size="10.5" fill="#f2efe9">v6.0</text>
+  <text x="897.8" y="407" text-anchor="middle" font-size="10.5" fill="#9c9a92">Hypoth.</text>
+  <rect x="964.6" y="176.0" width="26" height="200.0" rx="4" fill="#3eb489"/>
+  <text x="977.6" y="170.0" text-anchor="middle" class="mono" font-size="9" fill="#3eb489">100</text>
+  <rect x="994.6" y="373.5" width="26" height="2.5" rx="4" fill="#b91c3c" fill-opacity="0.35"/>
+  <text x="992.6" y="394" text-anchor="middle" font-size="10.5" fill="#f2efe9">v6.0</text>
+  <text x="992.6" y="407" text-anchor="middle" font-size="10.5" fill="#9c9a92">Consens.</text>
+  <text x="40" y="475" font-size="10.5" fill="#6e6c65">Sources: metrics_ledger.csv · BUILD_AND_REVISION_LOG.md · v6_hypothesis_eval.json · v6_consensus_eval.json (Note: v1.2 blind mental-math audited clean repro = 5/10)</text>
+</svg>

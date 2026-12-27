@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 500" width="1120" height="500" role="img" aria-label="Mutation Testing &amp; C++ Tree-sitter AST Coverage">
+  <title>Mutation Testing &amp; C++ Tree-sitter AST Coverage</title>
+  <defs><style>text { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace; }</style></defs>
+  <rect x="0" y="0" width="1120" height="500" rx="16" fill="#141413" stroke="#2e2d29"/>
+  <text x="40" y="42" font-size="21" font-weight="700" fill="#f2efe9">Mutation Kill Rates &amp; Tree-sitter C++ AST Coverage</text>
+  <text x="40" y="63" font-size="12" fill="#9c9a92">Testing how well Unstuck&#x27;s verifiers catch real injected bugs (left) and AST-safe C++ mutant distribution (right)</text>
+  <rect x="939" y="24" width="141" height="28" rx="14" fill="#3eb489" fill-opacity="0.16" stroke="#3eb489" stroke-opacity="0.5"/>
+  <text x="1009.5" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#3eb489">128/128 Valid C++</text>
+  <line x1="40" y1="78" x2="1080" y2="78" stroke="#2e2d29"/>
+  <rect x="40" y="96" width="460" height="365" rx="12" fill="#1b1b19" stroke="#2e2d29"/>
+  <text x="60" y="122" font-size="14.5" font-weight="700" fill="#f2efe9">Mutation Kill Rate Progression</text>
+  <text x="60" y="140" font-size="11" fill="#9c9a92">Higher = stronger test generation &amp; bug detection</text>
+  <text x="60" y="170" font-size="12" font-weight="600" fill="#f2efe9">Phase 2.2 Layer A (Fixed Suite)</text>
+  <rect x="60" y="178" width="320" height="24" rx="6" fill="#262521"/>
+  <rect x="60" y="178" width="225.9" height="24" rx="6" fill="#6e6c65"/>
+  <text x="392" y="194" class="mono" font-size="12.5" font-weight="700" fill="#6e6c65">70.6%</text>
+  <text x="444" y="194" class="mono" font-size="10.5" fill="#9c9a92">(12/17)</text>
+  <text x="60" y="232" font-size="12" font-weight="600" fill="#f2efe9">Phase 2.2 Combined (A + Grey-Box)</text>
+  <rect x="60" y="240" width="320" height="24" rx="6" fill="#262521"/>
+  <rect x="60" y="240" width="244.7" height="24" rx="6" fill="#dca036"/>
+  <text x="392" y="256" class="mono" font-size="12.5" font-weight="700" fill="#dca036">76.5%</text>
+  <text x="444" y="256" class="mono" font-size="10.5" fill="#9c9a92">(13/17)</text>
+  <text x="60" y="294" font-size="12" font-weight="600" fill="#f2efe9">Phase 6 Python (Sample-Only)</text>
+  <rect x="60" y="302" width="320" height="24" rx="6" fill="#262521"/>
+  <rect x="60" y="302" width="235.8" height="24" rx="6" fill="#e06d3b"/>
+  <text x="392" y="318" class="mono" font-size="12.5" font-weight="700" fill="#e06d3b">73.7%</text>
+  <text x="444" y="318" class="mono" font-size="10.5" fill="#9c9a92">(42/57)</text>
+  <text x="60" y="356" font-size="12" font-weight="600" fill="#f2efe9">Phase 6 Python (Hypothesis)</text>
+  <rect x="60" y="364" width="320" height="24" rx="6" fill="#262521"/>
+  <rect x="60" y="364" width="308.8" height="24" rx="6" fill="#3eb489"/>
+  <text x="392" y="380" class="mono" font-size="12.5" font-weight="700" fill="#3eb489">96.5%</text>
+  <text x="444" y="380" class="mono" font-size="10.5" fill="#9c9a92">(55/57)</text>
+  <text x="60" y="438" font-size="11.5" fill="#9c9a92">Hypothesis lift: <tspan fill="#3eb489" font-weight="700">+22.8 pp</tspan> · C++ Tree-sitter: <tspan fill="#3eb489" font-weight="700">31/31</tspan> base valid, <tspan fill="#3eb489" font-weight="700">0</tspan> stillborn</text>
+  <rect x="520" y="96" width="560" height="365" rx="12" fill="#1b1b19" stroke="#2e2d29"/>
+  <text x="540" y="122" font-size="14.5" font-weight="700" fill="#f2efe9">C++ Tree-sitter Mutation Operators (128 total)</text>
+  <text x="540" y="140" font-size="11" fill="#9c9a92">Byte-offset AST slicing skips #include, comments, templates, and cout &lt;&lt;</text>
+  <text x="540" y="175" class="mono" font-size="10" fill="#f2efe9">ROR_lt_to_lte</text>
+  <rect x="540" y="180" width="180" height="10" rx="3" fill="#262521"/>
+  <rect x="540" y="180" width="150.0" height="10" rx="3" fill="#3eb489"/>
+  <text x="728" y="189" class="mono" font-size="10.5" font-weight="700" fill="#3eb489">26</text>
+  <text x="540" y="212" class="mono" font-size="10" fill="#f2efe9">CP_ll_to_int</text>
+  <rect x="540" y="217" width="180" height="10" rx="3" fill="#262521"/>
+  <rect x="540" y="217" width="138.5" height="10" rx="3" fill="#e06d3b"/>
+  <text x="728" y="226" class="mono" font-size="10.5" font-weight="700" fill="#e06d3b">24</text>
+  <text x="540" y="249" class="mono" font-size="10" fill="#f2efe9">AOR_sub_to_add</text>
+  <rect x="540" y="254" width="180" height="10" rx="3" fill="#262521"/>
+  <rect x="540" y="254" width="92.3" height="10" rx="3" fill="#5ba4cf"/>
+  <text x="728" y="263" class="mono" font-size="10.5" font-weight="700" fill="#5ba4cf">16</text>
+  <text x="540" y="286" class="mono" font-size="10" fill="#f2efe9">AOR_add_to_sub</text>
+  <rect x="540" y="291" width="180" height="10" rx="3" fill="#262521"/>
+  <rect x="540" y="291" width="69.2" height="10" rx="3" fill="#5ba4cf"/>
+  <text x="728" y="300" class="mono" font-size="10.5" font-weight="700" fill="#5ba4cf">12</text>
+  <text x="540" y="323" class="mono" font-size="10" fill="#f2efe9">VAL_1_to_0</text>
+  <rect x="540" y="328" width="180" height="10" rx="3" fill="#262521"/>
+  <rect x="540" y="328" width="63.5" height="10" rx="3" fill="#dca036"/>
+  <text x="728" y="337" class="mono" font-size="10.5" font-weight="700" fill="#dca036">11</text>
+  <text x="540" y="360" class="mono" font-size="10" fill="#f2efe9">ROR_eq_to_neq</text>
+  <rect x="540" y="365" width="180" height="10" rx="3" fill="#262521"/>
+  <rect x="540" y="365" width="51.9" height="10" rx="3" fill="#3eb489"/>
+  <text x="728" y="374" class="mono" font-size="10.5" font-weight="700" fill="#3eb489">9</text>
+  <text x="540" y="397" class="mono" font-size="10" fill="#f2efe9">ROR_lte_to_lt</text>
+  <rect x="540" y="402" width="180" height="10" rx="3" fill="#262521"/>
+  <rect x="540" y="402" width="51.9" height="10" rx="3" fill="#3eb489"/>
+  <text x="728" y="411" class="mono" font-size="10.5" font-weight="700" fill="#3eb489">9</text>
+  <text x="800" y="175" class="mono" font-size="10" fill="#f2efe9">VAL_0_to_1</text>
+  <rect x="800" y="180" width="180" height="10" rx="3" fill="#262521"/>
+  <rect x="800" y="180" width="46.2" height="10" rx="3" fill="#dca036"/>
+  <text x="988" y="189" class="mono" font-size="10.5" font-weight="700" fill="#dca036">8</text>
+  <text x="800" y="212" class="mono" font-size="10" fill="#f2efe9">LCR_and_to_or</text>
+  <rect x="800" y="217" width="180" height="10" rx="3" fill="#262521"/>
+  <rect x="800" y="217" width="17.3" height="10" rx="3" fill="#dca036"/>
+  <text x="988" y="226" class="mono" font-size="10.5" font-weight="700" fill="#dca036">3</text>
+  <text x="800" y="249" class="mono" font-size="10" fill="#f2efe9">ROR_gte_to_gt</text>
+  <rect x="800" y="254" width="180" height="10" rx="3" fill="#262521"/>
+  <rect x="800" y="254" width="17.3" height="10" rx="3" fill="#3eb489"/>
+  <text x="988" y="263" class="mono" font-size="10.5" font-weight="700" fill="#3eb489">3</text>
+  <text x="800" y="286" class="mono" font-size="10" fill="#f2efe9">ROR_neq_to_eq</text>
+  <rect x="800" y="291" width="180" height="10" rx="3" fill="#262521"/>
+  <rect x="800" y="291" width="17.3" height="10" rx="3" fill="#3eb489"/>
+  <text x="988" y="300" class="mono" font-size="10.5" font-weight="700" fill="#3eb489">3</text>
+  <text x="800" y="323" class="mono" font-size="10" fill="#f2efe9">ROR_gt_to_gte</text>
+  <rect x="800" y="328" width="180" height="10" rx="3" fill="#262521"/>
+  <rect x="800" y="328" width="11.5" height="10" rx="3" fill="#3eb489"/>
+  <text x="988" y="337" class="mono" font-size="10.5" font-weight="700" fill="#3eb489">2</text>
+  <text x="800" y="360" class="mono" font-size="10" fill="#f2efe9">CP_0LL_to_0</text>
+  <rect x="800" y="365" width="180" height="10" rx="3" fill="#262521"/>
+  <rect x="800" y="365" width="5.8" height="10" rx="3" fill="#e06d3b"/>
+  <text x="988" y="374" class="mono" font-size="10.5" font-weight="700" fill="#e06d3b">1</text>
+  <text x="800" y="397" class="mono" font-size="10" fill="#f2efe9">CP_drop_dup_shrink</text>
+  <rect x="800" y="402" width="180" height="10" rx="3" fill="#262521"/>
+  <rect x="800" y="402" width="5.8" height="10" rx="3" fill="#e06d3b"/>
+  <text x="988" y="411" class="mono" font-size="10.5" font-weight="700" fill="#e06d3b">1</text>
+  <text x="540" y="438" font-size="11" fill="#9c9a92">Legend: <tspan fill="#3eb489">ROR</tspan> relational · <tspan fill="#5ba4cf">AOR</tspan> arithmetic · <tspan fill="#e06d3b">CP</tspan> overflow/dup traps · <tspan fill="#dca036">LCR/VAL</tspan> logic/off-by-one</text>
+  <text x="40" y="485" font-size="10.5" fill="#6e6c65">Sources: experiments/v2_2_mutation_results.json · experiments/v6_mutation_ablation.json</text>
+</svg>

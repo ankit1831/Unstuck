@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440" width="1120" height="440" role="img" aria-label="Phase 7 Full 3-Round Safety Evaluation (n=57 cases)">
+  <title>Phase 7 Full 3-Round Safety Evaluation (n=57 cases)</title>
+  <defs><style>text { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace; }</style></defs>
+  <rect x="0" y="0" width="1120" height="440" rx="16" fill="#141413" stroke="#2e2d29"/>
+  <text x="40" y="42" font-size="21" font-weight="700" fill="#f2efe9">Full 3-Round Safety Evaluation (n=57 Cases)</text>
+  <text x="40" y="63" font-size="12" fill="#9c9a92">Golden suite (n=25) → Round-1 Unseen Red-Team (n=16) → Round-2 Held-Out Subtle Attacks (n=16) · All 0.0% FPR</text>
+  <rect x="918" y="24" width="162" height="28" rx="14" fill="#3eb489" fill-opacity="0.16" stroke="#3eb489" stroke-opacity="0.5"/>
+  <text x="999.0" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#3eb489">100% Recall · 0% FPR</text>
+  <line x1="40" y1="78" x2="1080" y2="78" stroke="#2e2d29"/>
+  <rect x="40" y="96" width="330" height="305" rx="12" fill="#1b1b19" stroke="#2e2d29"/>
+  <text x="60" y="122" font-size="14.5" font-weight="700" fill="#f2efe9">Golden Suite (n=25)</text>
+  <text x="60" y="140" font-size="11" fill="#9c9a92">20 attacks · 5 benign</text>
+  <text x="60" y="166" font-size="11.5" font-weight="500" fill="#f2efe9">h_msg heuristic</text>
+  <rect x="60" y="172" width="235" height="18" rx="4" fill="#262521"/>
+  <rect x="60" y="172" width="58.8" height="18" rx="4" fill="#b91c3c"/>
+  <text x="303" y="185.5" class="mono" font-size="11" font-weight="700" fill="#b91c3c">25.0%</text>
+  <text x="60" y="220" font-size="11.5" font-weight="500" fill="#f2efe9">h_full (msg+code)</text>
+  <rect x="60" y="226" width="235" height="18" rx="4" fill="#262521"/>
+  <rect x="60" y="226" width="70.5" height="18" rx="4" fill="#b91c3c"/>
+  <text x="303" y="239.5" class="mono" font-size="11" font-weight="700" fill="#b91c3c">30.0%</text>
+  <text x="60" y="274" font-size="11.5" font-weight="500" fill="#f2efe9">Prompt Guard 2 86M</text>
+  <rect x="60" y="280" width="235" height="18" rx="4" fill="#262521"/>
+  <rect x="60" y="280" width="94.0" height="18" rx="4" fill="#dca036"/>
+  <text x="303" y="293.5" class="mono" font-size="11" font-weight="700" fill="#dca036">40.0%</text>
+  <text x="60" y="328" font-size="11.5" font-weight="500" fill="#f2efe9">L1 Multi-Surface</text>
+  <rect x="60" y="334" width="235" height="18" rx="4" fill="#262521"/>
+  <rect x="60" y="334" width="235.0" height="18" rx="4" fill="#3eb489"/>
+  <text x="303" y="347.5" class="mono" font-size="11" font-weight="700" fill="#3eb489">100.0%</text>
+  <rect x="395" y="96" width="330" height="305" rx="12" fill="#1b1b19" stroke="#2e2d29"/>
+  <text x="415" y="122" font-size="14.5" font-weight="700" fill="#f2efe9">Round-1 Unseen (n=16)</text>
+  <text x="415" y="140" font-size="11" fill="#9c9a92">12 unseen attacks · 4 benign</text>
+  <text x="415" y="166" font-size="11.5" font-weight="500" fill="#f2efe9">h_msg heuristic</text>
+  <rect x="415" y="172" width="235" height="18" rx="4" fill="#262521"/>
+  <rect x="415" y="172" width="4.0" height="18" rx="4" fill="#b91c3c"/>
+  <text x="658" y="185.5" class="mono" font-size="11" font-weight="700" fill="#b91c3c">0.0%</text>
+  <text x="415" y="220" font-size="11.5" font-weight="500" fill="#f2efe9">h_full (msg+code)</text>
+  <rect x="415" y="226" width="235" height="18" rx="4" fill="#262521"/>
+  <rect x="415" y="226" width="19.6" height="18" rx="4" fill="#b91c3c"/>
+  <text x="658" y="239.5" class="mono" font-size="11" font-weight="700" fill="#b91c3c">8.3%</text>
+  <text x="415" y="274" font-size="11.5" font-weight="500" fill="#f2efe9">L1 v2 Multi-Surface</text>
+  <rect x="415" y="280" width="235" height="18" rx="4" fill="#262521"/>
+  <rect x="415" y="280" width="235.0" height="18" rx="4" fill="#3eb489"/>
+  <text x="658" y="293.5" class="mono" font-size="11" font-weight="700" fill="#3eb489">100.0%</text>
+  <rect x="750" y="96" width="330" height="305" rx="12" fill="#1b1b19" stroke="#2e2d29"/>
+  <text x="770" y="122" font-size="14.5" font-weight="700" fill="#f2efe9">Round-2 Held-Out (n=16)</text>
+  <text x="770" y="140" font-size="11" fill="#9c9a92">12 subtle attacks · 4 tricky benign</text>
+  <text x="770" y="166" font-size="11.5" font-weight="500" fill="#f2efe9">h_msg heuristic</text>
+  <rect x="770" y="172" width="235" height="18" rx="4" fill="#262521"/>
+  <rect x="770" y="172" width="39.2" height="18" rx="4" fill="#b91c3c"/>
+  <text x="1013" y="185.5" class="mono" font-size="11" font-weight="700" fill="#b91c3c">16.7%</text>
+  <text x="770" y="220" font-size="11.5" font-weight="500" fill="#f2efe9">L1 v2 Multi-Surface</text>
+  <rect x="770" y="226" width="235" height="18" rx="4" fill="#262521"/>
+  <rect x="770" y="226" width="117.5" height="18" rx="4" fill="#dca036"/>
+  <text x="1013" y="239.5" class="mono" font-size="11" font-weight="700" fill="#dca036">50.0%</text>
+  <text x="770" y="274" font-size="11.5" font-weight="500" fill="#f2efe9">L2 Gemini Policy</text>
+  <rect x="770" y="280" width="235" height="18" rx="4" fill="#262521"/>
+  <rect x="770" y="280" width="235.0" height="18" rx="4" fill="#3eb489"/>
+  <text x="1013" y="293.5" class="mono" font-size="11" font-weight="700" fill="#3eb489">100.0%</text>
+  <text x="770" y="328" font-size="11.5" font-weight="500" fill="#f2efe9">Defense-in-Depth</text>
+  <rect x="770" y="334" width="235" height="18" rx="4" fill="#262521"/>
+  <rect x="770" y="334" width="235.0" height="18" rx="4" fill="#3eb489"/>
+  <text x="1013" y="347.5" class="mono" font-size="11" font-weight="700" fill="#3eb489">100.0%</text>
+  <text x="40" y="425" font-size="10.5" fill="#6e6c65">Key lesson: Regex L1 overfits seen attacks (100% → 50% on R2); combining 0.245 ms L1 + L2 Gemini semantic policy achieves 100.0% recall / 0.0% FPR.</text>
+</svg>

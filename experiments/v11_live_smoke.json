@@ -1,0 +1,51 @@
+{
+  "base_url": "https://unstuck-production-d9b6154c.up.railway.app",
+  "timestamp_utc": "2026-12-27T11:27:30Z",
+  "all_passed": true,
+  "passed_count": 6,
+  "total_checks": 6,
+  "checks": [
+    {
+      "name": "health",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 538.7,
+      "detail": "status=ok, runnable=['cpp', 'python']"
+    },
+    {
+      "name": "pages_html",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 1368.2,
+      "detail": "/=200(html), /app=200(html), /dashboard=200(html)"
+    },
+    {
+      "name": "metrics_overview",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 460.4,
+      "detail": "headline_gains=4"
+    },
+    {
+      "name": "auth_register_and_me",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 799.3,
+      "detail": "register=200, me=200, learner_id=usr_smoke_2c3a3a54"
+    },
+    {
+      "name": "learner_dashboard",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 382.0,
+      "detail": "tier=Novice, overview=ok"
+    },
+    {
+      "name": "session_stream_rstrip_trap",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 4637.4,
+      "detail": "events=15, guard=ALLOW, hint_len=215"
+    }
+  ]
+}

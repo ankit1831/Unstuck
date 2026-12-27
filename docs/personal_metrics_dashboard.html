@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unstuck — Personal Metrics &amp; Engineering Visual Hub</title>
+  <style>
+    :root {
+      --bg: #141413;
+      --surface: #1b1b19;
+      --border: #2e2d29;
+      --text: #f2efe9;
+      --muted: #9c9a92;
+      --terra: #e06d3b;
+      --sage: #3eb489;
+      --amber: #dca036;
+      --crimson: #b91c3c;
+      --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(20, 20, 19, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--terra);
+      transform: rotate(45deg);
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12.5px;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      transition: 0.15s;
+    }
+    nav a:hover {
+      color: var(--text);
+      border-color: var(--terra);
+    }
+    main {
+      max-width: 1168px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      color: var(--muted);
+      margin: 0 0 24px;
+      font-size: 14px;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi .lbl {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .kpi .val {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 700;
+      margin: 4px 0 2px;
+    }
+    .kpi .delta {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .sage { color: var(--sage); }
+    .terra { color: var(--terra); }
+    .amber { color: var(--amber); }
+    section {
+      margin-bottom: 34px;
+      scroll-margin-top: 68px;
+    }
+    section h2 {
+      font-size: 18px;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    section p.note {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 12px;
+    }
+    .chart-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .chart-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      margin-top: 40px;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span><span>unstuck · personal metrics hub</span></div>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#qlora-safety">QLoRA &amp; Safety</a>
+      <a href="#verification">Verification</a>
+      <a href="#latency">Latency</a>
+      <a href="#mutation">Mutation &amp; AST</a>
+      <a href="#safety-rounds">3-Round Safety</a>
+      <a href="#ocr-bkt">OCR · BKT · Data</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Unstuck — Complete Engineering Metrics Dashboard</h1>
+    <p class="sub">Personal offline visual summary of all measured metrics across Phases 0–11 (generated strictly from <code>experiments/*.json</code> &amp; <code>experiments/metrics_ledger.csv</code>).</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Spoiler Leak Rate</div><div class="val sage">0.0%</div><div class="delta">vs. 91.7% naive (n=12)</div></div>
+      <div class="kpi"><div class="lbl">R2 Held-Out Recall</div><div class="val sage">100.0%</div><div class="delta">0.0% FPR · 0.25 ms L1</div></div>
+      <div class="kpi"><div class="lbl">Python Mut. Kill</div><div class="val sage">96.5%</div><div class="delta">vs. 73.7% sample (+22.8 pp)</div></div>
+      <div class="kpi"><div class="lbl">C++ AST Valid</div><div class="val sage">128/128</div><div class="delta">0 stillborn (Tree-sitter)</div></div>
+      <div class="kpi"><div class="lbl">Wasted L1 Hints</div><div class="val terra">-24.6%</div><div class="delta">57 → 43 (n=600 BKT sim)</div></div>
+      <div class="kpi"><div class="lbl">Qwen3B SFT+DPO</div><div class="val amber">81.25%</div><div class="delta">+18.75 pp · 0% fences</div></div>
+      <div class="kpi"><div class="lbl">CI Release Gate</div><div class="val sage">9 / 9</div><div class="delta">136 passed, 2 skipped</div></div>
+      <div class="kpi"><div class="lbl">Railway Live Smoke</div><div class="val sage">6 / 6</div><div class="delta">health 539 ms · SSE 4.6 s</div></div>
+    </div>
+
+    <section id="overview">
+      <h2>1. Headline Impact Overview (Phases 3, 7, 8, 9)</h2>
+      <p class="note">Core before-vs-after deltas across anti-spoiler tutoring, held-out adversarial defense, adaptive BKT, and QLoRA distillation.</p>
+      <div class="chart-frame"><img src="assets/charts/impact_overview.svg" alt="Impact Overview" /></div>
+    </section>
+
+    <section id="qlora-safety">
+      <h2>2. Alignment &amp; Safety Deep Dive (Phases 9 &amp; 7)</h2>
+      <p class="note">Detailed Base → SFT → SFT+DPO progression across 5 metrics alongside Recall vs. ASR on the held-out R2 safety suite.</p>
+      <div class="chart-frame"><img src="assets/charts/qlora_and_safety_curves.svg" alt="QLoRA and Safety Curves" /></div>
+    </section>
+
+    <section id="verification">
+      <h2>3. Verification Evolution (Phase 0.3 → Phase 6)</h2>
+      <p class="note">Why differential testing matters: blind mental-math (<code>v1.2</code>) and single-prompt LLMs (<code>v5.0</code>) spike ~47–50% false rejections, while sandboxed oracles hold 0.0%.</p>
+      <div class="chart-frame"><img src="assets/personal_charts/verification_evolution.svg" alt="Verification Evolution" /></div>
+    </section>
+
+    <section id="latency">
+      <h2>4. Latency Breakdown &amp; Live Railway Performance</h2>
+      <p class="note">Local pipeline p50 latencies (including <code>0.245 ms</code> L1 safety and <code>1.14 s</code> Hypothesis shrinking) vs. live Railway production endpoints.</p>
+      <div class="chart-frame"><img src="assets/personal_charts/latency_and_tiers.svg" alt="Latency and Tiers" /></div>
+    </section>
+
+    <section id="mutation">
+      <h2>5. Mutation Kill Rates &amp; C++ Tree-sitter Operators</h2>
+      <p class="note">Distribution of all 14 real Tree-sitter C++ mutation operators (<code>128/128</code> syntactically valid) plus Phase 2.2 → Phase 6 kill-rate progression.</p>
+      <div class="chart-frame"><img src="assets/personal_charts/mutation_and_treesitter.svg" alt="Mutation and Tree-sitter" /></div>
+    </section>
+
+    <section id="safety-rounds">
+      <h2>6. Full 3-Round Safety Evolution (n=57 Cases)</h2>
+      <p class="note">Progression from Golden (<code>n=25</code>) → R1 Unseen (<code>n=16</code>) → R2 Held-Out (<code>n=16</code>), showing why Prompt Guard 2 86M and pure regexes alone are not enough.</p>
+      <div class="chart-frame"><img src="assets/personal_charts/safety_all_rounds.svg" alt="Safety All Rounds" /></div>
+    </section>
+
+    <section id="ocr-bkt">
+      <h2>7. Vision OCR Stress, BKT Ablations &amp; QLoRA Dataset Hygiene</h2>
+      <p class="note">Degraded phone-photo OCR stress tests, paired BKT Ablation A &amp; B results, and guardrail rejection-sampled dataset counts (<code>0</code> problem overlap).</p>
+      <div class="chart-frame"><img src="assets/personal_charts/ocr_bkt_and_qlora_data.svg" alt="OCR BKT and QLoRA Data" /></div>
+    </section>
+
+    <footer>
+      Regenerate charts anytime with <code>python scripts/generate_readme_charts.py</code> and <code>python scripts/generate_personal_metrics_pack.py</code>.
+    </footer>
+  </main>
+</body>
+</html>
