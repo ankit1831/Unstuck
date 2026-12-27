@@ -23,6 +23,8 @@ def test_api_learner_profile_records_attempts_and_adapts_hint_level(tmp_path):
         captured.append((ci.requested_hint_level, ci.learner_context))
         return CouncilResult(
             case_id=ci.case_id,
+            verdict="wrong_answer",
+            verified_bug=True,
             hint_level=ci.requested_hint_level,
             student_message="Trace your loop bounds when l=0 and r=1 — does the search range shrink?",
             guard_enabled=True,

@@ -372,3 +372,72 @@ class LearnerStore:
             "overall_mastery": profile.overall_mastery,
             "recurring_traps": [r["concept"] for r in profile.recurring_traps],
         }
+    def get_attempts_history(
+        self,
+        learner_id: str,
+        *,
+        limit: int = 200,
+    ) -> list[dict[str, Any]]:
+        lid = (learner_id or "anonymous").strip() or "anonymous"
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT id, problem, language, verdict, verified_bug,
+                       fault_tags_json, hint_level_used, created_at
+                FROM attempts
+                WHERE learner_id = ?
+                ORDER BY created_at ASC, id ASC
+                LIMIT ?
+                """,
+                (lid, limit),
+            ).fetchall()
+        return [
+            {
+                "id": int(r["id"]),
+                "problem": str(r["problem"]),
+                "language": str(r["language"]),
+                "verdict": str(r["verdict"]),
+                "verified_bug": bool(r["verified_bug"]),
+                "fault_tags": json.loads(r["fault_tags_json"]),
+                "hint_level_used": int(r["hint_level_used"]),
+                "created_at": float(r["created_at"]),
+            }
+            for r in rows
+        ]
+
+    def get_global_stats(self) -> dict[str, Any]:
+        with self._connect() as conn:
+            learners_count = int(
+                conn.execute("SELECT COUNT(*) FROM learners").fetchone()[0] or 0
+            )
+            att = conn.execute(
+                """
+                SELECT COUNT(*) AS total,
+                       SUM(CASE WHEN verified_bug = 0 AND verdict = 'passed' THEN 1 ELSE 0 END) AS passed
+                FROM attempts
+                """
+            ).fetchone()
+            total = int(att["total"] or 0)
+            passed = int(att["passed"] or 0)
+            top_concepts = conn.execute(
+                """
+                SELECT concept, SUM(fail_count) AS total_fails, AVG(p_mastery) AS avg_mastery
+                FROM concept_mastery
+                GROUP BY concept
+                ORDER BY total_fails DESC
+                LIMIT 5
+                """
+            ).fetchall()
+        return {
+            "total_learners": learners_count,
+            "total_attempts": total,
+            "global_pass_rate": round(passed / total, 4) if total else 0.0,
+            "top_global_struggles": [
+                {
+                    "concept": str(r["concept"]),
+                    "total_fails": int(r["total_fails"] or 0),
+                    "avg_mastery": round(float(r["avg_mastery"] or 0.0), 3),
+                }
+                for r in top_concepts
+            ],
+        }

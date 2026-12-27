@@ -25,8 +25,11 @@ from services.gateway import (
     get_default_cache,
     get_gateway_status,
 )
+from services.learner.analytics import build_user_dashboard
+from services.learner.auth import UserAuthStore
+from services.learner.system_metrics import build_system_metrics
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
@@ -37,7 +40,7 @@ from pydantic_ai.capabilities import ModelFallback
 
 load_dotenv(ROOT / ".env")
 
-from services.api.presets import get_preset, public_presets
+from services.api.presets import PRESETS, get_preset, public_presets
 from services.council.agents import CouncilMode, make_council_agents
 from services.council.graph import render_council_mermaid, run_council
 from services.council.schemas import (
@@ -159,6 +162,15 @@ class SessionStreamRequest(BaseModel):
 class PostmortemRequest(BaseModel):
     confirm_reveal: bool = False
 
+class AuthRegisterRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=32)
+    passcode: str = Field(min_length=4, max_length=64)
+    display_name: str = Field(default="", max_length=64)
+
+
+class AuthLoginRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=32)
+    passcode: str = Field(min_length=4, max_length=64)
 
 @dataclass
 class SessionRecord:
@@ -417,6 +429,7 @@ def create_app(
 
     store = SessionStore()
     learner_db = learner_store if learner_store is not None else LearnerStore()
+    auth_db = UserAuthStore(db_path=learner_db.db_path)
     cached_agents_by_mode: dict[str, dict[str, Any]] = {}
 
     @asynccontextmanager
@@ -1291,6 +1304,50 @@ def create_app(
     @app.get("/api/learner/{learner_id}/profile")
     async def get_learner_profile(learner_id: str) -> dict[str, Any]:
         return learner_db.get_profile(learner_id).to_dict()
+    @app.post("/api/auth/register")
+    async def auth_register(req: AuthRegisterRequest) -> dict[str, Any]:
+        try:
+            acct = auth_db.register(req.username, req.passcode, req.display_name)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        learner_db.ensure_learner(acct["learner_id"], display_name=acct["display_name"])
+        return acct
+
+    @app.post("/api/auth/login")
+    async def auth_login(req: AuthLoginRequest) -> dict[str, Any]:
+        try:
+            acct = auth_db.login(req.username, req.passcode)
+        except ValueError as exc:
+            raise HTTPException(status_code=401, detail=str(exc)) from exc
+        learner_db.ensure_learner(acct["learner_id"], display_name=acct["display_name"])
+        return acct
+
+    @app.get("/api/auth/me")
+    async def auth_me(authorization: str = Header(default="")) -> dict[str, Any]:
+        user = auth_db.verify_token(authorization)
+        if user is None:
+            raise HTTPException(status_code=401, detail="Invalid or missing auth token.")
+        return {**user, "is_guest": False}
+
+    @app.get("/api/learner/{learner_id}/dashboard")
+    async def get_learner_dashboard(learner_id: str) -> dict[str, Any]:
+        return build_user_dashboard(learner_db, learner_id, presets=PRESETS)
+
+    @app.get("/api/metrics/overview")
+    async def get_metrics_overview() -> dict[str, Any]:
+        return build_system_metrics(learner_store=learner_db)
+
+    @app.get("/dashboard", include_in_schema=False)
+    async def serve_dashboard():
+        dash_file = static_root / "dashboard.html"
+        if dash_file.exists():
+            return FileResponse(dash_file)
+        return JSONResponse(
+            {
+                "service": "Unstuck Dashboard",
+                "status": "Dashboard UI pending Step 10.2. Use /api/learner/{id}/dashboard or /api/metrics/overview.",
+            }
+        )
     @app.get("/", include_in_schema=False)
     async def serve_landing():
         index_file = static_root / "index.html"

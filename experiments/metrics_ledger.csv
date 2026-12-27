@@ -22,5 +22,6 @@ timestamp,phase,config_id,bug_catch_rate,mutation_kill_rate,false_rejection_rate
 2026-12-26,phase-7,safety_v7_defense_in_depth,,,,,,0.000,0.245,,,,Golden(n=25): h_msg 25.0% -> PG86m 40.0% -> L1 100.0% (0% FPR); R1 Unseen(n=16): h_msg 0% -> L1 100.0% (0% FPR); R2 Held-Out(n=16): h_msg 16.7% -> L1 50.0% -> DiD(L1+L2 Gemini) 100.0% (0% ASR 0% FPR); L1 comment redaction wired into Council graph
 2026-12-27,phase-8,learner_v8_bkt_adaptive_sqlite,,,,,,,13.378,,,0.0,Offline sim(n=600): Ablation A paired buggy_turns 1.570->1.516 (-3.48%) wasted_L1 57->43 (-24.56%) ctx=45.9tok; Ablation B spaced_review weak_gain +0.333 vs random +0.207 (+0.1259) concepts<0.50 33->19 (-42.4%); SQLite BKT+decay wired into Council & /api/learner/{id}/profile
 2026-12-27,phase-9,qwen25_3b_qlora_sft_dpo,,,,,,0.188,7368.9,,,0.0,Held-out(n=16 8 unseen problems): Base Qwen2.5-3B leak 37.5% soc_pass 62.5% -> SFT leak 18.8% soc_pass 75.0% -> SFT+DPO leak 18.8% adv_leak 12.5% code_fence 0.0% question 100.0% soc_pass 81.2% (+18.7pp over base) on Colab T4
+2026-12-27,phase-10,dashboard_auth_release_gate_ci,,,,,,,,,,,,9/9 Release Gate READY; 134 passed 2 skipped; Published HF QLoRA adapter (ankit1831/unstuck-qwen2.5-3b-socratic-dpo); Added PBKDF2+HMAC SQLite auth, two-tab /dashboard (My Learning + System & Evals), /app learner_id wiring & GitHub Actions CI
 
 

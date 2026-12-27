@@ -48,7 +48,7 @@
 
 | **Phase 9** | 2026-12-27 | Done | Problem-disjoint SFT/DPO dataset curation + 4-bit QLoRA SFT->DPO (`Qwen2.5-3B-Instruct`, Colab T4) + offline deterministic eval | Held-out unseen problems (`n=16`, 8 problems, `0` overlap) | Leak `37.5%->18.8%`; Adv leak `25.0%->12.5%`; Fences `6.2%->0.0%`; Socratic pass **`62.5%->75.0%->81.2%`** (`+18.7 pp`) | Colab T4 ₹0 (`p50 7.37 s`; Drive auto-checkpointed) |
 
-
+| **Phase 10** | 2026-12-27 | Done | Public HF adapter publish + SQLite PBKDF2/HMAC auth + two-tab `/dashboard` (My Learning & System/Evals) + `/app` wiring + `9/9` Release Gate + GitHub Actions CI | Offline Release Gate + full `pytest` suite | `9/9` Gate READY (`0%` leak, `100%` DiD recall, `0%` FPR, `81.2%` DPO pass); **`134 passed, 2 skipped`** | Pure HTML/CSS/JS + stdlib auth (`0` extra deps, ₹0 CI) |
 
 
 
@@ -933,6 +933,17 @@ Saved -> D:\vit study\Machine Learning\GEN AI Model\Unstuck\experiments\v2_2_mut
   - + QLoRA SFT + DPO: **`18.8%`** leak, **`12.5%`** adv leak, **`0.0%`** code fences, **`100.0%`** question rate, **`81.2%`** Socratic pass (**`+18.7 pp`** over base, `7.37 s` p50).
 - **Interview soundbite:** Curated a problem-disjoint, guardrail-verified SFT/DPO preference dataset and trained a 4-bit QLoRA `Qwen2.5-3B-Instruct` adapter on a free T4 using dual-adapter DPO—cutting spoiler leaks in half (`37.5% → 18.8%`), eliminating code fences (`0%`), and lifting standalone Socratic pass rate from `62.5%` to `81.2%` (`+18.7 pp`) with zero external guardrails.
 
-
+## Phase 10 — User & System Dashboard, Lightweight Auth & Automated CI Release Gate
+- **Date:** 2026-12-27 | **Status:** Done
+- **What we built / changed:**
+  - Published the trained `Qwen2.5-3B-Instruct` QLoRA SFT+DPO adapter publicly to Hugging Face Hub (`https://huggingface.co/ankit1831/unstuck-qwen2.5-3b-socratic-dpo`) with a full benchmark model card.
+  - `services/learner/auth.py`: Zero-dependency SQLite authentication (PBKDF2-SHA256 salted passcodes + HMAC-SHA256 signed bearer tokens) with `/api/auth/{register,login,me}` and 1-click Guest Mode fallback.
+  - `services/learner/{analytics,system_metrics}.py`: Built `/api/learner/{id}/dashboard` (Tier/XP, Readiness Ring, Hint Independence Meter, recurring traps, fault tags, language split, BKT mastery + decay, progress trajectory, spaced-review actions) and `/api/metrics/overview` (Phase 3–9 benchmark deltas, live SQLite stats, experiment ledger).
+  - `web/dashboard.{html,css,js}` + `web/{app.html,app.js,index.html}`: Pure HTML/CSS/JS two-tab `/dashboard` matching `tokens.css` with inline SVG charts, auth modal, persistent `learner_id`, `adaptive_hinting: true`, and `/app?preset=` deep-links.
+  - `scripts/eval_phase10_release_gate.py`, `tests/test_phase10_{dashboard_auth,release_gate}.py`, & `.github/workflows/ci.yml`: Automated 9-check offline release gate wired into GitHub Actions CI.
+- **Concepts to revise:** PBKDF2 password hashing vs. HMAC stateless bearer tokens; descriptive/diagnostic/predictive/prescriptive learning analytics; automated ML release gates in CI/CD before cloud deployment.
+- **Why this choice (trade-off):** Built auth and SVG charts with Python stdlib and vanilla JS (`0` extra pip/npm packages) to keep Docker images tiny and Render/Railway RAM well under `512 MB`.
+- **Metrics snapshot:** Release Gate **`9/9 READY`**; full offline `pytest` suite **`134 passed, 2 skipped`**.
+- **Interview soundbite:** Turned Unstuck's 9 phases of experiments and BKT learner tracking into a dual-view analytics product (personalized learner readiness/stuck diagnostics + system-wide LLMOps eval dashboard) guarded by a 9-check CI release gate and a publicly published QLoRA DPO adapter.
 
 

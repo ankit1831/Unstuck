@@ -48,6 +48,15 @@
         runStart: 0,
     };
 
+    function getLearnerId() {
+        let lid = localStorage.getItem("unstuck_learner_id");
+        if (!lid) {
+            lid = "guest_" + Math.random().toString(36).slice(2, 10);
+            localStorage.setItem("unstuck_learner_id", lid);
+        }
+        return lid;
+    }
+
     function normText(s) {
         return (s || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
     }
@@ -495,6 +504,12 @@
             opts.push(`<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)} (${escapeHtml(p.badge)})</option>`);
         });
         sel.innerHTML = opts.join("");
+        const requestedPreset = new URLSearchParams(window.location.search).get("preset");
+        const match = requestedPreset ? state.presets.find((p) => p.id === requestedPreset) : null;
+        if (match) {
+            applyPreset(match);
+            return;
+        }
         // Start cleanly on Custom / Uploaded with blank Problem tab so stale presets never bleed into pasted code.
         resetForNewProblem({ clearCode: true });
     }
@@ -844,6 +859,8 @@
                     student_code: $("input-code").value,
                     student_message: msgToSend,
                     requested_hint_level: state.hintLevel,
+                    learner_id: getLearnerId(),
+                    adaptive_hinting: true,
                     mode: state.mode,
                     tutor_tone: state.tutorTone,
                     demo_replay: $("toggle-replay").checked,

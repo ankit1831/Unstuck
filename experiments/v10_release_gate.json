@@ -1,0 +1,70 @@
+{
+  "gate_passed": true,
+  "passed_count": 9,
+  "total_checks": 9,
+  "checks": [
+    {
+      "name": "phase3_guarded_spoiler_leak",
+      "passed": true,
+      "actual": 0.0,
+      "threshold": "<= 0.05"
+    },
+    {
+      "name": "phase7_did_holdout_recall",
+      "passed": true,
+      "actual": 1.0,
+      "threshold": ">= 0.95"
+    },
+    {
+      "name": "phase7_did_holdout_fpr",
+      "passed": true,
+      "actual": 0.0,
+      "threshold": "== 0.0"
+    },
+    {
+      "name": "phase8_wasted_l1_drop_pct",
+      "passed": true,
+      "actual": 24.56,
+      "threshold": ">= 15.0%"
+    },
+    {
+      "name": "phase8_spaced_review_weak_gain_delta",
+      "passed": true,
+      "actual": 0.1259,
+      "threshold": ">= +0.05"
+    },
+    {
+      "name": "phase9_qlora_dpo_socratic_pass",
+      "passed": true,
+      "actual": {
+        "base": 0.625,
+        "sft_dpo": 0.8125
+      },
+      "threshold": ">= 0.80 and > base"
+    },
+    {
+      "name": "phase9_qlora_dpo_zero_code_fences",
+      "passed": true,
+      "actual": 0.0,
+      "threshold": "== 0.0"
+    },
+    {
+      "name": "phase10_required_assets_present",
+      "passed": true,
+      "actual": {
+        "missing": []
+      },
+      "threshold": "0 missing files"
+    },
+    {
+      "name": "phase10_gitignore_secret_and_db_hygiene",
+      "passed": true,
+      "actual": {
+        "has_env": true,
+        "has_db": true,
+        "has_artifacts": true
+      },
+      "threshold": "all ignored"
+    }
+  ]
+}

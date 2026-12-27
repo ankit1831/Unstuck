@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — Unstuck</title>
+    <link rel="stylesheet" href="/static/tokens.css" />
+    <link rel="stylesheet" href="/static/dashboard.css" />
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="topbar-left">
+            <a href="/" class="brand" title="Back to Unstuck home">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span class="brand-name">unstuck</span>
+            </a>
+            <span class="sep" aria-hidden="true">/</span>
+            <span class="page-label">Dashboard</span>
+        </div>
+
+        <nav class="tab-switcher" role="tablist" aria-label="Dashboard views">
+            <button id="tab-user" class="tab-btn active" role="tab" aria-selected="true" type="button">
+                My Learning
+            </button>
+            <button id="tab-system" class="tab-btn" role="tab" aria-selected="false" type="button">
+                System &amp; Evals
+            </button>
+        </nav>
+
+        <div class="topbar-right">
+            <a href="/app" class="tb-link">Open Tutor →</a>
+            <button id="btn-auth" class="tb-btn accent-outline" type="button">Guest Mode</button>
+            <button id="btn-theme" class="tb-btn" type="button" title="Toggle light/dark theme">◐</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- TAB 1: MY LEARNING DASHBOARD (USER-CENTRIC) -->
+        <section id="panel-user" class="tab-panel active">
+            <div class="section-head">
+                <div>
+                    <h1 id="u-greeting">Learner Analytics</h1>
+                    <p id="u-subtitle" class="muted">Track your debugging independence, recurring traps, concept
+                        mastery, and next practice focus.</p>
+                </div>
+                <div class="head-actions">
+                    <span id="u-trend-pill" class="pill neutral">New Profile</span>
+                    <button id="btn-refresh-user" class="tb-btn" type="button">Refresh</button>
+                </div>
+            </div>
+
+            <!-- Empty State Banner (shown when 0 attempts) -->
+            <div id="u-empty" class="card empty-banner hidden">
+                <div>
+                    <h3>No verified attempts logged yet for <span id="u-empty-id"></span></h3>
+                    <p class="muted">Run a buggy or passing submission in the Socratic Tutor to start tracking your BKT
+                        concept mastery, hint independence, and recurring traps.</p>
+                </div>
+                <div class="empty-actions">
+                    <a href="/app" class="btn-primary">Start Debugging in Tutor →</a>
+                    <button id="btn-open-auth-empty" class="tb-btn" type="button">Sign In / Switch Account</button>
+                </div>
+            </div>
+
+            <!-- Row 1: Tier / Readiness Hero + Core KPIs -->
+            <div class="grid-hero">
+                <div class="card hero-card">
+                    <div class="hero-left">
+                        <div class="tier-row">
+                            <span id="u-tier-badge" class="tier-badge">Tier 1 · Novice</span>
+                            <span id="u-xp-text" class="mono muted">0 XP</span>
+                        </div>
+                        <p id="u-tier-desc" class="muted small">Building core debugging fundamentals</p>
+                        <div class="progress-wrap">
+                            <div class="progress-labels">
+                                <span>Tier Progress</span>
+                                <span id="u-tier-next" class="mono">0% → Apprentice (100 XP)</span>
+                            </div>
+                            <div class="bar-track">
+                                <div id="u-tier-bar" class="bar-fill accent" style="width:0%"></div>
+                            </div>
+                        </div>
+                        <div class="streak-row">
+                            <div class="mini-stat"><span class="muted">Pass Streak</span><strong id="u-streak"
+                                    class="mono">0</strong></div>
+                            <div class="mini-stat"><span class="muted">Best Streak</span><strong id="u-best-streak"
+                                    class="mono">0</strong></div>
+                            <div class="mini-stat"><span class="muted">Verified Runs</span><strong id="u-total"
+                                    class="mono">0</strong></div>
+                            <div class="mini-stat"><span class="muted">Pass Rate</span><strong id="u-pass-rate"
+                                    class="mono">0%</strong></div>
+                        </div>
+                    </div>
+                    <div class="hero-ring" aria-label="Readiness score">
+                        <svg viewBox="0 0 120 120" class="ring-svg">
+                            <circle class="ring-bg" cx="60" cy="60" r="50" />
+                            <circle id="u-readiness-arc" class="ring-fg" cx="60" cy="60" r="50"
+                                stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+                        </svg>
+                        <div class="ring-center">
+                            <strong id="u-readiness-val" class="mono">0</strong>
+                            <span class="muted">Readiness</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Independence & Hint Dependency Meter -->
+                <div class="card">
+                    <div class="card-head">
+                        <h3>Hint Independence Meter</h3>
+                        <span id="u-indep-score" class="mono big-num">0%</span>
+                    </div>
+                    <p class="muted small">Higher score means you fix bugs with light L1 conceptual nudges instead of
+                        heavy L3–L4 hints.</p>
+                    <div class="metric-inline">
+                        <span>Avg Hint Level: <strong id="u-avg-hint" class="mono">0.0</strong></span>
+                        <span>L1 Solo Passes: <strong id="u-l1-passes" class="mono">0</strong></span>
+                    </div>
+                    <div id="u-hint-bars" class="stacked-bars"></div>
+                </div>
+            </div>
+
+            <!-- Row 2: Where You Get Stuck + What to Improve Next -->
+            <div class="grid-two">
+                <div class="card">
+                    <div class="card-head">
+                        <h3>Where You Get Stuck</h3>
+                        <span class="muted small">Recurring traps &amp; fault breakdown</span>
+                    </div>
+                    <div id="u-traps" class="traps-list"></div>
+                    <div class="sub-block">
+                        <h4>Top Bug / Fault Tags</h4>
+                        <div id="u-fault-tags" class="bars-list"></div>
+                    </div>
+                    <div class="sub-block">
+                        <h4>Language Split (Accuracy &amp; Avg Hint)</h4>
+                        <div id="u-lang-stats" class="lang-grid"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <h3>What to Improve Next</h3>
+                        <span class="muted small">Spaced-review priority queue</span>
+                    </div>
+                    <div id="u-recs" class="recs-list"></div>
+                </div>
+            </div>
+
+            <!-- Row 3: Concept Mastery + Progress Trajectory -->
+            <div class="grid-two">
+                <div class="card">
+                    <div class="card-head">
+                        <h3>Concept Mastery (BKT + Decay)</h3>
+                        <span id="u-mastery-overall" class="mono muted">Overall: 40%</span>
+                    </div>
+                    <div id="u-concepts" class="concepts-list"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <h3>Progress Trajectory</h3>
+                        <span class="muted small">Cumulative vs. Rolling-5 Pass %</span>
+                    </div>
+                    <div id="u-trajectory-wrap" class="chart-wrap"></div>
+                </div>
+            </div>
+
+            <!-- Row 4: Recent Verified Attempts Table -->
+            <div class="card">
+                <div class="card-head">
+                    <h3>Recent Verified Attempts</h3>
+                    <span class="muted small">Latest 15 logged runs</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Problem</th>
+                                <th>Lang</th>
+                                <th>Verdict</th>
+                                <th>Hint Level</th>
+                                <th>Fault Tags</th>
+                            </tr>
+                        </thead>
+                        <tbody id="u-recent-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: SYSTEM & EVAL METRICS (APPLICATION-WIDE) -->
+        <section id="panel-system" class="tab-panel">
+            <div class="section-head">
+                <div>
+                    <h1>Unstuck System &amp; Eval Metrics</h1>
+                    <p class="muted">Verified benchmark improvements across Phases 1–9: Socratic Guard, Defense-in-Depth
+                        Safety, BKT Adaptive Hinting, and QLoRA SFT+DPO Distillation.</p>
+                </div>
+                <a id="sys-hf-link" class="tb-btn accent-outline"
+                    href="https://huggingface.co/ankit1831/unstuck-qwen2.5-3b-socratic-dpo" target="_blank"
+                    rel="noopener">
+                    HF QLoRA Adapter ↗
+                </a>
+            </div>
+
+            <!-- 4 Headline Gain Cards -->
+            <div id="sys-headlines" class="grid-four"></div>
+
+            <!-- Safety Bake-Off + Small-Model Distillation -->
+            <div class="grid-two">
+                <div class="card">
+                    <div class="card-head">
+                        <h3>Phase 7 — Safety Defense-in-Depth Bake-Off</h3>
+                        <span class="pill pass">0.0% FPR</span>
+                    </div>
+                    <p class="muted small">Recall across Golden (n=25), R1 Unseen (n=16), and R2 Held-Out Subtle Attacks
+                        (n=16).</p>
+                    <div id="sys-safety-bars" class="bars-list"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <h3>Phase 9 — Qwen2.5-3B QLoRA SFT + DPO</h3>
+                        <span id="sys-v9-gpu" class="mono muted">Tesla T4 · n=16 held-out</span>
+                    </div>
+                    <p class="muted small">Standalone 3B model on 8 unseen problems (0% overlap, zero external
+                        guardrails).</p>
+                    <div id="sys-v9-table"></div>
+                </div>
+            </div>
+
+            <!-- Adaptive BKT Simulation + Live SQLite Usage -->
+            <div class="grid-two">
+                <div class="card">
+                    <div class="card-head">
+                        <h3>Phase 8 — Adaptive BKT Ablations (n=600 sims)</h3>
+                        <span class="mono muted">0 extra LLM calls</span>
+                    </div>
+                    <div id="sys-v8-body" class="kv-grid"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <h3>Live Application Usage (SQLite)</h3>
+                        <span class="muted small">Aggregated across all learners</span>
+                    </div>
+                    <div id="sys-live-body" class="kv-grid"></div>
+                </div>
+            </div>
+
+            <!-- Experiment Ledger -->
+            <div class="card">
+                <div class="card-head">
+                    <h3>Experiment Metrics Ledger</h3>
+                    <span class="muted small">From experiments/metrics_ledger.csv</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Phase</th>
+                                <th>Run</th>
+                                <th>Notes / Key Delta</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sys-ledger-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Lightweight Auth Modal -->
+    <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2 id="auth-title">Learner Account</h2>
+                <button id="btn-auth-close" class="icon-btn" type="button" aria-label="Close">✕</button>
+            </div>
+            <p class="muted small">Sign in to keep your BKT mastery profile synced, or continue instantly in Guest Mode.
+            </p>
+
+            <div class="auth-tabs">
+                <button id="auth-tab-login" class="auth-tab active" type="button">Sign In</button>
+                <button id="auth-tab-register" class="auth-tab" type="button">Create Account</button>
+            </div>
+
+            <form id="auth-form" class="auth-form">
+                <label>
+                    <span>Username</span>
+                    <input id="auth-username" type="text" required minlength="3" maxlength="32"
+                        placeholder="e.g. ankit_dev" />
+                </label>
+                <label id="auth-name-wrap" class="hidden">
+                    <span>Display Name (optional)</span>
+                    <input id="auth-displayname" type="text" maxlength="64" placeholder="e.g. Ankit Sharma" />
+                </label>
+                <label>
+                    <span>Passcode</span>
+                    <input id="auth-passcode" type="password" required minlength="4" maxlength="64"
+                        placeholder="Min 4 characters" />
+                </label>
+                <div id="auth-error" class="error-box hidden"></div>
+                <button id="auth-submit" class="btn-primary full" type="submit">Sign In</button>
+            </form>
+
+            <div class="modal-foot">
+                <button id="btn-guest-mode" class="tb-btn full" type="button">Continue as Guest (Local Profile)</button>
+                <button id="btn-sign-out" class="tb-btn danger full hidden" type="button">Sign Out</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/dashboard.js"></script>
+</body>
+
+</html>
