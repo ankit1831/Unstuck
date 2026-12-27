@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     g++ \
     gcc \
     nodejs \
-    openjdk-17-jdk-headless \
+    default-jdk-headless \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
