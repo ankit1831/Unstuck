@@ -133,6 +133,7 @@ def create_gateway_agent(
         instructions=GATEWAY_INSTRUCTIONS,
         retries=2,
         capabilities=capabilities,
+        defer_model_check=True,
     )
 
     @agent.tool_plain

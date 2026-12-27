@@ -70,7 +70,11 @@ def _sample_ci(**overrides: Any) -> CouncilInput:
     return CouncilInput(**base)
 
 
-def test_make_council_agents_fast_vs_deep_models():
+def test_make_council_agents_fast_vs_deep_models(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("GROQ_API_KEY", "ci-dummy-groq")
+    monkeypatch.setenv("GOOGLE_API_KEY", "ci-dummy-google")
+    monkeypatch.setenv("GEMINI_API_KEY", "ci-dummy-gemini")
+
     fast = make_council_agents(mode="fast")
     deep = make_council_agents(mode="deep")
 
