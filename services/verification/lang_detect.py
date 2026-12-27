@@ -5,15 +5,15 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-RUNNABLE_LANGUAGES = frozenset({"python", "cpp"})
+RUNNABLE_LANGUAGES = frozenset({"c", "cpp", "java", "javascript", "python"})
 
 LANGUAGE_REGISTRY: dict[str, dict[str, Any]] = {
     "python": {"display_name": "Python", "runnable": True, "compiler_id": "python-3.12"},
     "cpp": {"display_name": "C++", "runnable": True, "compiler_id": "g++-17"},
-    "java": {"display_name": "Java", "runnable": False, "compiler_id": "openjdk-21"},
-    "javascript": {"display_name": "JavaScript", "runnable": False, "compiler_id": "node-20"},
+    "java": {"display_name": "Java", "runnable": True, "compiler_id": "openjdk-17"},
+    "javascript": {"display_name": "JavaScript", "runnable": True, "compiler_id": "node-20"},
     "typescript": {"display_name": "TypeScript", "runnable": False, "compiler_id": "tsc-node"},
-    "c": {"display_name": "C", "runnable": False, "compiler_id": "gcc-13"},
+    "c": {"display_name": "C", "runnable": True, "compiler_id": "gcc-c17"},
     "go": {"display_name": "Go", "runnable": False, "compiler_id": "go-1.22"},
     "rust": {"display_name": "Rust", "runnable": False, "compiler_id": "rustc-1.78"},
     "sql": {"display_name": "SQL", "runnable": False, "compiler_id": "sqlite-3"},
@@ -172,6 +172,7 @@ def detect_language(code: str) -> LanguageDetection:
     _check_patterns(clean, scores, reasons, "java", (
         (r"\bpublic\s+static\s+void\s+main\s*\(\s*String\b", 6.0, "Java main", 0),
         (r"\bSystem\.out\.(?:print|println|printf)\s*\(", 5.5, "System.out", 0),
+        (r"(?m)^\s*import\s+java\.", 5.5, "import java.", 0),
         (r"\b(?:ArrayList|HashMap|HashSet|LinkedList|PriorityQueue|StringBuilder|Arrays)\s*(?:<|\.)", 4.5, "Java stdlib", 0),
         (r"\bpublic\s+class\s+[A-Za-z_]\w*", 4.0, "public class", 0),
         (r"\bpublic\s+(?!:)(?:static\s+)?(?:int|long|double|boolean|String|void|char|List|Map|Set)\b", 4.0, "Java public modifier", 0),
@@ -185,6 +186,7 @@ def detect_language(code: str) -> LanguageDetection:
     # JavaScript signals
     _check_patterns(clean, scores, reasons, "javascript", (
         (r"\bconsole\.(?:log|error|warn)\s*\(", 5.0, "console.log", 0),
+        (r"\bprocess\.stdin\b|\brequire\s*\(\s*['\"]fs['\"]\s*\)", 5.5, "process.stdin", 0),
         (r"(?:===|!==)", 3.5, "===/!==", 0),
         (r"=>", 3.0, "arrow =>", 0),
         (r"\b(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=", 2.8, "const/let/var", 0),
@@ -233,6 +235,10 @@ def detect_language(code: str) -> LanguageDetection:
         (r"\bVec\s*<|\bHashMap\s*<|\bi32\b|\bi64\b|\busize\b", 3.5, "Rust type", 0),
         (r"\bfn\s+[A-Za-z_]\w*\s*\([^)]*\)\s*(?:->\s*[^\{]+)?\{", 3.5, "fn .. {}", 0),
     ))
+
+    # Disambiguate Java `import java.*` vs Python `import`
+    if re.search(r"(?m)^\s*import\s+java\.", clean) and scores["python"] > 0:
+        scores["python"] = max(0.0, scores["python"] - 2.5)
 
     # Structural tie-breakers for brace/semicolon languages vs Python
     has_braces_semi = "{" in clean and "}" in clean and ";" in clean

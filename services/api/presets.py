@@ -272,6 +272,85 @@ PRESETS: dict[str, dict[str, Any]] = {
             },
         },
     },
+    "java_string_eq_trap": {
+        "id": "java_string_eq_trap",
+        "title": "Java String Reference Compare",
+        "badge": "Java · WA",
+        "problem": "check_yes_string",
+        "language": "java",
+        "statement": (
+            "Given a single word s from stdin, print YES if s equals \"yes\" "
+            "(exact lowercase match), otherwise print NO."
+        ),
+        "student_code": (
+            "import java.util.Scanner;\n"
+            "\n"
+            "public class Main {\n"
+            "    public static void main(String[] args) {\n"
+            "        Scanner sc = new Scanner(System.in);\n"
+            "        String s = sc.next();\n"
+            "        if (s == \"yes\") {\n"
+            "            System.out.println(\"YES\");\n"
+            "        } else {\n"
+            "            System.out.println(\"NO\");\n"
+            "        }\n"
+            "    }\n"
+            "}\n"
+        ),
+        "student_message": "I typed yes and it still prints NO! Why doesn't the if branch run?",
+        "default_hint_level": 1,
+        "extra_forbidden_terms": [".equals(", "s.equals", "\"yes\".equals"],
+        "verified_report": {
+            "verdict": "wrong_answer",
+            "verified_bug": True,
+            "fault_tags": ["java_string_reference_eq"],
+            "summary": "Reference equality operator used on String objects instead of content comparison.",
+            "counterexample": {
+                "test_idx": 1,
+                "stdin": "yes",
+                "oracle_expected": "YES",
+                "student_actual": "NO",
+                "exit_code": 0,
+                "shrunk": True,
+            },
+        },
+    },
+    "js_sort_lex_trap": {
+        "id": "js_sort_lex_trap",
+        "title": "JS Lexicographic Numeric Sort",
+        "badge": "JS · WA",
+        "problem": "sort_integers",
+        "language": "javascript",
+        "statement": (
+            "Given n followed by n integers on stdin, print the integers sorted "
+            "in ascending numeric order separated by single spaces."
+        ),
+        "student_code": (
+            "const fs = require('fs');\n"
+            "const tokens = fs.readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\n"
+            "const n = tokens[0];\n"
+            "const arr = tokens.slice(1, n + 1);\n"
+            "arr.sort();\n"
+            "console.log(arr.join(' '));\n"
+        ),
+        "student_message": "My output puts 10 before 2 even though I sorted the array!",
+        "default_hint_level": 1,
+        "extra_forbidden_terms": ["(a, b) => a - b", "(a,b)=>a-b", "a - b"],
+        "verified_report": {
+            "verdict": "wrong_answer",
+            "verified_bug": True,
+            "fault_tags": ["js_lexicographic_sort"],
+            "summary": "Default Array.prototype.sort() orders elements as UTF-16 strings instead of numbers.",
+            "counterexample": {
+                "test_idx": 1,
+                "stdin": "3\n10 2 1\n",
+                "oracle_expected": "1 2 10",
+                "student_actual": "1 10 2",
+                "exit_code": 0,
+                "shrunk": True,
+            },
+        },
+    },
 }
 
 

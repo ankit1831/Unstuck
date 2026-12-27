@@ -55,7 +55,10 @@ from services.mcp.tools import (
     profile_complexity_tool,
     verify_submission_tool,
 )
-from services.sandbox.executor import resolve_exec_backend
+from services.sandbox.executor import (
+    get_available_runnable_languages,
+    resolve_exec_backend,
+)
 from services.verification.fast_runner import fast_verify_submission
 from services.verification.lang_detect import (
     RUNNABLE_LANGUAGES,
@@ -332,7 +335,7 @@ def _resolve_lang_and_precheck(
                 "detected_language": det.language,
                 "language_confidence": det.confidence,
                 "summary": (
-                    f"Detected {label}. Live verification currently supports Python and C++ only — "
+                    f"Detected {label}. Live verification currently supports Python, C++, C, Java, and JavaScript only — "
                     "skipping sandbox and heading straight to Tutor review."
                 ),
             },
@@ -475,7 +478,7 @@ def create_app(
             "leetcode_adapter": True,
             "problem_inference": True,
             "language_autodetect": True,
-            "runnable_languages": sorted(RUNNABLE_LANGUAGES),
+            "runnable_languages": get_available_runnable_languages(),
             "verify_timeout_s": VERIFY_TIMEOUT_S,
             "preset_count": len(public_presets()),
             "ui_ready": has_app or has_index,
@@ -499,7 +502,7 @@ def create_app(
     @app.post("/api/infer-problem")
     async def api_infer_problem(req: InferProblemRequest) -> dict[str, Any]:
         effective_lang, _det, mismatch, _pre = _resolve_lang_and_precheck(req.language, req.code)
-        if mismatch or effective_lang not in RUNNABLE_LANGUAGES:
+        if mismatch or effective_lang not in ("python", "cpp"):
             return {"confident": False, "problem_id": "", "title": "", "statement": ""}
         analysis = detect_submission_mode(effective_lang, req.code)  # type: ignore[arg-type]
         if analysis.mode != "leetcode" or analysis.signature is None:
@@ -517,7 +520,7 @@ def create_app(
                 status_code=400,
                 detail=f"Selected {effective_lang}, but code looks like {det.display_name}. Switch language first.",
             )
-        if effective_lang not in RUNNABLE_LANGUAGES:
+        if effective_lang not in ("python", "cpp"):
             raise HTTPException(
                 status_code=400,
                 detail=f"Mutant generation currently supports Python and C++ only (detected {det.display_name}).",
@@ -756,7 +759,7 @@ def create_app(
                 # Step 0 (only when Problem tab is blank & code is a complete runnable class Solution):
                 # infer standard LeetCode problem statement once without web search.
                 if (
-                    effective_lang in RUNNABLE_LANGUAGES
+                    effective_lang in ("python", "cpp")
                     and not mismatch
                     and _is_weak_statement(effective_statement)
                     and not (req.skip_verification and rec.verification_report is not None)
@@ -890,7 +893,14 @@ def create_app(
                         )
                         instant_local_seed = bool(
                             seed_hit is not None
-                            and resolve_exec_backend(effective_lang) in ("local_python", "local_cpp")
+                            and resolve_exec_backend(effective_lang)
+                            in (
+                                "local_python",
+                                "local_cpp",
+                                "local_c",
+                                "local_java",
+                                "local_javascript",
+                            )
                         )
 
                         async def _run_verify_now() -> dict[str, Any]:
@@ -1028,7 +1038,7 @@ def create_app(
 
                 # Step 2: Optional Big-O profiling
                 if (
-                    effective_lang in RUNNABLE_LANGUAGES
+                    effective_lang in ("python", "cpp")
                     and req.run_profiler
                     and req.scaling_inputs
                     and len(req.scaling_inputs) >= 3

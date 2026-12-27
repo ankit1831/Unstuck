@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-Language = Literal["python", "cpp"]
+Language = Literal["c", "cpp", "java", "javascript", "python"]
 SubmissionMode = Literal[
     "stdio",
     "leetcode",
@@ -792,6 +792,13 @@ def detect_submission_mode(
         )
     if language == "python":
         return _analyze_python(code, problem_hint)
+    if language in ("c", "java", "javascript"):
+        return SubmissionAnalysis(
+            mode="stdio",
+            ready_for_verification=True,
+            language=language,
+            summary=f"Standalone {language} submission.",
+        )
     return _analyze_cpp(code, problem_hint)
 
 

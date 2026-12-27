@@ -25,6 +25,9 @@ def test_db_path_resolution_honors_env_and_railway_volume(monkeypatch, tmp_path)
 def test_deploy_config_files_are_valid():
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert "g++" in dockerfile
+    assert "gcc" in dockerfile
+    assert "nodejs" in dockerfile
+    assert "openjdk-17-jdk-headless" in dockerfile
     assert "USER appuser" in dockerfile
     assert "services.api.app:app" in dockerfile
 

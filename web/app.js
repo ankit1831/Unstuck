@@ -111,6 +111,7 @@
         add("c", 2.0, /\b(?:int|void)\s+main\s*\(/);
 
         // Java
+        add("java", 5.5, /^\s*import\s+java\./m);
         add("java", 6.0, /\bpublic\s+static\s+void\s+main\s*\(\s*String\b/);
         add("java", 5.5, /\bSystem\.out\.(?:print|println|printf)\s*\(/);
         add("java", 4.5, /\b(?:ArrayList|HashMap|HashSet|LinkedList|PriorityQueue|StringBuilder|Arrays)\s*(?:<|\.)/);
@@ -121,6 +122,7 @@
 
         // JS / TS
         add("javascript", 5.0, /\bconsole\.(?:log|error|warn)\s*\(/);
+        add("javascript", 5.0, /\bprocess\.stdin\b|\brequire\s*\(\s*['"]fs['"]\s*\)/);
         add("javascript", 3.5, /===|!==/);
         add("javascript", 3.0, /=>/);
         add("javascript", 2.8, /\b(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=/);
@@ -151,6 +153,9 @@
         if (clean.includes("{") && clean.includes("}") && clean.includes(";") && scores.python > 0) {
             scores.python = Math.max(0, scores.python - 2.0);
         }
+        if (/^\s*import\s+java\./m.test(clean) && scores.python > 0) {
+            scores.python = Math.max(0, scores.python - 2.5);
+        }
         const cppExclusive = /\b(?:class|namespace|std::|cout|cin|vector|unordered_map|unordered_set|string|public\s*:|private\s*:|template|nullptr)\b/.test(clean);
         if (cppExclusive && scores.c > 0) scores.cpp += 2.0;
         else if (scores.c >= 4.0 && !cppExclusive) scores.cpp = Math.max(0, scores.cpp - 2.0);
@@ -160,7 +165,7 @@
         }
 
         const labels = { python: "Python", cpp: "C++", java: "Java", javascript: "JavaScript", typescript: "TypeScript", c: "C", go: "Go", rust: "Rust", sql: "SQL" };
-        const runnableSet = new Set(["python", "cpp"]);
+        const runnableSet = new Set(["c", "cpp", "java", "javascript", "python"]);
         const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
         const [topLang, topScore] = ranked[0];
         const margin = topScore - (ranked[1]?.[1] || 0);
@@ -184,7 +189,7 @@
             pill.classList.add("hidden");
             return;
         }
-        const runnable = langKey === "python" || langKey === "cpp";
+        const runnable = langKey === "c" || langKey === "cpp" || langKey === "java" || langKey === "javascript" || langKey === "python";
         pill.className = runnable ? "pill" : "pill warn";
         pill.textContent = labelOverride || (runnable ? (labels[langKey] || langKey) : `${labels[langKey] || langKey} · tutor only`);
     }
@@ -205,8 +210,9 @@
 
         $("lang-detected-pill").classList.add("hidden");
         if (code.trim() && det.language !== "unknown" && det.language !== sel && (det.confidence === "high" || det.confidence === "medium")) {
+            const labels = { python: "Python", cpp: "C++", c: "C", java: "Java", javascript: "JavaScript" };
             state.suggestedLanguage = det.runnable ? det.language : "auto";
-            $("lang-mismatch-text").textContent = `Selected ${sel === "cpp" ? "C++" : "Python"}, looks like ${det.display_name}.`;
+            $("lang-mismatch-text").textContent = `Selected ${labels[sel] || sel}, looks like ${det.display_name}.`;
             $("btn-switch-lang").textContent = det.runnable ? `Switch to ${det.display_name}` : "Use Auto-detect";
             banner.classList.remove("hidden");
         } else {
@@ -949,7 +955,8 @@
 
             if (data.code_extraction) {
                 const ext = data.code_extraction;
-                const lang = (ext.language === "python" || ext.language === "cpp") ? ext.language : $("input-lang").value;
+                const supportedLangs = new Set(["c", "cpp", "java", "javascript", "python"]);
+                const lang = supportedLangs.has(ext.language) ? ext.language : $("input-lang").value;
                 const detected = extractEntryMethodName(lang, ext.code);
                 const sameProblem = Boolean(
                     state.activePresetId === null &&
@@ -971,7 +978,7 @@
                 updateGutter();
                 updateLanguageStatus();
 
-                if (ext.language === "python" || ext.language === "cpp") {
+                if (supportedLangs.has(ext.language)) {
                     showOcrBanner(
                         sameProblem
                             ? `Updated ${detected}() code (${(data.latency_ms / 1000).toFixed(1)}s) — kept current problem context & chat.`
@@ -980,7 +987,7 @@
                     );
                 } else {
                     showOcrBanner(
-                        `Code extracted (${(data.latency_ms / 1000).toFixed(1)}s), but detected language isn't Python/C++. Live verifier currently supports Python and C++ only.`,
+                        `Code extracted (${(data.latency_ms / 1000).toFixed(1)}s), but detected language isn't supported for sandbox runs. Live verifier supports Python, C++, C, Java, and JavaScript.`,
                         true
                     );
                 }

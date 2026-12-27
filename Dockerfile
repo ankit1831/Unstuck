@@ -4,9 +4,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 
-# Install g++ for Unstuck's C++ verification sandbox and ca-certificates for HTTPS API calls
+# Install C/C++, Node.js, and Java runtimes for Unstuck's multi-language verification sandbox
 RUN apt-get update && apt-get install -y --no-install-recommends \
     g++ \
+    gcc \
+    nodejs \
+    openjdk-17-jdk-headless \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
