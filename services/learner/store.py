@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import time
 from dataclasses import dataclass, field
@@ -18,6 +19,16 @@ from services.learner.bkt import (
 )
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / "experiments" / "learner_state.db"
+
+
+def resolve_default_db_path() -> Path:
+    custom = os.environ.get("UNSTUCK_DB_PATH", "").strip()
+    if custom:
+        return Path(custom)
+    railway_vol = os.environ.get("RAILWAY_VOLUME_MOUNT_PATH", "").strip()
+    if railway_vol:
+        return Path(railway_vol) / "learner_state.db"
+    return DEFAULT_DB_PATH
 
 
 @dataclass
@@ -51,10 +62,10 @@ class LearnerProfile:
 class LearnerStore:
     def __init__(
         self,
-        db_path: Path | str = DEFAULT_DB_PATH,
+        db_path: Path | str | None = None,
         params: BKTParams = DEFAULT_BKT,
     ) -> None:
-        self.db_path = Path(db_path)
+        self.db_path = Path(db_path) if db_path is not None else resolve_default_db_path()
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.params = params
         self._init_schema()
